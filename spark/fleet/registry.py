@@ -120,7 +120,10 @@ def load_fleet(path: str | Path | None = None) -> Fleet:
             if server.id in servers:
                 raise ValueError(f"duplicate server id {server.id}")
             servers[server.id] = server
-        return Fleet(data.get("meta", {}), data.get("policy", {}), data.get("roles", {}), servers)
+        sections = (data.get("meta", {}), data.get("policy", {}), data.get("roles", {}))
+        if not all(isinstance(section, dict) for section in sections):
+            raise FleetConfigError(f"fleet registry {target.name} is malformed: meta, policy and roles must be objects")
+        return Fleet(*sections, servers)
     except (KeyError, TypeError, AttributeError) as exc:
         raise FleetConfigError(f"fleet registry {target.name} is malformed: {type(exc).__name__}: {exc}") from exc
 

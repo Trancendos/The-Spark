@@ -177,7 +177,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     try:
         fleet = load_fleet(args.config)
-    except FleetConfigError as exc:
+    except (FleetConfigError, ValueError) as exc:
         print(f"ERROR {exc}", file=sys.stderr)
         return 2
     report = validate(fleet)

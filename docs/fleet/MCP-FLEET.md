@@ -63,12 +63,12 @@ Decision for the owner: the default auto-disable allow-list is **empty** and the
 
 ## 5. Known open items from automated PR review (not fixed in PR #1)
 
-Baseline (v0.5.0) code, deferred because each needs an owner decision or a schema change; none was introduced by this PR:
+Open items from automated PR review. They mix v0.5.0 baseline findings and findings in code this PR adds (for example the unauthenticated fleet routes); each needs an owner decision or a schema change:
 
 | Item | Where | Note |
 |---|---|---|
 | **No authentication on any API route** | `spark/main.py`, all routers | Highest priority before exposing the service beyond localhost. Needs a decision on the auth mechanism (API key / mTLS / Infinity-One identity). |
-| Repository identity is `full_name` only | `models/entities.py`, `routes.py` sync | Same `org/repo` on two forges collides. Needs a `(provider, full_name)` unique key and a migration. |
+| Repository identity is `full_name` only | `spark/models/entities.py`, `spark/api/routes.py` sync | Same `org/repo` on two forges collides. Needs a `(provider, full_name)` unique key and a migration. |
 | Duplicate findings/SBOMs on repeated ingest | `routes.py` ingest, entities | Needs DB-level uniqueness + upsert. |
 | Provider attachments dropped in `portable_envelope` | translators | Behavioural design choice per provider. |
 | Privacy-sensitive requests can still select a gateway | `model_router.py` | Policy decision (hard-exclude vs warn). |

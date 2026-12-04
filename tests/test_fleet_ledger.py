@@ -146,7 +146,9 @@ def test_malformed_registry_raises_fleet_config_error(tmp_path):
 def test_tool_listed_as_read_and_write_is_rejected(tmp_path):
     import json
 
-    raw = json.loads(open("config/mcp-fleet.json").read())
+    from spark.fleet.registry import DEFAULT_PATH
+
+    raw = json.loads(DEFAULT_PATH.read_text(encoding="utf-8"))
     raw["servers"][0]["read_tools"] = ["set_flag"]
     raw["servers"][0]["write_tools"] = ["set_flag"]
     path = tmp_path / "f.json"
@@ -158,3 +160,14 @@ def test_tool_listed_as_read_and_write_is_rejected(tmp_path):
 @pytest.mark.parametrize("tier", [True, False, 1.0, "1", None])
 def test_non_integer_tiers_are_denied(tier):
     assert authorize(load_fleet().servers["FS-FLAG-002"], "get_flag", actor_tier=tier) == (False, "invalid-tier")
+
+
+def test_non_object_top_level_sections_are_a_config_error(tmp_path):
+    import json
+
+    from spark.fleet.registry import FleetConfigError
+
+    path = tmp_path / "f.json"
+    path.write_text(json.dumps({"servers": [], "roles": []}))
+    with pytest.raises(FleetConfigError):
+        load_fleet(path)
