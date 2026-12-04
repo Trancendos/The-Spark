@@ -21,7 +21,7 @@ def load(path: Path | None = None) -> dict:
     try:
         return json.loads(target.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise SystemExit(f"cannot load split map {target}: {exc}")
+        raise SystemExit(f"cannot load split map {target}: {exc}") from exc
 
 
 def _exists(base: Path, rel: str) -> bool:
