@@ -34,10 +34,13 @@ def detect_ecosystems(repo_path: str | Path) -> list[dict]:
         marker_path = root / marker
         if manager == "npm" and any((root / n).exists() for n in ("yarn.lock", "pnpm-lock.yaml", "pnpm-workspace.yaml")):
             continue  # package.json is shared by npm, yarn and pnpm; do not plan `npm ci` for a yarn/pnpm repo
-        if manager == "poetry" and marker_path.exists() and not (
-            (root / "poetry.lock").exists() or "[tool.poetry]" in marker_path.read_text(encoding="utf-8", errors="ignore")
-        ):
-            continue  # a plain PEP 621 pyproject.toml is not a Poetry project
+        if manager == "poetry" and marker_path.exists() and not (root / "poetry.lock").exists():
+            try:
+                is_poetry = "[tool.poetry]" in marker_path.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                is_poetry = False  # unreadable marker: do not abort detection of the other ecosystems
+            if not is_poetry:
+                continue  # a plain PEP 621 pyproject.toml is not a Poetry project
         if marker_path.exists() and (ecosystem, manager) not in seen:
             lock = next((name for name in lock_candidates if (root / name).exists()), None)
             found.append(EcosystemSignal(ecosystem, manager, marker, lock, build, test))

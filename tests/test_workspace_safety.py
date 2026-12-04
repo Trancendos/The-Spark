@@ -32,3 +32,19 @@ def test_pnpm_lockfile_without_workspace_file_is_detected(tmp_path):
     (tmp_path / "package.json").write_text("{}")
     (tmp_path / "pnpm-lock.yaml").write_text("")
     assert [e["manager"] for e in detect_ecosystems(tmp_path)] == ["pnpm"]
+
+
+def test_unreadable_pyproject_does_not_abort_detection(tmp_path, monkeypatch):
+    import pathlib
+
+    (tmp_path / "pyproject.toml").write_text("[project]")
+    (tmp_path / "package.json").write_text("{}")
+    real = pathlib.Path.read_text
+
+    def deny(self, *a, **k):
+        if self.name == "pyproject.toml":
+            raise OSError("denied")
+        return real(self, *a, **k)
+
+    monkeypatch.setattr(pathlib.Path, "read_text", deny)
+    assert "npm" in [e["manager"] for e in detect_ecosystems(tmp_path)]
