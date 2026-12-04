@@ -64,7 +64,12 @@ def domain_of(mod: str, domains: dict) -> str | None:
 
 
 def check(config: dict | None = None, root: Path = ROOT) -> list[Violation]:
-    cfg = config or json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
+    if config is None:
+        try:
+            config = json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"cannot load boundary config {DEFAULT_CONFIG.name}: {type(exc).__name__}")
+    cfg = config
     domains, rooted = cfg["domains"], set(cfg["composition_root"])
     allowed_exc = {(e["module"], e["imports"]) for e in cfg.get("known_exceptions", [])}
     out: list[Violation] = []
