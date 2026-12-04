@@ -11,3 +11,7 @@
 | ACT-0007 | 2026-12-04 | Built Tranc3 SSRF patch; `git apply --check` against clone | Passes; NOT applied (read-only access) |
 | ACT-0008 | 2026-12-04 | Audited real EA workbook | 0 errors, 15 `Unmapped` owner warnings |
 | ACT-0009 | 2026-12-04 | Bounded Drive documentation scan; wrote splice map | Partial by design; see DOC-SPLICE-MAP |
+
+## 2026-12-04 — Duty matrix (draft)
+- Added `docs/architecture/DUTY-MATRIX.md` and a `duties` note in `config/split-map.json`, recording the owner's statement: Spark = MCP platform; API marketplace works alongside it; Infinity owns login/auth (Lighthouse probably token genesis); registries and docs belong in other locations that Spark reads.
+- Nothing moved or deleted. Targets for fleet/governance modules await owner choice. 157 tests pass.

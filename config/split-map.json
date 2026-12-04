@@ -521,5 +521,22 @@
       "target": "luminous-mastermind-ai",
       "source": "owner-decided for avatar_pipeline.py; proposed for embodied_ai.py"
     }
+  },
+  "duties": {
+    "note": "See docs/architecture/DUTY-MATRIX.md. Owner-stated 2026-12-04: Spark is an MCP platform; Infinity owns login/auth (Lighthouse probably owns token genesis); registries and documentation belong in other locations that Spark reads. Status: draft, nothing moved.",
+    "owner_stated": {
+      "mcp_registry": "The-Spark",
+      "api_marketplace": "unidentified repository",
+      "auth": "Infinity-One / Infinity-Portal / Infinity-Gate",
+      "identity_genesis": "the-lighthouse (probably)"
+    },
+    "to_relocate_pending_owner_choice": [
+      "spark/fleet",
+      "spark/governance",
+      "spark/api/fleet.py",
+      "config/mcp-fleet.json",
+      "docs/fleet",
+      "docs/architecture"
+    ]
   }
 }
