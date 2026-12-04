@@ -2,7 +2,7 @@
 
 ## 1. What was built
 
-`spark/fleet/` (SVC-FLEET-001) — stdlib-only nano-services, each vendorable alone:
+`spark/fleet/` (SVC-FLEET-001) — nano-services, each vendorable alone. All are standard-library-only except the default network fetcher in `cve_watch.py` (`default_fetch`, which imports `httpx`; pass your own `fetch` callable to avoid it):
 
 | Function | Module | Purpose |
 |---|---|---|
