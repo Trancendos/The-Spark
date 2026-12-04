@@ -158,18 +158,32 @@ class AuditLog:
             line = json.dumps(entry, sort_keys=True) + "\n"
             intact = "".join(json.dumps(r, sort_keys=True) + "\n" for r in prior)
             current = self.path.read_text(encoding="utf-8") if self.path.exists() else ""
-            torn_tail = current != intact  # records() skipped a partial final line
-            with self.path.open("w" if torn_tail else "a", encoding="utf-8") as fh:
-                if torn_tail:
-                    fh.write(intact)  # rewrite without the torn tail
-                fh.write(line)
-                fh.flush()
-                os.fsync(fh.fileno())
+            if current != intact:  # records() skipped a partial final line: replace the file atomically
+                fd, tmp = tempfile.mkstemp(dir=self.path.parent, prefix=".audit-", suffix=".tmp")
+                try:
+                    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                        fh.write(intact + line)
+                        fh.flush()
+                        os.fsync(fh.fileno())
+                    os.replace(tmp, self.path)
+                except BaseException:
+                    Path(tmp).unlink(missing_ok=True)
+                    raise
+            else:
+                with self.path.open("a", encoding="utf-8") as fh:
+                    fh.write(line)
+                    fh.flush()
+                    os.fsync(fh.fileno())
         return entry
 
     def verify(self) -> tuple[bool, int | None]:
         prev = "0" * 64
-        for i, rec in enumerate(self.records()):
+        recs = self.records()
+        text = self.path.read_text(encoding="utf-8") if self.path.exists() else ""
+        if len([ln for ln in text.splitlines() if ln.strip()]) > len(recs):
+            return False, len(recs)  # a torn final line is damage, not a valid chain
+            return False, len(recs)  # a torn final line is damage, not a valid chain
+        for i, rec in enumerate(recs):
             body = {k: v for k, v in rec.items() if k != "hash"}
             if rec.get("prev") != prev or rec.get("hash") != self._digest(prev, body) or rec.get("seq") != i:
                 return False, i

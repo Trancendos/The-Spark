@@ -20,7 +20,7 @@ def load(path: Path | None = None) -> dict:
     target = path or DEFAULT_PATH
     try:
         return json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         raise SystemExit(f"cannot load split map {target}: {exc}") from exc
 
 
@@ -62,7 +62,7 @@ def validate(data: dict, tranc3: Path | None = None, spark_root: Path = ROOT) ->
         if tranc3 is not None and not _exists(tranc3, path):
             errors.append(f"unassigned location {loc}: {path} not found in Tranc3 checkout")
     for path in data["stays_in_tranc3"]:
-        claimed = [t for (t, p) in seen if p == path]
+        claimed = [t for (t, p) in seen if p.rstrip("/") == path.rstrip("/")]
         if claimed:
             errors.append(f"stays_in_tranc3 path {path} is also claimed by {claimed}")
         if tranc3 is not None and not _exists(tranc3, path):

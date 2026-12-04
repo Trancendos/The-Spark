@@ -8,5 +8,6 @@ data/*.db
 *.egg-info/
 .anchor/
 .cto-toolkit/
-*.lock
+*.json.lock
+*.jsonl.lock
 *.tmp

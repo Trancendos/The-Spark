@@ -214,3 +214,14 @@ def test_torn_final_audit_line_is_recovered_and_chain_stays_valid(tmp_path):
     log.write_text(log.read_text() + '{"seq": 1, "tru')  # crash mid-append
     e.evaluate(BAD, [change()], autonomy="propose")
     assert AuditLog(log).verify() == (True, None) and len(AuditLog(log).records()) == 2
+
+
+def test_verify_reports_a_torn_tail_but_append_recovers(tmp_path):
+    e, _ = engine(tmp_path)
+    e.evaluate(BAD, [change()], autonomy="propose")
+    log = tmp_path / "audit.jsonl"
+    log.write_text(log.read_text() + '{"seq": 1, "tru')
+    assert AuditLog(log).verify() == (False, 1)
+    e.evaluate(BAD, [change()], autonomy="propose")
+    assert AuditLog(log).verify() == (True, None)
+    assert not list(tmp_path.glob(".audit-*"))

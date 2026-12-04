@@ -83,8 +83,8 @@ def check(config: dict | None = None, root: Path = ROOT) -> list[Violation]:
             continue
         try:
             imported = imports_of(path, mod)
-        except (OSError, SyntaxError, UnicodeDecodeError) as exc:
-            out.append(Violation("BOUND-003", mod, "", f"cannot parse: {type(exc).__name__}"))
+        except (OSError, SyntaxError, ValueError) as exc:
+            out.append(Violation("BOUND-003", mod, "", f"cannot parse: {type(exc).__name__}: {exc}"))
             continue
         for imp in sorted(imported):
             dst = domain_of(imp, domains)
