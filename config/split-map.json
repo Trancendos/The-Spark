@@ -1,0 +1,525 @@
+{
+  "meta": {
+    "id": "CFG-SPLIT-001",
+    "version": "0.1.0",
+    "generated": "2026-12-04",
+    "authority": "docs/governance/REPO-SPLIT-DECISIONS.md in Tranc3 (decided 2026-10-16), mirrored in Drive as 03-REPO-SPLIT-MAP.md. Entries with source=owner-decided come from those documents; source=proposed are this repo's own placement proposals and need owner confirmation.",
+    "phases": {
+      "now": "nothing left in Tranc3 calls it in-process once Infinity-Core exists",
+      "later": "in-process callers exist; needs a package or HTTP bridge first",
+      "stays": "remains where it is",
+      "unassigned": "no target repository exists yet; code stays in Tranc3"
+    },
+    "rules": [
+      "history moves with the code (git filter-repo --path <dir>)",
+      "Infinity-Core ships first: 50 of 90 workers import shared code",
+      "nothing is deleted: legacy code is tagged (legacy-ts) or archived",
+      "moved services return to docker-compose.production.yml as published images, not submodules"
+    ]
+  },
+  "targets": {
+    "Infinity-Core": {
+      "exists": false,
+      "role": "shared Python package",
+      "moves": [
+        {
+          "path": "Dimensionals/",
+          "phase": "now",
+          "note": "merge with shared_core/ first; the two have diverged",
+          "source": "owner-decided"
+        },
+        {
+          "path": "shared_core/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/entities/",
+          "phase": "now",
+          "note": "with PLATFORM_ENTITIES.md",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/errors/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/observability/",
+          "phase": "now",
+          "note": "in-process Observatory API only; HTTP routes go later to the-observatory",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "Infinity-Portal": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/infinity-portal-service/",
+          "phase": "now",
+          "note": "portal side only",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/infinity-auth/",
+          "phase": "now",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "Infinity-Gate": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/infinity-portal-service/",
+          "phase": "later",
+          "note": "gate_router and gate_routing_log, once separated from the portal",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "Infinity-One": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/infinity-one-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/users-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "Infinity-Bridge": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/infinity-bridge-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "Infinity-Shard": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/infinity-shards-service/",
+          "phase": "later",
+          "note": "imports src.database",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/nanoservices/",
+          "phase": "later",
+          "note": "possibly",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "infinity-adminOS": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/infinity-admin-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/admin_os/",
+          "phase": "stays",
+          "note": "api.py backup loop imports it directly",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "the-nexus": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/infinity-ws/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/nexus-ws-rs/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/sms-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/dimensional-nexus-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/nexus/",
+          "phase": "later",
+          "note": "in-process callers: section7, cryptex, research",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "the-hive": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/hive-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/queue-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/cache-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/bullmq-queue-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/swarm-coordinator-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "config/swarm/",
+          "phase": "later",
+          "note": "also read by scripts/swarm_runner.py and src/adaptive/proactive_orchestrator.py",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "the-library": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/library-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/search-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/library/",
+          "phase": "later",
+          "note": "four in-process callers; reads gated by data classification the worker lacks",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "the-lighthouse": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/identity-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "the-observatory": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/audit-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/observatory/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/monitoring/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/analytics-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "luminous-mastermind-ai": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/model-router-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/litellm-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/langchain-integration-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/llamaindex-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/haystack-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/dspy-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/deepagents-orchestrator-service/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/gbrain-bridge/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/infinity-ai/",
+          "phase": "later",
+          "note": "imports src.ai_gateway and src.adaptive",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/ai_gateway/",
+          "phase": "later",
+          "source": "owner-decided"
+        },
+        {
+          "path": "src/bio_neural/",
+          "phase": "later",
+          "source": "owner-decided"
+        },
+        {
+          "path": "spark/services/avatar_pipeline.py",
+          "phase": "later",
+          "note": "Cornelius avatar pipeline belongs to Luminous",
+          "source": "owner-decided"
+        },
+        {
+          "path": "spark/services/embodied_ai.py",
+          "phase": "later",
+          "note": "embodied/avatar support; placement proposed with the avatar pipeline",
+          "source": "proposed"
+        }
+      ]
+    },
+    "The-Spark": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "src/mcp/",
+          "phase": "later",
+          "note": "6,065 lines / 10 files; 22 Tranc3 importers change an import path only",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "DocUman": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "workers/files-service/",
+          "phase": "now",
+          "note": "pending owner confirmation of front-end/back-end layout",
+          "source": "owner-decided"
+        },
+        {
+          "path": "workers/storage-service/",
+          "phase": "now",
+          "note": "pending owner confirmation of front-end/back-end layout",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "TownHall": {
+      "exists": true,
+      "moves": [
+        {
+          "path": "src/townhall/",
+          "phase": "later",
+          "note": "moves as one unit with config/townhall and docs/services/the-town-hall; update scripts/check_duplicate_routers.py in the same change",
+          "source": "owner-decided"
+        },
+        {
+          "path": "config/townhall/",
+          "phase": "later",
+          "source": "owner-decided"
+        },
+        {
+          "path": "docs/services/the-town-hall/",
+          "phase": "later",
+          "source": "owner-decided"
+        }
+      ]
+    },
+    "TrancendosUniverse": {
+      "exists": true,
+      "moves": [
+        {
+          "path": ".pre-commit-config.yaml",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": ".gitleaks.toml",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": ".typos.toml",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": ".editorconfig",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": ".renovate.json",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": ".githooks/",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "docs/governance/THE-FOUNDATION.md",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "config/estate/naming_conventions.md",
+          "phase": "now",
+          "source": "owner-decided"
+        },
+        {
+          "path": "docs/templates/",
+          "phase": "now",
+          "source": "owner-decided"
+        }
+      ]
+    }
+  },
+  "stays_in_tranc3": [
+    "train.py",
+    "src/core/tranc3_inference.py",
+    "src/training/",
+    "rust_extensions/",
+    "tranc3-bots/",
+    "cloudflare/tranc3-ai/",
+    "api.py",
+    "src/compliance/"
+  ],
+  "unassigned_locations": {
+    "Arcadia": "web/",
+    "The Studio": "workers/the-studio/",
+    "Sashas Photo Studio": "workers/sashas-photo-studio/",
+    "TranceFlow": "workers/tranceflow/",
+    "TateKing": "workers/tateking/",
+    "Fabulousa": "workers/fabulousa-service/",
+    "Imaginarium": "workers/imaginarium/",
+    "The Digital Grid": "workers/the-grid/",
+    "The Lab": "workers/the-lab/",
+    "The Workshop": "deploy/forgejo/",
+    "The Chaos Party": "workers/chaos-party/",
+    "The Artifactory": "workers/artifactory-service/",
+    "API Marketplace": "src/apimarket/",
+    "Royal Bank of Arcadia": "workers/payments-service/",
+    "Arcadian Exchange": "workers/orders-service/",
+    "The Academy": "workers/the-academy/",
+    "The Basement": "workers/basement/",
+    "The Void": "workers/infinity-void/",
+    "The Warp Tunnel": "workers/warp-tunnel/",
+    "Cryptex": "workers/cryptex/",
+    "The Ice Box": "workers/ice-box-service/",
+    "Warp Radio": "workers/warp-radio/",
+    "Section 7": "workers/the-dutchy/",
+    "The Citadel": "deploy/",
+    "Think Tank": "src/quantum/",
+    "Turing's Hub": "src/personality/",
+    "ChronosSphere / ArcStream": "workers/cron-service/",
+    "DevOcity": "workers/devocity/",
+    "Tranquility": "workers/tranquility/",
+    "I-Mind": "workers/imind/",
+    "tAimra": "workers/taimra/",
+    "VRAR3D": "workers/vrar3d/",
+    "Resonate": "workers/resonate/"
+  },
+  "spark_modules": {
+    "note": "Placement of this repository's own modules. 'core' stays; others are candidates to leave. Source for the Hub and avatar rows is REPO-SPLIT-DECISIONS.md section 2; the rest is proposed.",
+    "core": [
+      "spark/scanners",
+      "spark/services/ingestion.py",
+      "spark/services/patterns.py",
+      "spark/services/validation.py",
+      "spark/services/ecosystems.py",
+      "spark/services/dependency_policy.py",
+      "spark/services/aibom.py",
+      "spark/services/immunity.py",
+      "spark/services/risk.py",
+      "spark/services/probability.py",
+      "spark/services/foresight.py",
+      "spark/services/logic_cores.py",
+      "spark/services/scheduler.py",
+      "spark/services/workspace.py",
+      "spark/services/github.py",
+      "spark/services/tool_catalog.py",
+      "spark/services/tool_governance.py",
+      "spark/fleet",
+      "spark/ai"
+    ],
+    "turings_hub": {
+      "modules": [
+        "spark/services/turings_hub.py",
+        "spark/services/model_router.py",
+        "spark/services/providers.py",
+        "spark/services/portable_envelope.py",
+        "spark/api/hub.py"
+      ],
+      "target": "Turing's Hub (no repository yet; stays in Spark until one exists)",
+      "source": "owner-decided for turings_hub.py; proposed for model_router.py and providers.py"
+    },
+    "avatar": {
+      "modules": [
+        "spark/services/avatar_pipeline.py",
+        "spark/services/embodied_ai.py",
+        "spark/api/avatar.py"
+      ],
+      "target": "luminous-mastermind-ai",
+      "source": "owner-decided for avatar_pipeline.py; proposed for embodied_ai.py"
+    }
+  }
+}

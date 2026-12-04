@@ -96,3 +96,11 @@ skills:
     autonomy: propose
     purpose: Generate and validate reusable manifests for the planned 40+ AI identities from the common skills and governance matrix.
 
+  - id: fleet.cmdb-audit
+    agent: Impfy CMDB Auditor
+    autonomy: observe
+    purpose: Audit the Tranc3 EA workbook for CMDB integrity (SKILL skills/fleet/tranc3-cmdb-audit).
+  - id: fleet.flag-remediation
+    agent: Impfy Remediation Planner
+    autonomy: propose
+    purpose: Correlate error spikes with recent flag changes and propose a rollback (SKILL skills/fleet/tranc3-auto-remediate).
