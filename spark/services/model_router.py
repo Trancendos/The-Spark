@@ -40,7 +40,7 @@ def _eligible(p: ProviderSpec, req: RouteRequest) -> tuple[bool, list[str]]:
 
 def rank_routes(req: RouteRequest, providers: Iterable[ProviderSpec] | None = None) -> list[RouteCandidate]:
     candidates: list[RouteCandidate] = []
-    for p in providers or provider_catalog():
+    for p in (provider_catalog() if providers is None else providers):
         ok, reasons = _eligible(p, req)
         if not ok:
             continue

@@ -140,3 +140,9 @@ def test_router_split_preserves_every_http_operation():
 def test_unparseable_module_is_reported_not_raised(tmp_path):
     root = tree(tmp_path, {"spark/hub/bad.py": "def (:\n"})
     assert [v.code for v in boundaries.check(CFG, root)] == ["BOUND-003"]
+
+
+def test_explicit_empty_provider_list_yields_no_routes():
+    from spark.services.model_router import RouteRequest, rank_routes
+
+    assert rank_routes(RouteRequest(), providers=[]) == []
