@@ -1,0 +1,20 @@
+autonomy_levels:
+  observe:
+    may_modify_repo: false
+  propose:
+    may_modify_repo: false
+    may_create_patch: true
+  constrained_execute:
+    may_modify_repo: false
+    sandbox_only: true
+  approved_execute:
+    may_modify_repo: true
+    requires_human_approval: true
+validation_gates:
+  - build
+  - lint
+  - typecheck
+  - unit_tests
+  - security_scan
+  - regression_tests
+  - policy_check
