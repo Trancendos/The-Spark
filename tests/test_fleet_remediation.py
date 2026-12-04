@@ -1,0 +1,185 @@
+import json
+
+import pytest
+
+from spark.fleet.remediation import (
+    Approval, AuditLog, FileFlagProvider, FlagChange, MemoryFlagProvider, Policy,
+    PrometheusSignalProvider, RemediationEngine, Signal, is_degraded,
+)
+
+NOW = 10_000.0
+BAD = Signal("notifications", error_rate=0.20, samples=500, baseline_error_rate=0.01)
+
+
+def engine(tmp_path, flags=None, policy=Policy(), provider=None):
+    provider = provider or MemoryFlagProvider(flags or {"new-checkout": True, "old-flag": True})
+    return RemediationEngine(provider, AuditLog(tmp_path / "audit.jsonl", clock=lambda: NOW), policy, clock=lambda: NOW), provider
+
+
+def change(key="new-checkout", ago=60, **kw):
+    return FlagChange(key, NOW - ago, **kw)
+
+
+def test_degradation_needs_floor_multiplier_and_samples():
+    p = Policy()
+    assert is_degraded(BAD, p)
+    assert not is_degraded(Signal("s", 0.20, 10, 0.01), p)  # thin data
+    assert not is_degraded(Signal("s", 0.04, 500, 0.0), p)  # under the absolute floor
+    assert not is_degraded(Signal("s", 0.10, 500, 0.08), p)  # already noisy: < 3x baseline
+
+
+def test_healthy_signal_does_nothing(tmp_path):
+    e, flags = engine(tmp_path)
+    [d] = e.evaluate(Signal("s", 0.0, 500), [change()], autonomy="approved_execute")
+    assert d.kind == "healthy" and flags.flags["new-checkout"] is True
+
+
+def test_propose_and_observe_never_change_flags(tmp_path):
+    for level, kind in (("propose", "proposal"), ("observe", "observed")):
+        e, flags = engine(tmp_path / level)
+        [d] = e.evaluate(BAD, [change()], autonomy=level)
+        assert d.kind == kind and flags.flags["new-checkout"] is True
+
+
+def test_constrained_execute_only_touches_allow_listed_flags(tmp_path):
+    e, flags = engine(tmp_path, policy=Policy(auto_disable_allowlist=("old-flag",)))
+    [d] = e.evaluate(BAD, [change("new-checkout")], autonomy="constrained_execute")
+    assert d.kind == "proposal" and "allow-list" in d.reason and flags.flags["new-checkout"] is True
+    [d] = e.evaluate(BAD, [change("old-flag")], autonomy="constrained_execute")
+    assert d.kind == "executed" and flags.flags["old-flag"] is False
+
+
+def test_approved_execute_needs_valid_unexpired_matching_approval(tmp_path):
+    cases = {
+        "none": (),
+        "expired": (Approval("ana", "new-checkout", NOW - 1),),
+        "wrong-flag": (Approval("ana", "other", NOW + 600),),
+        "blank-approver": (Approval("  ", "new-checkout", NOW + 600),),
+    }
+    for name, approvals in cases.items():
+        e, flags = engine(tmp_path / name)
+        [d] = e.evaluate(BAD, [change()], autonomy="approved_execute", approvals=approvals)
+        assert d.kind == "proposal" and flags.flags["new-checkout"] is True, name
+    e, flags = engine(tmp_path / "ok")
+    [d] = e.evaluate(BAD, [change()], autonomy="approved_execute", approvals=(Approval("ana", "new-checkout", NOW + 600),))
+    assert d.kind == "executed" and flags.flags["new-checkout"] is False
+
+
+def test_only_the_newest_suspect_is_acted_on(tmp_path):
+    e, flags = engine(tmp_path, policy=Policy(auto_disable_allowlist=("new-checkout", "old-flag")))
+    ds = e.evaluate(BAD, [change("old-flag", ago=300), change("new-checkout", ago=30)], autonomy="constrained_execute")
+    assert [(d.flag_key, d.kind) for d in ds] == [("new-checkout", "executed"), ("old-flag", "proposal")]
+    assert flags.flags == {"new-checkout": False, "old-flag": True}
+
+
+def test_uncorrelated_changes_are_ignored(tmp_path):
+    e, flags = engine(tmp_path, policy=Policy(auto_disable_allowlist=("new-checkout",)))
+    stale = change(ago=5000)  # outside the correlation window
+    wrong_service = change(affects=("payments",))
+    wrong_env = change(environment="staging")
+    future = change(ago=-30)  # recorded as changing AFTER the spike
+    for c in (stale, wrong_service, wrong_env, future):
+        [d] = e.evaluate(BAD, [c], autonomy="constrained_execute")
+        assert d.kind == "observed" and flags.flags["new-checkout"] is True
+
+
+def test_cooldown_and_hourly_cap(tmp_path):
+    pol = Policy(auto_disable_allowlist=("new-checkout", "old-flag"), max_executions_per_hour=1)
+    e, flags = engine(tmp_path, policy=pol)
+    assert e.evaluate(BAD, [change("new-checkout")], autonomy="constrained_execute")[0].kind == "executed"
+    flags.flags["new-checkout"] = True  # someone re-enabled it
+    assert e.evaluate(BAD, [change("new-checkout")], autonomy="constrained_execute")[0].kind == "suppressed"  # cooldown
+    assert e.evaluate(BAD, [change("old-flag")], autonomy="constrained_execute")[0].kind == "blocked"  # cap
+
+
+def test_postcondition_failure_is_reported_and_stops_the_cascade(tmp_path):
+    class Stuck(MemoryFlagProvider):
+        def set_flag(self, key, enabled, reason):
+            pass  # silently ignores the write
+
+    e, _ = engine(tmp_path, provider=Stuck({"new-checkout": True, "old-flag": True}), policy=Policy(auto_disable_allowlist=("new-checkout", "old-flag")))
+    ds = e.evaluate(BAD, [change("new-checkout", ago=10), change("old-flag", ago=20)], autonomy="constrained_execute")
+    assert ds[0].kind == "failed" and "post-condition" in ds[0].reason
+    assert ds[1].kind == "proposal"  # older suspect was NOT attempted
+
+
+def test_provider_exception_is_recorded_not_raised(tmp_path):
+    class Boom(MemoryFlagProvider):
+        def set_flag(self, key, enabled, reason):
+            raise ConnectionError("down")
+
+    e, _ = engine(tmp_path, provider=Boom({"new-checkout": True}), policy=Policy(auto_disable_allowlist=("new-checkout",)))
+    [d] = e.evaluate(BAD, [change()], autonomy="constrained_execute")
+    assert d.kind == "failed" and "ConnectionError" in d.reason
+
+
+def test_already_disabled_flag_is_a_noop(tmp_path):
+    e, _ = engine(tmp_path, flags={"new-checkout": False})
+    [d] = e.evaluate(BAD, [change()], autonomy="constrained_execute")
+    assert d.kind == "suppressed"
+
+
+def test_unknown_autonomy_rejected(tmp_path):
+    e, _ = engine(tmp_path)
+    with pytest.raises(ValueError):
+        e.evaluate(BAD, [], autonomy="yolo")
+
+
+def test_audit_chain_detects_tampering(tmp_path):
+    e, _ = engine(tmp_path)
+    for _ in range(3):
+        e.evaluate(BAD, [change()], autonomy="propose")
+    log = AuditLog(tmp_path / "audit.jsonl")
+    assert log.verify() == (True, None)
+    lines = (tmp_path / "audit.jsonl").read_text().splitlines()
+    rec = json.loads(lines[1])
+    rec["reason"] = "edited after the fact"
+    lines[1] = json.dumps(rec, sort_keys=True)
+    (tmp_path / "audit.jsonl").write_text("\n".join(lines) + "\n")
+    assert log.verify() == (False, 1)
+    lines.pop(0)  # deleting a record also breaks the chain
+    (tmp_path / "audit.jsonl").write_text("\n".join(lines) + "\n")
+    assert log.verify()[0] is False
+
+
+def test_file_provider_round_trip_in_flagd_format(tmp_path):
+    path = tmp_path / "flags.json"
+    path.write_text(json.dumps({"flags": {"new-checkout": {"state": "ENABLED", "variants": {"on": True, "off": False}, "defaultVariant": "on"}}}))
+    fp = FileFlagProvider(path)
+    assert fp.get_flag("new-checkout").enabled is True
+    fp.set_flag("new-checkout", False, "test")
+    assert FileFlagProvider(path).get_flag("new-checkout").enabled is False
+    assert json.loads(path.read_text())["flags"]["new-checkout"]["defaultVariant"] == "off"
+    assert not list(tmp_path.glob(".flags-*"))  # no temp litter
+    with pytest.raises(KeyError):
+        fp.get_flag("missing")
+
+
+def test_end_to_end_with_file_provider_and_audit(tmp_path):
+    path = tmp_path / "flags.json"
+    path.write_text(json.dumps({"flags": {"new-checkout": {"state": "ENABLED", "variants": {"on": True, "off": False}, "defaultVariant": "on"}}}))
+    e, _ = engine(tmp_path, provider=FileFlagProvider(path), policy=Policy(auto_disable_allowlist=("new-checkout",)))
+    [d] = e.evaluate(BAD, [change(changed_by="ci-bot")], autonomy="constrained_execute")
+    assert d.kind == "executed" and FileFlagProvider(path).get_flag("new-checkout").enabled is False
+    rec = AuditLog(tmp_path / "audit.jsonl").records()[-1]
+    assert rec["decision"] == "executed" and rec["autonomy"] == "constrained_execute"
+
+
+def test_prometheus_signal_provider_builds_signal_from_http_api():
+    def http_get(url):
+        assert "/api/v1/query?" in url
+        if "increase" in url:
+            val = "400"
+        elif "5.." in url:  # error-rate numerator
+            val = "2" if "1h" in url else "10"
+        else:  # total
+            val = "20" if "1h" in url else "50"
+        return {"status": "success", "data": {"result": [{"value": [0, val]}]}}
+
+    s = PrometheusSignalProvider("http://prom:9090/", http_get).get_signal("notifications")
+    assert s.error_rate == pytest.approx(0.2) and s.baseline_error_rate == pytest.approx(0.1) and s.samples == 400
+
+
+def test_prometheus_failure_raises():
+    with pytest.raises(RuntimeError):
+        PrometheusSignalProvider("http://p", lambda u: {"status": "error"}).get_signal("x")
