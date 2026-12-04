@@ -16,7 +16,7 @@ class EcosystemSignal:
 
 DETECTORS = [
     ("nodejs", "npm", "package.json", ["package-lock.json", "npm-shrinkwrap.json"], "npm ci", "npm test --if-present"),
-    ("nodejs", "pnpm", "pnpm-workspace.yaml", ["pnpm-lock.yaml"], "pnpm install --frozen-lockfile", "pnpm test --if-present"),
+    ("nodejs", "pnpm", "pnpm-lock.yaml", ["pnpm-lock.yaml"], "pnpm install --frozen-lockfile", "pnpm test --if-present"),
     ("nodejs", "yarn", "yarn.lock", ["yarn.lock"], "yarn install --immutable", "yarn test"),
     ("java", "maven", "pom.xml", [], "mvn -B -ntp verify", "mvn -B -ntp test"),
     ("java", "gradle", "build.gradle", ["gradle.lockfile"], "./gradlew build --no-daemon", "./gradlew test --no-daemon"),

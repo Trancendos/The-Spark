@@ -24,7 +24,16 @@ class WorkspaceManager:
         digest = hashlib.sha256(full_name.encode()).hexdigest()[:10]
         return f"{full_name.replace('/', '__')}-{digest}"
 
+    @staticmethod
+    def _check_ref_and_url(branch: str, clone_url: str | None = None) -> None:
+        """Reject values git could read as options or as a non-network transport (e.g. ``ext::``)."""
+        if not branch or branch.startswith("-") or "\\" in branch or ".." in branch or any(c.isspace() for c in branch):
+            raise ValueError(f"unsafe branch name {branch!r}")
+        if clone_url is not None and not clone_url.startswith(("https://", "ssh://", "git@")):
+            raise ValueError("unsafe clone URL: only https://, ssh:// and git@ are accepted")
+
     def clone_or_refresh(self, full_name: str, clone_url: str, branch: str = "main") -> Workspace:
+        self._check_ref_and_url(branch, clone_url)
         key = self._key(full_name)
         path = self.root / key
         if path.exists() and (path / ".git").exists():
@@ -34,13 +43,16 @@ class WorkspaceManager:
         else:
             if path.exists():
                 shutil.rmtree(path)
-            subprocess.run(["git", "clone", "--depth", "1", "--branch", branch, clone_url, str(path)], check=True, capture_output=True, text=True)
+            subprocess.run(["git", "clone", "--depth", "1", "--branch", branch, "--", clone_url, str(path)], check=True, capture_output=True, text=True)
         return Workspace(key, path)
 
     def create_repair_worktree(self, workspace: Workspace, branch_name: str) -> Path:
+        self._check_ref_and_url(branch_name)
         worktrees = self.root / "_repairs"
         worktrees.mkdir(exist_ok=True)
         target = worktrees / f"{workspace.repo_key}-{branch_name.replace('/', '-') }"
+        if worktrees.resolve() not in target.resolve().parents:
+            raise ValueError("repair worktree path escapes the worktrees directory")
         if target.exists():
             shutil.rmtree(target)
         subprocess.run(
