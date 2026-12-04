@@ -23,6 +23,24 @@ re-implementing them. Status of each row is stated honestly:
 | Rollouts, DevOps | **DevOcity / The Workshop / Trancendos** | documented | none |
 | Compliance | **The Town Hall** | documented | none |
 
+## Placement findings (2026-12-04, after the owner's answers)
+
+Owner statements: CVE watch belongs in **Cryptex**; the SSRF guard is **the Guardian's**; the ledger belongs in
+**the Royal Bank of Arcadia** if it is what the owner thinks it is; the registry is either a **Dimensional** (shared
+function), or in **The Town Hall** or **The Observatory**, or a blend. Evidence I found in the Tranc3 docs and tree:
+
+| Piece | Finding | Recommended home | Confidence |
+|---|---|---|---|
+| CVE watch | Cryptex's Lead AI Renik does "Threat Intelligence, DDoS, CVE Scanning"; Patcher-Bot applies patches. | **Cryptex** | High (owner + docs agree) |
+| SSRF guard | The Guardian (Marcus Magnolia) is Prime over Cryptex, The Void, The Lighthouse, The Warp Tunnel and The Ice Box. **`Dimensionals/url_validation.py` already exists** (SSRF checks that resolve every address and block 100.64.0.0/10; imported by 28 files). My `spark/fleet/ssrf.py` largely duplicates it. | **Guardian's domain, as an upgrade to `Dimensionals/url_validation.py`**, not a second copy. I would diff the two; the differences I know of are returning a pinned IP against DNS rebinding and unwrapping IPv4-mapped, NAT64 and 6to4 addresses. I have not checked whether Dimensionals handles those. | Medium |
+| Ledger | My `spark/fleet/ledger.py` checks per-server **cost (USD/month) and licence evidence**. RBA's Treasurer watches resource usage for zero-cost operation; Ledger-Bot logs costs; The Actuary maps ROI. The **licence-evidence half** is compliance, which is Town Hall (the Auditor checks frameworks; Stamp-Bot signs certificates for approved tools). | **Royal Bank of Arcadia for cost; the licence and promotion checks split to Town Hall** | Medium. The owner said "if it is what I think it is": it is both a cost ledger and a licence/compliance gate. |
+| Registry | `Dimensionals/registry.py` exists but is a **service-discovery registry** (health, capability routing), not an MCP fleet registry with states, tiers and write gates. Town Hall = governance and tool approval (Stamp-Bot). Observatory = audit log and monitoring. The Library = wiki. The Spark itself is "The MCP Skills Matrix". | **Hybrid.** Shared model and loader in Dimensionals; approval states and licence evidence owned by Town Hall; run-time health and the audit trail by The Observatory; The Spark only reads it. | Low to medium |
+| Remediation engine | Flag rollback with an audit chain. Not named by the owner. Cryptex has Patcher-Bot; the audit chain is Observatory and Town Hall's Scroll-Bot ("unalterable logs"). | Open: Cryptex (action) with the audit chain in The Observatory | Low |
+| CMDB audit, governance checkers | Not named by the owner. CMDB audit compares an inventory to its owners (Town Hall Auditor). The split-map and boundary checkers are architecture governance (Cornelius, Orchestrator tier). | Open | Low |
+
+Caveat: the port and service names above come from `wiki-content/Strategy-matrix.md` and `CLAUDE.md`, which
+Tranc3's own docs describe as partly aspirational. I did not verify which of these services run.
+
 ## What this means for code already in this repository
 
 The fleet and governance modules I added (`spark/fleet/*`, `spark/governance/*`, `spark/api/fleet.py`,
@@ -39,8 +57,8 @@ fixes code in Tranc3 and was never meant to live in Spark long term.
 
 ## Open questions for the owner
 
-1. Which repository is the API marketplace?
-2. Where should the MCP fleet registry and ledger live: the Library, the Observatory, or a new repo?
-3. Where should CVE watch and the SSRF guard live: Cryptex, The Guardian's platform, or Infinity-Core?
+1. Which repository is the API marketplace? (Tranc3 has `src/apimarket/` as "API Marketplace (PID-APM)".)
+2. Confirm the registry blend above (Dimensional model, Town Hall approval, Observatory audit), and the ledger split (cost to RBA, licence checks to Town Hall).
+3. Should the SSRF guard be merged into `Dimensionals/url_validation.py` rather than moved as a separate module?
 4. Does the Spark's MCP tool registry keep a local copy of the fleet registry, or read it at run time?
 5. Warp Tunnel versus Cryptex for integrity scanning (unchanged from the earlier question).
