@@ -116,3 +116,16 @@ def test_authorize_matrix():
     planned = load_fleet().servers["FS-FLAG-001"]
     assert authorize(planned, "get_flag", actor_tier=1)[1] == "server-not-configured"
     assert authorize(s, "get_flag", actor_tier=9)[1] == "invalid-tier"
+
+
+def test_malformed_evidence_date_is_reported_not_raised():
+
+    base = load_fleet().servers["FS-OBS-001"]
+    fleet = clone(load_fleet(), **{"FS-OBS-001": {"evidence": replace(base.evidence, checked_on="not-a-date")}})
+    assert ("E_EVIDENCE_DATE", "FS-OBS-001") in codes(validate(fleet))
+
+
+def test_ledger_cli_exits_2_on_unreadable_registry(tmp_path):
+    from spark.fleet.ledger import main
+
+    assert main(["--config", str(tmp_path / "missing.json")]) == 2

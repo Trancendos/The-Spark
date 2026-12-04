@@ -12,7 +12,7 @@ import sys
 from dataclasses import asdict, dataclass
 from datetime import date
 
-from spark.fleet.registry import STATES, Fleet, FleetServer, load_fleet
+from spark.fleet.registry import STATES, Fleet, FleetConfigError, FleetServer, load_fleet
 
 # Licences accepted without a note. MPL-2.0 is file-level copyleft: fine to use
 # unmodified. "LicenseRef-Trancendos-Internal" marks first-party code.
@@ -104,9 +104,13 @@ def validate(fleet: Fleet, *, today: date | None = None) -> LedgerReport:
         elif s.evidence.grade != "primary":
             add("W_EVIDENCE", "warn", s.id, f"{s.name} licence evidence is {s.evidence.grade}; read the LICENSE file before promotion")
         if s.evidence.checked_on:
-            age = (today - date.fromisoformat(s.evidence.checked_on)).days
-            if age > max_age:
-                add("W_STALE_EVIDENCE", "warn", s.id, f"licence evidence is {age} days old (limit {max_age})")
+            try:
+                age = (today - date.fromisoformat(s.evidence.checked_on)).days
+            except ValueError:
+                add("E_EVIDENCE_DATE", "error", s.id, f"evidence date {s.evidence.checked_on!r} is not an ISO date (YYYY-MM-DD)")
+            else:
+                if age > max_age:
+                    add("W_STALE_EVIDENCE", "warn", s.id, f"licence evidence is {age} days old (limit {max_age})")
         if s.write_enabled and s.state != "verified":
             add("E_WRITE_UNVERIFIED", "error", s.id, "write_enabled requires state 'verified'")
         for fb in s.fallbacks:
@@ -171,7 +175,11 @@ def main(argv=None) -> int:
     ap.add_argument("--config", default=None)
     ap.add_argument("--markdown", action="store_true")
     args = ap.parse_args(argv)
-    fleet = load_fleet(args.config)
+    try:
+        fleet = load_fleet(args.config)
+    except FleetConfigError as exc:
+        print(f"ERROR {exc}", file=sys.stderr)
+        return 2
     report = validate(fleet)
     if args.markdown:
         sys.stdout.write(to_markdown(fleet, report))
