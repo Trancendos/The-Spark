@@ -225,3 +225,19 @@ def test_verify_reports_a_torn_tail_but_append_recovers(tmp_path):
     e.evaluate(BAD, [change()], autonomy="propose")
     assert AuditLog(log).verify() == (True, None)
     assert not list(tmp_path.glob(".audit-*"))
+
+
+def test_failed_audit_replace_leaves_log_untouched_and_no_temp_file(tmp_path, monkeypatch):
+    e, _ = engine(tmp_path)
+    e.evaluate(BAD, [change()], autonomy="propose")
+    log = tmp_path / "audit.jsonl"
+    log.write_text(log.read_text() + '{"torn')
+    before = log.read_text()
+
+    def boom(*_a, **_k):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("os.replace", boom)
+    with pytest.raises(OSError):
+        AuditLog(log).append({"decision": "x"})
+    assert log.read_text() == before and not list(tmp_path.glob(".audit-*"))
