@@ -85,8 +85,8 @@ def blocked_reason(
     for net in (*_EXTRA_BLOCKED, *extra_blocked):
         if ip.version == net.version and ip in net:
             return "blocked-network"
-    if not allow_private and ip.is_private:
-        return "private"
+    if not allow_private and (ip.is_private or not ip.is_global):
+        return "private"  # also covers 100.64.0.0/10 (carrier-grade NAT), which is neither private nor global
     return None
 
 

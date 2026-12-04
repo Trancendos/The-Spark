@@ -13,7 +13,7 @@ index 56a7d62..e21d2eb 100644
  # --- Shared Functional Services Core (SFSC) — named build contexts ---
 diff --git a/workers/health-aggregator/ssrf_guard.py b/workers/health-aggregator/ssrf_guard.py
 new file mode 100644
-index 0000000..c6dd439
+index 0000000..1a32962
 --- /dev/null
 +++ b/workers/health-aggregator/ssrf_guard.py
 @@ -0,0 +1,136 @@
@@ -104,8 +104,8 @@ index 0000000..c6dd439
 +    for net in (*_EXTRA_BLOCKED, *extra_blocked):
 +        if ip.version == net.version and ip in net:
 +            return "blocked-network"
-+    if not allow_private and ip.is_private:
-+        return "private"
++    if not allow_private and (ip.is_private or not ip.is_global):
++        return "private"  # also covers 100.64.0.0/10 (carrier-grade NAT), which is neither private nor global
 +    return None
 +
 +

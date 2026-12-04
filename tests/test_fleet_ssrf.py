@@ -70,3 +70,9 @@ def test_error_message_never_echoes_url():
 def test_pinned_netloc_brackets_ipv6():
     t = validate_target("http://h:9/", resolver=fake("2606:4700::1"))
     assert t.pinned_netloc() == "[2606:4700::1]:9"
+
+
+@pytest.mark.parametrize("addr", ["100.64.0.1", "100.127.255.254", "10.0.0.5", "192.168.1.1"])
+def test_internet_facing_mode_blocks_cgnat_and_private(addr):
+    assert blocked_reason(addr, allow_private=False) == "private"
+    assert blocked_reason("93.184.216.34", allow_private=False) is None
