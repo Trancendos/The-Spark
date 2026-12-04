@@ -78,9 +78,10 @@ def blocked_reason(
 ) -> str | None:
     """Return why ``raw_ip`` is not an acceptable target, or None if it is."""
     try:
-        ip = _unwrap(ipaddress.ip_address(raw_ip.split("%", 1)[0]))
+        original = ipaddress.ip_address(raw_ip.split("%", 1)[0])
     except ValueError:
         return "unparseable-address"
+    ip = _unwrap(original)
     if ip.is_loopback:
         return "loopback"
     if ip.is_link_local:
@@ -92,7 +93,8 @@ def blocked_reason(
     if ip.is_reserved:
         return "reserved"
     for net in (*_EXTRA_BLOCKED, *extra_blocked):
-        if ip.version == net.version and ip in net:
+        # Check the address as given and as unwrapped, so an exclusion written for either form applies.
+        if any(candidate.version == net.version and candidate in net for candidate in (original, ip)):
             return "blocked-network"
     if not allow_private and (ip.is_private or not ip.is_global):
         return "private"  # also covers 100.64.0.0/10 (carrier-grade NAT), which is neither private nor global

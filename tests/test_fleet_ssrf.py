@@ -82,3 +82,12 @@ def test_internet_facing_mode_blocks_cgnat_and_private(addr):
 def test_nat64_and_6to4_embedded_ipv4_is_judged(addr, reason):
     assert blocked_reason(addr) == reason
     assert blocked_reason("64:ff9b::a00:1", allow_private=False) == "private"
+
+
+def test_ipv6_exclusion_applies_to_an_embedded_ipv4_address():
+    import ipaddress
+
+    from spark.fleet.ssrf import blocked_reason
+
+    assert blocked_reason("::ffff:93.184.216.34", extra_blocked=[ipaddress.ip_network("::ffff:93.184.216.34/128")]) == "blocked-network"
+    assert blocked_reason("::ffff:93.184.216.34") is None
