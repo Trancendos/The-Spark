@@ -129,3 +129,32 @@ def test_ledger_cli_exits_2_on_unreadable_registry(tmp_path):
     from spark.fleet.ledger import main
 
     assert main(["--config", str(tmp_path / "missing.json")]) == 2
+
+
+def test_malformed_registry_raises_fleet_config_error(tmp_path):
+    import json
+
+    from spark.fleet.registry import FleetConfigError
+
+    for body in ({}, {"servers": [{"id": "X"}]}, {"servers": ["not-an-object"]}):
+        path = tmp_path / "f.json"
+        path.write_text(json.dumps(body))
+        with pytest.raises(FleetConfigError):
+            load_fleet(path)
+
+
+def test_tool_listed_as_read_and_write_is_rejected(tmp_path):
+    import json
+
+    raw = json.loads(open("config/mcp-fleet.json").read())
+    raw["servers"][0]["read_tools"] = ["set_flag"]
+    raw["servers"][0]["write_tools"] = ["set_flag"]
+    path = tmp_path / "f.json"
+    path.write_text(json.dumps(raw))
+    with pytest.raises(ValueError, match="both read and write"):
+        load_fleet(path)
+
+
+@pytest.mark.parametrize("tier", [True, False, 1.0, "1", None])
+def test_non_integer_tiers_are_denied(tier):
+    assert authorize(load_fleet().servers["FS-FLAG-002"], "get_flag", actor_tier=tier) == (False, "invalid-tier")

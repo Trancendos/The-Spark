@@ -79,6 +79,10 @@ def _server(raw: dict) -> FleetServer:
         raise ValueError(f"{raw['id']}: unknown source_kind {raw['source_kind']!r}")
     if raw["integration"] not in INTEGRATIONS:
         raise ValueError(f"{raw['id']}: unknown integration {raw['integration']!r}")
+    overlap = set(raw.get("read_tools", ())) & set(raw.get("write_tools", ()))
+    if overlap:
+        # A tool listed as both would be authorised as a read and skip every write gate.
+        raise ValueError(f"{raw['id']}: tools listed as both read and write: {sorted(overlap)}")
     return FleetServer(
         id=raw["id"],
         name=raw["name"],
@@ -110,19 +114,22 @@ def load_fleet(path: str | Path | None = None) -> Fleet:
     except (OSError, ValueError) as exc:
         raise FleetConfigError(f"cannot load fleet registry {target.name}: {type(exc).__name__}") from exc
     servers: dict[str, FleetServer] = {}
-    for raw in data["servers"]:
-        server = _server(raw)
-        if server.id in servers:
-            raise ValueError(f"duplicate server id {server.id}")
-        servers[server.id] = server
-    return Fleet(data.get("meta", {}), data.get("policy", {}), data.get("roles", {}), servers)
+    try:
+        for raw in data["servers"]:
+            server = _server(raw)
+            if server.id in servers:
+                raise ValueError(f"duplicate server id {server.id}")
+            servers[server.id] = server
+        return Fleet(data.get("meta", {}), data.get("policy", {}), data.get("roles", {}), servers)
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise FleetConfigError(f"fleet registry {target.name} is malformed: {type(exc).__name__}: {exc}") from exc
 
 
 def authorize(
     server: FleetServer, tool: str, *, actor_tier: int, human_approved: bool = False
 ) -> tuple[bool, str]:
     """Decide whether an actor of ``actor_tier`` may call ``tool`` on ``server``."""
-    if not 0 <= actor_tier <= 5:
+    if isinstance(actor_tier, bool) or not isinstance(actor_tier, int) or not 0 <= actor_tier <= 5:
         return False, "invalid-tier"
     if server.state_index < STATES.index("configured"):
         return False, "server-not-configured"
