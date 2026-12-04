@@ -28,8 +28,11 @@ class Issue:
 
 
 def _rows(path: str | Path) -> list[dict]:
-    with open(path, newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            return list(csv.DictReader(fh))
+    except (OSError, UnicodeDecodeError, csv.Error) as exc:
+        raise ValueError(f"cannot read workbook sheet {Path(path).name}: {type(exc).__name__}") from exc
 
 
 def audit_workbook(inventory_csv: str | Path, deployments_csv: str | Path) -> list[Issue]:
@@ -80,7 +83,11 @@ def main(argv=None) -> int:
     ap.add_argument("workbook_dir", help="directory holding 02_service_inventory.csv and 06_service_deployments.csv")
     args = ap.parse_args(argv)
     base = Path(args.workbook_dir)
-    issues = audit_workbook(base / "02_service_inventory.csv", base / "06_service_deployments.csv")
+    try:
+        issues = audit_workbook(base / "02_service_inventory.csv", base / "06_service_deployments.csv")
+    except ValueError as exc:
+        print(f"ERROR {exc}", file=sys.stderr)
+        return 2
     for i in issues:
         print(f"{i.severity.upper():5} {i.code} {i.key}: {i.detail}")
     errors = sum(i.severity == "error" for i in issues)

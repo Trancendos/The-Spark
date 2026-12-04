@@ -99,8 +99,16 @@ def _server(raw: dict) -> FleetServer:
     )
 
 
+class FleetConfigError(RuntimeError):
+    """The fleet registry file is missing, unreadable or not valid JSON. Never an empty fleet."""
+
+
 def load_fleet(path: str | Path | None = None) -> Fleet:
-    data = json.loads(Path(path or DEFAULT_PATH).read_text(encoding="utf-8"))
+    target = Path(path or DEFAULT_PATH)
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise FleetConfigError(f"cannot load fleet registry {target.name}: {type(exc).__name__}") from exc
     servers: dict[str, FleetServer] = {}
     for raw in data["servers"]:
         server = _server(raw)

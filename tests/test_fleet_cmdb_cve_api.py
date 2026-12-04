@@ -193,3 +193,18 @@ def test_corrupt_or_unwritable_cache_degrades_instead_of_crashing(tmp_path):
     blocked = tmp_path / "file"
     blocked.write_text("x")
     Cache(blocked / "sub" / "c.json").save()  # parent is a file: OSError swallowed
+
+
+def test_unreadable_inputs_raise_clear_errors(tmp_path):
+    from spark.fleet import cmdb_audit
+    from spark.fleet.registry import FleetConfigError, load_fleet
+
+    with pytest.raises(FleetConfigError, match="cannot load fleet registry"):
+        load_fleet(tmp_path / "missing.json")
+    bad = tmp_path / "bad.json"
+    bad.write_text("{")
+    with pytest.raises(FleetConfigError):
+        load_fleet(bad)
+    with pytest.raises(ValueError, match="cannot read workbook sheet"):
+        audit_workbook(tmp_path / "nope.csv", tmp_path / "nope2.csv")
+    assert cmdb_audit.main([str(tmp_path)]) == 2
