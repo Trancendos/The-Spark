@@ -155,11 +155,14 @@ class AuditLog:
             entry = {"seq": len(prior), "ts": self.clock(), **body}
             entry["prev"] = prev
             entry["hash"] = self._digest(prev, {k: v for k, v in entry.items() if k not in ("hash",)})
-            good = "".join(json.dumps(r, sort_keys=True) + "\n" for r in prior) if self.path.exists() else ""
-            with self.path.open("w" if good != (self.path.read_text(encoding="utf-8") if self.path.exists() else "") else "a", encoding="utf-8") as fh:
-                if fh.mode == "w":
-                    fh.write(good)  # rewrite without the torn tail
-                fh.write(json.dumps(entry, sort_keys=True) + "\n")
+            line = json.dumps(entry, sort_keys=True) + "\n"
+            intact = "".join(json.dumps(r, sort_keys=True) + "\n" for r in prior)
+            current = self.path.read_text(encoding="utf-8") if self.path.exists() else ""
+            torn_tail = current != intact  # records() skipped a partial final line
+            with self.path.open("w" if torn_tail else "a", encoding="utf-8") as fh:
+                if torn_tail:
+                    fh.write(intact)  # rewrite without the torn tail
+                fh.write(line)
                 fh.flush()
                 os.fsync(fh.fileno())
         return entry

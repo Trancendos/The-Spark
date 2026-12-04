@@ -21,7 +21,7 @@ def run_command(path: Path, name: str, command: str, timeout: int = 900) -> Vali
     # No shell: commands come from the static table in spark.services.ecosystems and contain no shell
     # operators, so they are tokenised and executed directly (no injection surface, no shell expansion).
     try:
-        proc = subprocess.run(shlex.split(command), cwd=path, shell=False, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(shlex.split(command), cwd=path, shell=False, capture_output=True, text=True, timeout=timeout)  # noqa: S603 - static argv from ecosystems table, no shell
     except (FileNotFoundError, PermissionError) as exc:
         return ValidationResult(name, command, False, 127, f"cannot execute {shlex.split(command)[0]!r}: {type(exc).__name__}")
     combined = (proc.stdout + "\n" + proc.stderr).strip()
