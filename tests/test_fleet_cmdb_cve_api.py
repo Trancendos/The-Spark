@@ -226,3 +226,19 @@ def test_failed_kev_or_alias_enrichment_marks_findings_stale(tmp_path):
         return inner(method, url, body)
 
     assert all(f.stale for f in scan(COMPS, fetch=alias_down, cache=Cache(tmp_path / "b.json")))
+
+
+def test_api_bounds_dry_run_input_and_maps_broken_registry_to_503(monkeypatch):
+    big = evaluate_body()
+    big["changes"] = [{"flag_key": "f", "seconds_ago": 1}] * 201
+    assert client.post("/api/fleet/remediation/evaluate", json=big).status_code == 422
+
+    from spark.api import fleet as api_fleet
+    from spark.fleet.registry import FleetConfigError
+
+    def broken():
+        raise FleetConfigError("cannot load fleet registry x.json: OSError")
+
+    monkeypatch.setattr(api_fleet, "load_fleet", broken)
+    r = client.get("/api/fleet/ledger")
+    assert r.status_code == 503 and "registry unavailable" in r.json()["detail"]

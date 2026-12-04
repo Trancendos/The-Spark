@@ -12,15 +12,24 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from spark.fleet.ledger import promotion_blockers, validate
-from spark.fleet.registry import STATES, load_fleet
+from spark.fleet.registry import STATES, FleetConfigError, load_fleet
 from spark.fleet.remediation import AuditLog, FlagChange, MemoryFlagProvider, Policy, RemediationEngine, Signal
 
 router = APIRouter(prefix="/fleet", tags=["fleet"])
+MAX_ITEMS = 200  # bounds the dry-run evaluator's work per request
+
+
+def _fleet():
+    """Load the registry, mapping a broken config file to a clear 503 instead of an opaque 500."""
+    try:
+        return load_fleet()
+    except (FleetConfigError, ValueError) as exc:
+        raise HTTPException(503, f"fleet registry unavailable: {exc}") from exc
 
 
 @router.get("")
 def fleet_overview():
-    fleet = load_fleet()
+    fleet = _fleet()
     return {
         "meta": fleet.meta,
         "policy": fleet.policy,
@@ -31,12 +40,12 @@ def fleet_overview():
 
 @router.get("/ledger")
 def fleet_ledger():
-    return validate(load_fleet()).to_dict()
+    return validate(_fleet()).to_dict()
 
 
 @router.get("/servers/{server_id}/promotion")
 def promotion(server_id: str, target: str = "verified"):
-    fleet = load_fleet()
+    fleet = _fleet()
     server = fleet.servers.get(server_id)
     if server is None:
         raise HTTPException(404, "unknown server")
@@ -59,13 +68,13 @@ class ChangeIn(BaseModel):
     seconds_ago: float = Field(ge=0)
     changed_by: str = "unknown"
     environment: str = "production"
-    affects: list[str] = []
+    affects: list[str] = Field(default_factory=list, max_length=MAX_ITEMS)
 
 
 class EvaluateIn(BaseModel):
     signal: SignalIn
-    changes: list[ChangeIn]
-    flags: dict[str, bool]
+    changes: list[ChangeIn] = Field(max_length=MAX_ITEMS)
+    flags: dict[str, bool] = Field(max_length=MAX_ITEMS)
     autonomy: Literal["observe", "propose"] = "propose"
 
 
