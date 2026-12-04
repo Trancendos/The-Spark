@@ -68,7 +68,9 @@ class Cache:
             try:
                 loaded = json.loads(self.path.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict):
-                    self.data.update(loaded)
+                    for key, default in self.data.items():
+                        if isinstance(loaded.get(key), type(default)):  # ignore a wrongly-shaped section
+                            self.data[key] = loaded[key]
             except (OSError, ValueError):
                 pass  # unreadable or corrupt cache: start empty; the next save() rewrites it
 
@@ -76,7 +78,7 @@ class Cache:
         if self.path:
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
-                tmp = self.path.with_name(self.path.name + ".tmp")
+                tmp = self.path.with_name(f"{self.path.name}.{os.getpid()}.tmp")
                 tmp.write_text(json.dumps(self.data, sort_keys=True), encoding="utf-8")
                 os.replace(tmp, self.path)  # atomic: an interrupted save never leaves a truncated cache
             except OSError:
@@ -98,7 +100,11 @@ def query_osv(components: list[Component], fetch: Fetch) -> dict[str, list[str]]
         chunk = components[start : start + BATCH_SIZE]
         queries = [{"package": {"name": c.name, "ecosystem": c.ecosystem}, "version": c.version} for c in chunk]
         resp = fetch("POST", OSV_BATCH, {"queries": queries})
-        for query, comp, res in zip(queries, chunk, resp.get("results", [])):
+        results = resp.get("results", [])
+        if len(results) != len(chunk):
+            # A short answer must never read as "no vulnerabilities" for the components it omitted.
+            raise RuntimeError(f"OSV returned {len(results)} results for {len(chunk)} queries")
+        for query, comp, res in zip(queries, chunk, results):
             ids = [v["id"] for v in res.get("vulns", [])]
             token, pages = res.get("next_page_token"), 0
             while token and pages < MAX_PAGES:

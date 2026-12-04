@@ -242,3 +242,23 @@ def test_api_bounds_dry_run_input_and_maps_broken_registry_to_503(monkeypatch):
     monkeypatch.setattr(api_fleet, "load_fleet", broken)
     r = client.get("/api/fleet/ledger")
     assert r.status_code == 503 and "registry unavailable" in r.json()["detail"]
+
+
+def test_short_osv_answer_is_an_error_not_a_clean_bill(tmp_path):
+    inner = fake_fetch([])
+
+    def short(method, url, body=None):
+        if url == OSV_BATCH:
+            return {"results": [{"vulns": []}]}  # 1 result for 2 queries
+        return inner(method, url, body)
+
+    with pytest.raises(RuntimeError, match="OSV returned 1 results for 2 queries"):
+        scan(COMPS, fetch=short, cache=Cache(tmp_path / "c.json"))
+
+
+def test_wrongly_shaped_cache_sections_are_ignored(tmp_path):
+    bad = tmp_path / "c.json"
+    bad.write_text('{"components": [], "aliases": "x", "kev": {"ids": ["CVE-2024-0001"], "fetched_at": 1}}')
+    cache = Cache(bad)
+    assert cache.data["components"] == {} and cache.data["aliases"] == {} and cache.data["kev"]["ids"] == ["CVE-2024-0001"]
+    assert scan(COMPS, fetch=fake_fetch([]), cache=cache)
