@@ -154,7 +154,7 @@ index 0000000..c6dd439
 +            raise TargetRejected(f"blocked-address:{reason}")
 +    return PinnedTarget(parts.scheme, hostname.lower(), port, tuple(ips))
 diff --git a/workers/health-aggregator/worker.py b/workers/health-aggregator/worker.py
-index d8ad1e9..d7fb083 100644
+index d8ad1e9..a97fbde 100644
 --- a/workers/health-aggregator/worker.py
 +++ b/workers/health-aggregator/worker.py
 @@ -30,6 +30,8 @@ from pydantic import BaseModel, Field
@@ -166,7 +166,7 @@ index d8ad1e9..d7fb083 100644
  # ---------------------------------------------------------------------------
  # Config
  # ---------------------------------------------------------------------------
-@@ -584,28 +586,15 @@ async def register_service(
+@@ -584,28 +586,17 @@ async def register_service(
      parsed = urlparse(body.url)
      if parsed.scheme not in ("http", "https"):
          raise HTTPException(status_code=400, detail="url must be http:// or https://")
@@ -197,7 +197,9 @@ index d8ad1e9..d7fb083 100644
 -        raise HTTPException(
 -            status_code=400, detail="url must not target a loopback or link-local host"
 -        )
-+        validate_target(body.url, allow_private=True)
++        # getaddrinfo is blocking: run it off the event loop. Note: a name that does not resolve yet
++        # (e.g. a compose service not started) is now rejected at registration, not accepted silently.
++        await asyncio.to_thread(validate_target, body.url, allow_private=True)
 +    except TargetRejected as exc:
 +        raise HTTPException(status_code=400, detail=str(exc))
      _dynamic_services[body.name] = {

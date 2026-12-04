@@ -42,7 +42,7 @@ Secondary-evidence entries (GlitchTip, Vault) must have their LICENSE file read 
 | CMDB formula / owner fixes | Already fixed upstream. Audit of the real workbook: **0 errors, 15 warnings** (13+ services owned by the `Unmapped` placeholder). |
 | Make the Forgejo network `external: true` | Not applied: Tranc3's compose comments document the current definition as a fix for a prior problem; switching would regress it. |
 | Set runner `capacity: 1` | Not applied for the same reason (documented prior fix). |
-| SSRF on `POST /services` | **Genuine gap**: literal-hostname check only. Patch: `patches/tranc3/0001-health-aggregator-ssrf-resolve-and-validate.patch` (3 files; `git apply --check` passes against the clone). It covers registration time only; poll-time IP pinning is still open. Tranc3's own tests were not run here (dependencies not installed). |
+| SSRF on `POST /services` | **Genuine gap**: literal-hostname check only. Patch: `patches/tranc3/0001-health-aggregator-ssrf-resolve-and-validate.patch` (3 files; `git apply --check` passes against the clone). It covers registration time only, runs the blocking DNS lookup in a worker thread, and now rejects a name that does not resolve at registration time (previously accepted);  poll-time IP pinning is still open. Tranc3's own tests were not run here (dependencies not installed). |
 
 Not verified: Prometheus metric names used by `PrometheusSignalProvider` are assumptions about Tranc3's exporters.
 
