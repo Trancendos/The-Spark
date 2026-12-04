@@ -5,6 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from spark import __version__
+from spark.core.config import settings
 from spark.core.db import get_db
 from spark.models.entities import Repository, Finding, WorkItem, ImmunityRule, AvatarAsset, EmbodiedSession
 from spark.ai.impfy import ImpfyClient
@@ -47,7 +49,7 @@ class ValidateRequest(BaseModel):
 
 @router.get("/health")
 def health():
-    return {"service": "The Spark", "ai": "Impfy", "status": "ok", "version": "0.5.0"}
+    return {"service": "The Spark", "ai": "Impfy", "status": "ok", "version": __version__}
 
 
 @router.get("/estate")
@@ -145,6 +147,9 @@ def validate(req: ValidateRequest):
         raise HTTPException(404, "Validation path does not exist")
     if not req.execute:
         return {"path": str(path), "plan": validation_plan(path), "executed": False}
+    # Executing build/test scripts is only allowed inside the managed workspace root, never an arbitrary host path.
+    if not path.resolve().is_relative_to(Path(settings.workspace_root).resolve()):
+        raise HTTPException(403, "execution is limited to the workspace root")
     try:
         return {"path": str(path), "executed": True, **execute_validation(path)}
     except Exception as exc:

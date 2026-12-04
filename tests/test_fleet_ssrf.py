@@ -76,3 +76,9 @@ def test_pinned_netloc_brackets_ipv6():
 def test_internet_facing_mode_blocks_cgnat_and_private(addr):
     assert blocked_reason(addr, allow_private=False) == "private"
     assert blocked_reason("93.184.216.34", allow_private=False) is None
+
+
+@pytest.mark.parametrize("addr,reason", [("64:ff9b::7f00:1", "loopback"), ("2002:7f00:1::", "loopback")])
+def test_nat64_and_6to4_embedded_ipv4_is_judged(addr, reason):
+    assert blocked_reason(addr) == reason
+    assert blocked_reason("64:ff9b::a00:1", allow_private=False) == "private"

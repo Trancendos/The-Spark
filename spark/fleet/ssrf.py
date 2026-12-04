@@ -57,10 +57,19 @@ class PinnedTarget:
         return f"{host}:{self.port}"
 
 
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+_SIX_TO_FOUR = ipaddress.ip_network("2002::/16")
+
+
 def _unwrap(ip: ipaddress.IPv4Address | ipaddress.IPv6Address):
-    """Treat ::ffff:a.b.c.d as the IPv4 address it wraps."""
-    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
-        return ip.ipv4_mapped
+    """Return the IPv4 address an IPv6 address embeds (::ffff:a.b.c.d, NAT64, 6to4), else ``ip``."""
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip.ipv4_mapped is not None:
+            return ip.ipv4_mapped
+        if ip in _NAT64:
+            return ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+        if ip in _SIX_TO_FOUR:
+            return ipaddress.IPv4Address((int(ip) >> 80) & 0xFFFFFFFF)
     return ip
 
 

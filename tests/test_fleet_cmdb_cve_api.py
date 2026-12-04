@@ -208,3 +208,21 @@ def test_unreadable_inputs_raise_clear_errors(tmp_path):
     with pytest.raises(ValueError, match="cannot read workbook sheet"):
         audit_workbook(tmp_path / "nope.csv", tmp_path / "nope2.csv")
     assert cmdb_audit.main([str(tmp_path)]) == 2
+
+
+def test_failed_kev_or_alias_enrichment_marks_findings_stale(tmp_path):
+    inner = fake_fetch([])
+
+    def kev_down(method, url, body=None):
+        if url == KEV_URL:
+            raise ConnectionError("down")
+        return inner(method, url, body)
+
+    assert all(f.stale for f in scan(COMPS, fetch=kev_down, cache=Cache(tmp_path / "a.json")))
+
+    def alias_down(method, url, body=None):
+        if "/vulns/" in url:
+            raise ConnectionError("down")
+        return inner(method, url, body)
+
+    assert all(f.stale for f in scan(COMPS, fetch=alias_down, cache=Cache(tmp_path / "b.json")))

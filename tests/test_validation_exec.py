@@ -33,3 +33,54 @@ def test_scanner_timeout_or_launch_failure_yields_no_findings(monkeypatch, tmp_p
             raise _e
         monkeypatch.setattr(cmd.subprocess, "run", boom)
         assert scanner.scan(tmp_path) == []
+
+
+def test_ecosystem_detection_does_not_misclassify(tmp_path):
+    from spark.services.ecosystems import detect_ecosystems
+
+    (tmp_path / "package.json").write_text("{}")
+    (tmp_path / "yarn.lock").write_text("")
+    managers = {e["manager"] for e in detect_ecosystems(tmp_path)}
+    assert "npm" not in managers and "yarn" in managers
+    plain = tmp_path / "py"
+    plain.mkdir()
+    (plain / "pyproject.toml").write_text("[project]\nname='x'\n")
+    assert detect_ecosystems(plain) == []
+    (plain / "pyproject.toml").write_text("[tool.poetry]\nname='x'\n")
+    assert [e["manager"] for e in detect_ecosystems(plain)] == ["poetry"]
+
+
+def test_execute_validation_is_refused_outside_workspace_root(tmp_path):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from spark.api.routes import router
+
+    app = FastAPI()
+    app.include_router(router, prefix="/api")
+    r = TestClient(app).post("/api/validate", json={"path": str(tmp_path), "execute": True})
+    assert r.status_code == 403
+
+
+def test_claim_next_is_exclusive_and_ordered(tmp_path):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    from spark.core.db import Base
+    from spark.services.scheduler import claim_next, enqueue
+
+    engine = create_engine(f"sqlite:///{tmp_path/'s.db'}")
+    Base.metadata.create_all(engine)
+    S = sessionmaker(bind=engine)
+    with S() as a, S() as b:
+        enqueue(a, "scan", priority=10)
+        hi = enqueue(a, "scan", priority=90)
+        first, second, third = claim_next(a), claim_next(b), claim_next(a)
+    assert first.id == hi.id and second.id != hi.id and third is None
+
+
+def test_default_sqlite_directory_is_created(tmp_path, monkeypatch):
+    from spark.core.db import _ensure_sqlite_parent
+
+    _ensure_sqlite_parent(f"sqlite:///{tmp_path}/nested/dir/x.db")
+    assert (tmp_path / "nested" / "dir").is_dir()

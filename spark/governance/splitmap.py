@@ -61,6 +61,12 @@ def validate(data: dict, tranc3: Path | None = None, spark_root: Path = ROOT) ->
             errors.append(f"unassigned location {loc} ({path}) is also assigned to {claimed}")
         if tranc3 is not None and not _exists(tranc3, path):
             errors.append(f"unassigned location {loc}: {path} not found in Tranc3 checkout")
+    for path in data["stays_in_tranc3"]:
+        claimed = [t for (t, p) in seen if p == path]
+        if claimed:
+            errors.append(f"stays_in_tranc3 path {path} is also claimed by {claimed}")
+        if tranc3 is not None and not _exists(tranc3, path):
+            errors.append(f"stays_in_tranc3: {path} not found in Tranc3 checkout")
     for mod in data["spark_modules"]["core"]:
         if not _exists(spark_root, mod):
             errors.append(f"spark core module {mod} not found")

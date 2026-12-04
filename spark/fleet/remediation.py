@@ -18,7 +18,9 @@ Standard library only; providers are injected so the engine is testable offline.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import threading
 import json
 import os
 import tempfile
@@ -90,6 +92,35 @@ class FlagProvider(Protocol):
     def set_flag(self, key: str, enabled: bool, reason: str) -> None: ...
 
 
+# ------------------------------------------------------------------ locking
+_THREAD_LOCKS: dict[str, threading.Lock] = {}
+_THREAD_LOCKS_GUARD = threading.Lock()
+
+
+@contextlib.contextmanager
+def file_lock(path: Path):
+    """Serialise read-modify-write on ``path`` across threads and (where fcntl exists) processes.
+
+    On platforms without fcntl (Windows) this is thread-level only; run a single writer process there.
+    """
+    key = str(path.resolve())
+    with _THREAD_LOCKS_GUARD:
+        thread_lock = _THREAD_LOCKS.setdefault(key, threading.Lock())
+    with thread_lock:
+        try:
+            import fcntl
+        except ImportError:  # pragma: no cover - non-POSIX
+            yield
+            return
+        lock_path = path.with_name(path.name + ".lock")
+        with open(lock_path, "a", encoding="utf-8") as lock_fh:
+            fcntl.flock(lock_fh, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock_fh, fcntl.LOCK_UN)
+
+
 # --------------------------------------------------------------- audit trail
 class AuditLog:
     """Append-only JSONL with a SHA-256 hash chain (tamper-evident, not tamper-proof)."""
@@ -102,22 +133,35 @@ class AuditLog:
     def records(self) -> list[dict]:
         if not self.path.exists():
             return []
-        return [json.loads(line) for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        lines = [line for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        out: list[dict] = []
+        for index, line in enumerate(lines):
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                if index == len(lines) - 1:
+                    break  # torn final write (crash mid-append): ignore it; the next append overwrites the tail
+                raise  # corruption anywhere else is tampering or damage and must surface
+        return out
 
     @staticmethod
     def _digest(prev: str, body: dict) -> str:
         return hashlib.sha256((prev + json.dumps(body, sort_keys=True, separators=(",", ":"))).encode()).hexdigest()
 
     def append(self, body: dict) -> dict:
-        prior = self.records()
-        prev = prior[-1]["hash"] if prior else "0" * 64
-        entry = {"seq": len(prior), "ts": self.clock(), **body}
-        entry["prev"] = prev
-        entry["hash"] = self._digest(prev, {k: v for k, v in entry.items() if k not in ("hash",)})
-        with self.path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(entry, sort_keys=True) + "\n")
-            fh.flush()
-            os.fsync(fh.fileno())
+        with file_lock(self.path):  # read-last-hash + write must be one atomic step
+            prior = self.records()
+            prev = prior[-1]["hash"] if prior else "0" * 64
+            entry = {"seq": len(prior), "ts": self.clock(), **body}
+            entry["prev"] = prev
+            entry["hash"] = self._digest(prev, {k: v for k, v in entry.items() if k not in ("hash",)})
+            good = "".join(json.dumps(r, sort_keys=True) + "\n" for r in prior) if self.path.exists() else ""
+            with self.path.open("w" if good != (self.path.read_text(encoding="utf-8") if self.path.exists() else "") else "a", encoding="utf-8") as fh:
+                if fh.mode == "w":
+                    fh.write(good)  # rewrite without the torn tail
+                fh.write(json.dumps(entry, sort_keys=True) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
         return entry
 
     def verify(self) -> tuple[bool, int | None]:
@@ -162,11 +206,14 @@ class RemediationEngine:
         if not is_degraded(signal, self.policy):
             return [Decision("healthy", None, "signal within policy", {"error_rate": signal.error_rate, "samples": signal.samples})]
 
+        # Causal ordering is judged against when the spike was observed (fall back to now for signals
+        # that omit it), so a delayed or replayed signal cannot be blamed on a later change.
+        observed = signal.observed_at or now
         suspects = sorted(
             (
                 c for c in changes
                 if c.environment == signal.environment
-                and 0 <= now - c.changed_at <= self.policy.correlation_window_s
+                and 0 <= observed - c.changed_at <= self.policy.correlation_window_s
                 and (not c.affects or signal.service in c.affects)
             ),
             key=lambda c: c.changed_at,
@@ -176,17 +223,19 @@ class RemediationEngine:
             return [self._log(Decision("observed", None, "degraded but no recent flag change correlates", asdict(signal)), signal, autonomy)]
 
         decisions: list[Decision] = []
-        acted = False  # newest suspect only; re-evaluate on the next tick
-        for change in suspects:
-            decisions.append(self._decide(change, signal, autonomy, approvals, now, may_act=not acted))
-            # A failed attempt also stops the cascade: do not move on to older flags.
-            acted = acted or decisions[-1].kind in ("executed", "failed")
+        # Only the newest suspect may be acted on, whatever its outcome (blocked, suppressed, proposal,
+        # failed or executed). Older suspects are proposals only; re-evaluate on the next tick.
+        for index, change in enumerate(suspects):
+            decisions.append(self._decide(change, signal, autonomy, approvals, now, may_act=index == 0))
         return decisions
 
     # ------------------------------------------------------------ internals
     def _decide(self, change, signal, autonomy, approvals, now, *, may_act) -> Decision:
         ev = {"signal": asdict(signal), "change": asdict(change)}
-        state = self.flags.get_flag(change.flag_key)
+        try:
+            state = self.flags.get_flag(change.flag_key)
+        except Exception as exc:  # noqa: BLE001 - an unreadable flag must be recorded, not raised
+            return self._log(Decision("failed", change.flag_key, f"cannot read flag: {type(exc).__name__}", ev), signal, autonomy)
         if not state.enabled:
             return self._log(Decision("suppressed", change.flag_key, "flag already disabled", ev), signal, autonomy)
         if autonomy == "observe":
@@ -268,6 +317,10 @@ class FileFlagProvider:
         return FlagState(key, flag.get("state") == "ENABLED" and flag.get("defaultVariant") == "on")
 
     def set_flag(self, key: str, enabled: bool, reason: str) -> None:
+        with file_lock(self.path):  # one read-modify-write at a time so concurrent changes are not lost
+            self._write_flag(key, enabled)
+
+    def _write_flag(self, key: str, enabled: bool) -> None:
         doc = self._load()
         flag = doc["flags"].get(key)
         if flag is None:

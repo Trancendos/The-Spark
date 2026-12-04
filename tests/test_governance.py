@@ -130,9 +130,11 @@ def test_router_split_preserves_every_http_operation():
     def ops(r):
         app = FastAPI()
         app.include_router(r)
-        return {(p, m) for p, v in app.openapi()["paths"].items() for m in v}
+        return app.openapi()["paths"]  # full per-operation schema: parameters, request bodies, responses
 
-    assert ops(old.router) == ops(new) and len(ops(new)) == 36
+    old_ops, new_ops = ops(old.router), ops(new)
+    assert old_ops == new_ops
+    assert sum(len(v) for v in new_ops.values()) == 36
 
 
 def test_unparseable_module_is_reported_not_raised(tmp_path):

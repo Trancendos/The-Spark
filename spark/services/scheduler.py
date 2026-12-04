@@ -16,7 +16,27 @@ def enqueue(db: Session, job_type: str, target: str = "estate", priority: int = 
 
 
 def claim_next(db: Session) -> ScheduledJob | None:
-    job = db.query(ScheduledJob).filter(ScheduledJob.status == "queued").order_by(ScheduledJob.priority.desc(), ScheduledJob.id.asc()).first()
-    if job:
-        job.status = "running"; job.started_at = datetime.now(UTC).replace(tzinfo=None); db.commit(); db.refresh(job)
-    return job
+    """Claim the next queued job atomically.
+
+    The UPDATE is conditional on the row still being ``queued``; only the caller whose UPDATE changes
+    a row owns the job, so two concurrent workers can never both receive it.
+    """
+    for _ in range(5):  # a lost race just means another worker took that row; try the next one
+        candidate = (
+            db.query(ScheduledJob.id)
+            .filter(ScheduledJob.status == "queued")
+            .order_by(ScheduledJob.priority.desc(), ScheduledJob.id.asc())
+            .first()
+        )
+        if candidate is None:
+            return None
+        started = datetime.now(UTC).replace(tzinfo=None)
+        won = (
+            db.query(ScheduledJob)
+            .filter(ScheduledJob.id == candidate[0], ScheduledJob.status == "queued")
+            .update({"status": "running", "started_at": started}, synchronize_session=False)
+        )
+        db.commit()
+        if won == 1:
+            return db.get(ScheduledJob, candidate[0])
+    return None

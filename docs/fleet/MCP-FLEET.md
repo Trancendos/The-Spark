@@ -60,3 +60,23 @@ Not verified: Prometheus metric names used by `PrometheusSignalProvider` are ass
 | TASK-FLEET-008 | Connect first MCP server and promote to `connected` | open |
 
 Decision for the owner: the default auto-disable allow-list is **empty** and the default thresholds are error rate ≥ 5 %, ≥ 3× baseline, ≥ 50 samples, 15-minute correlation window, 30-minute cooldown, 3 actions/hour. Which flags may ever be disabled automatically is your call.
+
+## 5. Known open items from automated PR review (not fixed in PR #1)
+
+Baseline (v0.5.0) code, deferred because each needs an owner decision or a schema change; none was introduced by this PR:
+
+| Item | Where | Note |
+|---|---|---|
+| **No authentication on any API route** | `spark/main.py`, all routers | Highest priority before exposing the service beyond localhost. Needs a decision on the auth mechanism (API key / mTLS / Infinity-One identity). |
+| Repository identity is `full_name` only | `models/entities.py`, `routes.py` sync | Same `org/repo` on two forges collides. Needs a `(provider, full_name)` unique key and a migration. |
+| Duplicate findings/SBOMs on repeated ingest | `routes.py` ingest, entities | Needs DB-level uniqueness + upsert. |
+| Provider attachments dropped in `portable_envelope` | translators | Behavioural design choice per provider. |
+| Privacy-sensitive requests can still select a gateway | `model_router.py` | Policy decision (hard-exclude vs warn). |
+| Zero-cost gateway can front a paid model | `turings_hub.py` | Policy decision. |
+| Workspace refresh/worktree reuse can discard work | `workspace.py` | Needs per-workspace locking and safe worktree re-use. |
+| Jobs have no completion/lease transition | `scheduler.py`, jobs routes | API addition. |
+| Remediation flag change is logged after the change | `remediation.py` | Needs an intent/outcome (write-ahead) record and restart reconciliation. |
+| `AI-BOM` snapshot hash includes a timestamp | `aibom.py` | Hash stable content only. |
+| Java policy lookup, Gradle/Maven double test run, `IMPFY_GGUF_PATH` not read from settings, version-string drift | misc | Small; batch with the next maintenance PR. |
+
+Fixed in PR #1 after review: SQLite directory creation, atomic job claim, execution limited to the workspace root, shell-less validation, ecosystem misclassification (npm vs yarn/pnpm, plain `pyproject.toml` vs Poetry), single version source, remediation (causal ordering vs the observation time, strict newest-suspect-only, unreadable-flag recording, locked audit/flag writes, torn-write recovery), CVE stale marking on failed enrichment and atomic cache writes, NAT64/6to4 handling in the SSRF guard, `stays_in_tranc3` validation, full OpenAPI parity test.

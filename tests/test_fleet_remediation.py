@@ -183,3 +183,34 @@ def test_prometheus_signal_provider_builds_signal_from_http_api():
 def test_prometheus_failure_raises():
     with pytest.raises(RuntimeError):
         PrometheusSignalProvider("http://p", lambda u: {"status": "error"}).get_signal("x")
+
+
+def test_only_newest_suspect_may_act_even_if_it_is_blocked_or_unlisted(tmp_path):
+    # newest flag is NOT allow-listed (proposal); the older one IS allow-listed and must still not be executed
+    e, flags = engine(tmp_path, policy=Policy(auto_disable_allowlist=("old-flag",)))
+    ds = e.evaluate(BAD, [change("old-flag", ago=300), change("new-checkout", ago=30)], autonomy="constrained_execute")
+    assert [(d.flag_key, d.kind) for d in ds] == [("new-checkout", "proposal"), ("old-flag", "proposal")]
+    assert flags.flags["old-flag"] is True
+
+
+def test_changes_after_the_observation_time_are_not_suspects(tmp_path):
+    e, flags = engine(tmp_path, policy=Policy(auto_disable_allowlist=("new-checkout",)))
+    late = Signal("notifications", 0.2, 500, 0.01, observed_at=NOW - 1000)
+    [d] = e.evaluate(late, [change(ago=100)], autonomy="constrained_execute")  # change at NOW-100, spike at NOW-1000
+    assert d.kind == "observed" and flags.flags["new-checkout"] is True
+
+
+def test_unreadable_flag_is_recorded_as_failed_not_raised(tmp_path):
+    e, _ = engine(tmp_path, flags={"other": True})
+    [d] = e.evaluate(BAD, [change("missing-flag")], autonomy="propose")
+    assert d.kind == "failed" and "cannot read flag" in d.reason
+    assert AuditLog(tmp_path / "audit.jsonl").records()[-1]["decision"] == "failed"
+
+
+def test_torn_final_audit_line_is_recovered_and_chain_stays_valid(tmp_path):
+    e, _ = engine(tmp_path)
+    e.evaluate(BAD, [change()], autonomy="propose")
+    log = tmp_path / "audit.jsonl"
+    log.write_text(log.read_text() + '{"seq": 1, "tru')  # crash mid-append
+    e.evaluate(BAD, [change()], autonomy="propose")
+    assert AuditLog(log).verify() == (True, None) and len(AuditLog(log).records()) == 2

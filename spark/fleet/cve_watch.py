@@ -15,6 +15,7 @@ Fetching is injected so the module is testable without a network.
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
@@ -75,7 +76,9 @@ class Cache:
         if self.path:
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
-                self.path.write_text(json.dumps(self.data, sort_keys=True), encoding="utf-8")
+                tmp = self.path.with_name(self.path.name + ".tmp")
+                tmp.write_text(json.dumps(self.data, sort_keys=True), encoding="utf-8")
+                os.replace(tmp, self.path)  # atomic: an interrupted save never leaves a truncated cache
             except OSError:
                 pass  # the cache is an optimisation; a read-only disk must not fail a scan
 
@@ -119,6 +122,7 @@ def scan(
     comps = list(components)
     cache = cache or Cache(None)
     offline = mode == "offline"
+    kev_unavailable = False
 
     if offline:
         advisories = {_key(c): cache.data["components"].get(_key(c), []) for c in comps}
@@ -131,20 +135,23 @@ def scan(
             cache.data["kev"] = {"ids": sorted(kev), "fetched_at": time.time()}
         except Exception:  # noqa: BLE001 - KEV is an enrichment; fall back to the last cached set
             kev = set(cache.data["kev"]["ids"])
+            kev_unavailable = True  # exploitation status could not be refreshed: every result is stale
 
     findings: list[CveFinding] = []
     for c in comps:
         for adv in advisories.get(_key(c), []):
             aliases = cache.data["aliases"].get(adv)
+            alias_unavailable = False
             if aliases is None and not offline:
                 try:
                     aliases = fetch("GET", OSV_VULN + adv, None).get("aliases", [])
                     cache.data["aliases"][adv] = aliases
                 except Exception:  # noqa: BLE001 - alias lookup is best-effort
                     aliases = []
+                    alias_unavailable = True
             cves = tuple(sorted({a for a in (aliases or []) if a.startswith("CVE-")} | ({adv} if adv.startswith("CVE-") else set())))
             is_kev = any(cve in kev for cve in cves)
-            findings.append(CveFinding(c.ecosystem, c.name, c.version, adv, cves, is_kev, "act-now" if is_kev else "scheduled", stale=offline))
+            findings.append(CveFinding(c.ecosystem, c.name, c.version, adv, cves, is_kev, "act-now" if is_kev else "scheduled", stale=offline or kev_unavailable or alias_unavailable))
     cache.save()
     return sorted(findings, key=lambda f: (f.priority != "act-now", f.name, f.advisory_id))
 
