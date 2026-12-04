@@ -28,7 +28,10 @@ class GGUFLocalRuntime:
             raise RuntimeError("llama-server executable is not installed or not on PATH")
         if state["running"]:
             return state
-        self.process = subprocess.Popen([
-            state["llama_server"], "-m", str(self.model_path), "--host", "127.0.0.1", "--port", str(self.port),
-        ])
+        try:
+            self.process = subprocess.Popen([
+                state["llama_server"], "-m", str(self.model_path), "--host", "127.0.0.1", "--port", str(self.port),
+            ])
+        except OSError as exc:
+            raise RuntimeError(f"could not start llama-server: {type(exc).__name__}") from exc
         return self.status()

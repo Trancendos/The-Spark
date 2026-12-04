@@ -21,7 +21,10 @@ class JsonCommandScanner(Scanner):
     def scan(self, target: Path) -> list[ScanFinding]:
         if not self.available():
             return []
-        proc = subprocess.run(self.command(target), capture_output=True, text=True, timeout=600)
+        try:
+            proc = subprocess.run(self.command(target), capture_output=True, text=True, timeout=600)
+        except (subprocess.TimeoutExpired, OSError):
+            return []  # a hung or unlaunchable scanner contributes no findings; it must not abort the scan run
         raw = proc.stdout or proc.stderr
         try:
             data = json.loads(raw)
