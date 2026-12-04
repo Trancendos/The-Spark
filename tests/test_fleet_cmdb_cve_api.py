@@ -183,3 +183,13 @@ def test_api_evaluate_with_no_changes_reports_uncorrelated_spike():
     body = evaluate_body()
     body["changes"], body["flags"] = [], {}
     assert client.post("/api/fleet/remediation/evaluate", json=body).json()["decisions"][0]["kind"] == "observed"
+
+
+def test_corrupt_or_unwritable_cache_degrades_instead_of_crashing(tmp_path):
+    bad = tmp_path / "c.json"
+    bad.write_text("{not json")
+    found = scan(COMPS, fetch=fake_fetch([]), cache=Cache(bad))
+    assert found and found[0].priority == "act-now"
+    blocked = tmp_path / "file"
+    blocked.write_text("x")
+    Cache(blocked / "sub" / "c.json").save()  # parent is a file: OSError swallowed

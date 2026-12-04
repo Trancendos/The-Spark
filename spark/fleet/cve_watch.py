@@ -64,12 +64,20 @@ class Cache:
         self.path = Path(path) if path else None
         self.data = {"components": {}, "aliases": {}, "kev": {"ids": [], "fetched_at": 0}}
         if self.path and self.path.exists():
-            self.data.update(json.loads(self.path.read_text(encoding="utf-8")))
+            try:
+                loaded = json.loads(self.path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    self.data.update(loaded)
+            except (OSError, ValueError):
+                pass  # unreadable or corrupt cache: start empty; the next save() rewrites it
 
     def save(self) -> None:
         if self.path:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(json.dumps(self.data, sort_keys=True), encoding="utf-8")
+            try:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                self.path.write_text(json.dumps(self.data, sort_keys=True), encoding="utf-8")
+            except OSError:
+                pass  # the cache is an optimisation; a read-only disk must not fail a scan
 
 
 def _key(c: Component) -> str:
