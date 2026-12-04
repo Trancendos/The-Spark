@@ -133,3 +133,8 @@ def test_router_split_preserves_every_http_operation():
         return {(p, m) for p, v in app.openapi()["paths"].items() for m in v}
 
     assert ops(old.router) == ops(new) and len(ops(new)) == 36
+
+
+def test_unparseable_module_is_reported_not_raised(tmp_path):
+    root = tree(tmp_path, {"spark/hub/bad.py": "def (:\n"})
+    assert [v.code for v in boundaries.check(CFG, root)] == ["BOUND-003"]

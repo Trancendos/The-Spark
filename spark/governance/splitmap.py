@@ -17,7 +17,11 @@ PHASES = ("now", "later", "stays")
 
 
 def load(path: Path | None = None) -> dict:
-    return json.loads((path or DEFAULT_PATH).read_text(encoding="utf-8"))
+    target = path or DEFAULT_PATH
+    try:
+        return json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"cannot load split map {target}: {exc}")
 
 
 def _exists(base: Path, rel: str) -> bool:

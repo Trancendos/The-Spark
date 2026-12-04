@@ -21,7 +21,7 @@ DEFAULT_CONFIG = ROOT / "config" / "boundaries.json"
 
 @dataclass(frozen=True)
 class Violation:
-    code: str  # BOUND-001 cross-domain import, BOUND-002 unassigned module
+    code: str  # BOUND-001 cross-domain import, BOUND-002 unassigned module, BOUND-003 unparseable module
     module: str
     imported: str
     detail: str
@@ -35,7 +35,7 @@ def module_name(path: Path, root: Path) -> str:
 
 
 def imports_of(path: Path, mod: str) -> set[str]:
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))  # caller handles OSError/SyntaxError
     pkg = mod if path.name == "__init__.py" else mod.rpartition(".")[0]
     found: set[str] = set()
     for node in ast.walk(tree):
@@ -76,7 +76,12 @@ def check(config: dict | None = None, root: Path = ROOT) -> list[Violation]:
         if src is None:
             out.append(Violation("BOUND-002", mod, "", "module belongs to no domain; add it to config/boundaries.json"))
             continue
-        for imp in sorted(imports_of(path, mod)):
+        try:
+            imported = imports_of(path, mod)
+        except (OSError, SyntaxError, UnicodeDecodeError) as exc:
+            out.append(Violation("BOUND-003", mod, "", f"cannot parse: {type(exc).__name__}"))
+            continue
+        for imp in sorted(imported):
             dst = domain_of(imp, domains)
             if dst is None or dst == src or dst in domains[src]["may_import"]:
                 continue
