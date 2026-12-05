@@ -3,7 +3,7 @@ import json
 import pytest
 
 from spark.fleet.remediation import (
-    Approval, AuditLog, FileFlagProvider, FlagChange, MemoryFlagProvider, Policy,
+    Approval, AuditLog, AuditLogError, FileFlagProvider, FlagChange, MemoryFlagProvider, Policy,
     PrometheusSignalProvider, RemediationEngine, Signal, is_degraded,
 )
 
@@ -238,7 +238,7 @@ def test_failed_audit_replace_leaves_log_untouched_and_no_temp_file(tmp_path, mo
         raise OSError("disk full")
 
     monkeypatch.setattr("os.replace", boom)
-    with pytest.raises(OSError):
+    with pytest.raises(AuditLogError):
         AuditLog(log).append({"decision": "x"})
     assert log.read_text() == before and not list(tmp_path.glob(".audit-*"))
 
@@ -365,3 +365,22 @@ def test_audit_failure_after_the_change_leaves_an_attempting_record(tmp_path, mo
         engine._execute(change, signal, "constrained_execute", {})
     assert flags.get_flag("f").enabled is False
     assert [x["decision"] for x in audit.records()] == ["attempting"]
+
+
+def test_audit_append_and_verify_wrap_file_system_errors(tmp_path, monkeypatch):
+    from spark.fleet import remediation as r
+
+    log = r.AuditLog(tmp_path / "a.jsonl")
+    log.append({"decision": "observed", "flag_key": "f"})
+    real_fsync = r.os.fsync
+
+    def bad_fsync(fd):
+        raise OSError("io error")
+
+    monkeypatch.setattr(r.os, "fsync", bad_fsync)
+    with pytest.raises(r.AuditLogError):
+        log.append({"decision": "observed", "flag_key": "g"})
+    monkeypatch.setattr(r.os, "fsync", real_fsync)
+    (tmp_path / "a.jsonl").write_bytes(b"\xff\xfe")
+    with pytest.raises(r.AuditLogError):
+        log.verify()

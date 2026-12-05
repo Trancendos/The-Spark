@@ -136,7 +136,10 @@ def file_lock(path: Path):
         except OSError as exc:
             raise AuditLogError(f"cannot open lock file for {path.name}: {type(exc).__name__}") from None
         try:
-            fcntl.flock(lock_fh, fcntl.LOCK_EX)
+            try:
+                fcntl.flock(lock_fh, fcntl.LOCK_EX)
+            except OSError as exc:
+                raise AuditLogError(f"cannot lock {path.name}: {type(exc).__name__}") from None
             try:
                 yield
             finally:
@@ -182,6 +185,13 @@ class AuditLog:
         return hashlib.sha256((prev + json.dumps(body, sort_keys=True, separators=(",", ":"))).encode()).hexdigest()
 
     def append(self, body: dict) -> dict:
+        """Append one chained record. Any file-system failure is raised as AuditLogError (never a bare OSError)."""
+        try:
+            return self._append(body)
+        except OSError as exc:
+            raise AuditLogError(f"cannot write audit log {self.path.name}: {type(exc).__name__}") from None
+
+    def _append(self, body: dict) -> dict:
         with file_lock(self.path):  # read-last-hash + write must be one atomic step
             prior = self.records()
             prev = prior[-1]["hash"] if prior else "0" * 64
@@ -212,9 +222,12 @@ class AuditLog:
 
     def verify(self) -> tuple[bool, int | None]:
         prev = "0" * 64
-        with file_lock(self.path):  # one consistent snapshot: an append between the two reads must not look like a torn tail
-            recs = self.records()
-            text = self.path.read_text(encoding="utf-8") if self.path.exists() else ""
+        try:
+            with file_lock(self.path):  # one consistent snapshot: an append between the two reads must not look like a torn tail
+                recs = self.records()
+                text = self.path.read_text(encoding="utf-8") if self.path.exists() else ""
+        except (OSError, UnicodeDecodeError) as exc:
+            raise AuditLogError(f"cannot read audit log {self.path.name}: {type(exc).__name__}") from None
         if len([ln for ln in text.splitlines() if ln.strip()]) > len(recs):
             return False, len(recs)  # a torn final line is damage, not a valid chain
         for i, rec in enumerate(recs):
