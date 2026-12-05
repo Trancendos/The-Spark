@@ -50,29 +50,49 @@ def report(path):
         if isinstance(node, ast.Call) and is_io(node):
             name = _name(node.func)
             outcome = None
+            hlines = []
             for t in reversed(tries):
                 for h in t.handlers:
                     types = h.type.elts if isinstance(h.type, ast.Tuple) else ([h.type] if h.type else [ast.Name(id="BaseException")])
                     caught = {_name(x) for x in types}
                     if caught & handlers(name):
                         outcome = f"{'/'.join(sorted(caught))} -> {_outcome(h)}"
+                        hlines = sorted({n.lineno for n in ast.walk(h) if hasattr(n, "lineno")} - {h.lineno})
                         break
                 if outcome:
                     break
-            rows.append((node.lineno, name, fn, outcome))
+            rows.append((node.lineno, name, fn, outcome, hlines))
         for child in ast.iter_child_nodes(node):
             visit(child, fn, tries)
 
     for top in tree.body:
         visit(top, "<module>", [])
-    print(f"### {path}\n\n| line | call | in | handler -> outcome |\n|---|---|---|---|")
-    for ln, name, fn, outcome in rows:
+    ran = (COVERAGE or {}).get(path)
+    print(f"### {path}\n\n| line | call | in | handler -> outcome | handler run by a test |\n|---|---|---|---|---|")
+    for ln, name, fn, outcome, hlines in rows:
         if outcome is None:
             missing += 1
-        print(f"| {ln} | {name} | {fn} | {outcome or 'NO DIRECT HANDLER (relies on callers)'} |")
+        if ran is None:
+            tested = "n/a (no coverage data)"
+        elif outcome is None:
+            tested = "n/a (helper; see callers)"
+        else:
+            tested = "yes" if any(l in ran for l in hlines) else "NO"
+        print(f"| {ln} | {name} | {fn} | {outcome or 'NO DIRECT HANDLER (relies on callers)'} | {tested} |")
     print()
     return missing
 
 
+COVERAGE = None
 if __name__ == "__main__":
-    sys.exit(1 if sum(report(p) for p in sys.argv[1:]) else 0)
+    args = sys.argv[1:]
+    if args[:1] == ["--coverage"]:  # coverage.py JSON (coverage json -o FILE): marks whether each handler body ran in a test
+        import json
+        try:
+            with open(args[1], encoding="utf-8") as fh:
+                COVERAGE = {k: set(v.get("executed_lines", [])) for k, v in json.load(fh)["files"].items()}
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"cannot read coverage data ({type(exc).__name__})")
+            sys.exit(1)
+        args = args[2:]
+    sys.exit(1 if sum(report(p) for p in args) else 0)

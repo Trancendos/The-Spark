@@ -148,3 +148,63 @@ def test_unreadable_source_is_reported_as_bound_003_not_raised(tmp_path, monkeyp
     monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: _boom() if self.name == "m.py" else real(self, *a, **k))
     codes = [v.code for v in boundaries.check(cfg, tmp_path)]
     assert "BOUND-003" in codes
+
+
+# ---- handlers that no earlier test ran (found by the coverage cross-check in tools/io_site_report.py --coverage)
+def _denied(*_a, **_k):
+    raise PermissionError("denied")
+
+
+def test_cve_cache_with_uninspectable_path_starts_empty(tmp_path, monkeypatch):
+    from spark.fleet.cve_watch import Cache
+
+    monkeypatch.setattr(Path, "exists", _denied)
+    assert Cache(tmp_path / "cache.json").data["components"] == {}
+
+
+def test_splitmap_helpers_degrade_or_exit_cleanly(tmp_path, monkeypatch):
+    from spark.governance import splitmap
+
+    monkeypatch.setattr(Path, "exists", _denied)
+    assert splitmap._exists(tmp_path, "anything") is False
+    monkeypatch.undo()
+    with pytest.raises(SystemExit):
+        splitmap.load(tmp_path / "missing.json")
+
+
+def test_boundary_config_unreadable_exits_cleanly(tmp_path, monkeypatch):
+    monkeypatch.setattr(boundaries, "DEFAULT_CONFIG", tmp_path / "missing.json")
+    with pytest.raises(SystemExit):
+        boundaries.check()
+
+
+def test_hub_config_location_inspection_failure_is_typed(monkeypatch):
+    from spark.services import hub_config
+
+    monkeypatch.setattr(Path, "exists", _denied)
+    with pytest.raises(hub_config.HubConfigError):
+        hub_config.load_hub_config()
+
+
+def test_workspace_exists_failure_is_typed(tmp_path, monkeypatch):
+    from spark.services import workspace
+
+    monkeypatch.setattr(Path, "exists", _denied)
+    with pytest.raises(workspace.WorkspaceError):
+        workspace._exists(tmp_path / "x")
+
+
+def test_verify_read_failure_is_typed(tmp_path, monkeypatch):
+    log = _log(tmp_path)
+    real = Path.read_text
+    calls = {"n": 0}
+
+    def second_read_fails(self, *a, **k):
+        calls["n"] += 1
+        if calls["n"] == 2:  # the first read is records(); the second is verify's own snapshot read
+            raise OSError("injected")
+        return real(self, *a, **k)
+
+    monkeypatch.setattr(Path, "read_text", second_read_fails)
+    with pytest.raises(AuditLogError):
+        log.verify()

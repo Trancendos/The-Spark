@@ -97,3 +97,16 @@ def test_report_names_the_raised_error_and_flags_missing_handlers(tmp_path):
 def test_report_fails_cleanly_on_an_unreadable_file(tmp_path):
     out = subprocess.run([sys.executable, "-I", "tools/io_site_report.py", str(tmp_path / "missing.py")], capture_output=True, text=True)
     assert out.returncode == 1 and "cannot analyse" in out.stdout
+
+
+def test_report_marks_handlers_that_no_test_ran(tmp_path):
+    import json
+    src = tmp_path / "m.py"
+    src.write_text("def a():\n    try:\n        open('x')\n    except OSError:\n        return None\n", encoding="utf-8")
+    cov = tmp_path / "cov.json"
+    cov.write_text(json.dumps({"files": {str(src): {"executed_lines": [1, 2, 3]}}}), encoding="utf-8")  # handler body (line 5) never ran
+    out = subprocess.run([sys.executable, "-I", "tools/io_site_report.py", "--coverage", str(cov), str(src)], capture_output=True, text=True)
+    assert "| NO |" in out.stdout
+    cov.write_text(json.dumps({"files": {str(src): {"executed_lines": [1, 2, 3, 5]}}}), encoding="utf-8")
+    out = subprocess.run([sys.executable, "-I", "tools/io_site_report.py", "--coverage", str(cov), str(src)], capture_output=True, text=True)
+    assert "| yes |" in out.stdout
