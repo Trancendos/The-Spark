@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from spark.fleet.ledger import promotion_blockers, validate
 from spark.fleet.registry import STATES, FleetConfigError, load_fleet
-from spark.fleet.remediation import AuditLog, FlagChange, MemoryFlagProvider, Policy, RemediationEngine, Signal
+from spark.fleet.remediation import AuditLog, AuditLogError, FlagChange, MemoryFlagProvider, Policy, RemediationEngine, Signal
 
 router = APIRouter(prefix="/fleet", tags=["fleet"])
 MAX_ITEMS = 200  # bounds the dry-run evaluator's work per request
@@ -86,9 +86,12 @@ def evaluate(body: EvaluateIn):
         raise HTTPException(422, f"flags missing from 'flags': {sorted(unknown)}")
     with tempfile.TemporaryDirectory() as tmp:
         engine = RemediationEngine(MemoryFlagProvider(body.flags), AuditLog(Path(tmp) / "dry-run.jsonl", clock=lambda: now), Policy(), clock=lambda: now)
-        decisions = engine.evaluate(
-            Signal(**body.signal.model_dump()),
-            [FlagChange(c.flag_key, now - c.seconds_ago, c.changed_by, c.environment, tuple(c.affects)) for c in body.changes],
-            autonomy=body.autonomy,
-        )
+        try:
+            decisions = engine.evaluate(
+                Signal(**body.signal.model_dump()),
+                [FlagChange(c.flag_key, now - c.seconds_ago, c.changed_by, c.environment, tuple(c.affects)) for c in body.changes],
+                autonomy=body.autonomy,
+            )
+        except (AuditLogError, OSError):
+            raise HTTPException(503, "audit log unavailable; dry run not evaluated") from None
     return {"dry_run": True, "decisions": [asdict(d) for d in decisions]}

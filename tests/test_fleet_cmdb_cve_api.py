@@ -262,3 +262,14 @@ def test_wrongly_shaped_cache_sections_are_ignored(tmp_path):
     cache = Cache(bad)
     assert cache.data["components"] == {} and cache.data["aliases"] == {} and cache.data["kev"]["ids"] == ["CVE-2024-0001"]
     assert scan(COMPS, fetch=fake_fetch([]), cache=cache)
+
+
+def test_api_evaluate_returns_503_when_the_audit_log_is_unavailable(monkeypatch):
+    from spark.fleet import remediation as rem
+
+    def boom(self, *a, **k):
+        raise rem.AuditLogError("cannot read audit log")
+
+    monkeypatch.setattr(rem.RemediationEngine, "evaluate", boom)
+    r = client.post("/api/fleet/remediation/evaluate", json=evaluate_body())
+    assert r.status_code == 503 and "audit log unavailable" in r.json()["detail"]

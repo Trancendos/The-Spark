@@ -109,6 +109,10 @@ _THREAD_LOCKS: "weakref.WeakValueDictionary[str, _PathLock]" = weakref.WeakValue
 _THREAD_LOCKS_GUARD = threading.Lock()
 
 
+class AuditLogError(RuntimeError):
+    """The audit log cannot be read, locked or written. Never carries log contents or the full path."""
+
+
 @contextlib.contextmanager
 def file_lock(path: Path):
     """Serialise read-modify-write on ``path`` across threads and (where fcntl exists) processes.
@@ -127,12 +131,18 @@ def file_lock(path: Path):
             yield
             return
         lock_path = path.with_name(path.name + ".lock")
-        with open(lock_path, "a", encoding="utf-8") as lock_fh:
+        try:
+            lock_fh = open(lock_path, "a", encoding="utf-8")  # noqa: SIM115 - closed in the finally below
+        except OSError as exc:
+            raise AuditLogError(f"cannot open lock file for {path.name}: {type(exc).__name__}") from None
+        try:
             fcntl.flock(lock_fh, fcntl.LOCK_EX)
             try:
                 yield
             finally:
                 fcntl.flock(lock_fh, fcntl.LOCK_UN)
+        finally:
+            lock_fh.close()
 
 
 def _keep_mode(original: Path, replacement: str) -> None:
@@ -153,7 +163,10 @@ class AuditLog:
     def records(self) -> list[dict]:
         if not self.path.exists():
             return []
-        lines = [line for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        try:
+            lines = [line for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        except (OSError, UnicodeDecodeError) as exc:
+            raise AuditLogError(f"cannot read audit log {self.path.name}: {type(exc).__name__}") from None
         out: list[dict] = []
         for index, line in enumerate(lines):
             try:
@@ -309,7 +322,7 @@ class RemediationEngine:
         try:
             self.audit.append({"decision": "attempting", "flag_key": change.flag_key, "reason": reason,
                                "autonomy": autonomy, "service": signal.service, "evidence": ev})
-        except OSError as exc:
+        except (OSError, AuditLogError) as exc:
             return Decision("failed", change.flag_key, f"audit log unavailable, flag left unchanged: {type(exc).__name__}", ev)
         try:
             self.flags.set_flag(change.flag_key, False, reason)

@@ -319,3 +319,49 @@ def test_audit_write_failure_prevents_the_flag_change(tmp_path, monkeypatch):
     decision = engine._execute(change, signal, "constrained_execute", {})
     assert decision.kind == "failed" and "audit log unavailable" in decision.reason
     assert flags.get_flag("f").enabled is True
+
+
+def test_audit_log_read_and_lock_failures_are_typed(tmp_path, monkeypatch):
+    from spark.fleet import remediation as r
+
+    log = r.AuditLog(tmp_path / "a.jsonl")
+    log.append({"decision": "observed", "flag_key": "f"})
+    (tmp_path / "a.jsonl").write_bytes(b"\xff\xfe\x00bad")
+    with pytest.raises(r.AuditLogError):
+        log.records()
+    real_open = open
+
+    def deny(path, *a, **k):
+        if str(path).endswith(".lock"):
+            raise PermissionError("denied")
+        return real_open(path, *a, **k)
+
+    monkeypatch.setattr("builtins.open", deny)
+    with pytest.raises(r.AuditLogError):
+        r.AuditLog(tmp_path / "b.jsonl").append({"decision": "observed", "flag_key": "f"})
+
+
+def test_audit_failure_after_the_change_leaves_an_attempting_record(tmp_path, monkeypatch):
+    """The flag change happened but the closing record cannot be written: the write-ahead record is the trail."""
+    from spark.fleet import remediation as r
+
+    flags = r.MemoryFlagProvider({"f": True})
+    audit = r.AuditLog(tmp_path / "audit.jsonl")
+    engine = r.RemediationEngine.__new__(r.RemediationEngine)
+    engine.flags, engine.audit = flags, audit
+    real_append = audit.append
+    calls = {"n": 0}
+
+    def flaky(body):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise OSError("disk full")
+        return real_append(body)
+
+    monkeypatch.setattr(audit, "append", flaky)
+    change = r.FlagChange(flag_key="f", changed_by="x", changed_at=0.0)
+    signal = r.Signal(service="svc", error_rate=0.9, baseline_error_rate=0.0, samples=1000, observed_at=0.0)
+    with pytest.raises(OSError):
+        engine._execute(change, signal, "constrained_execute", {})
+    assert flags.get_flag("f").enabled is False
+    assert [x["decision"] for x in audit.records()] == ["attempting"]
