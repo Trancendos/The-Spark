@@ -106,3 +106,27 @@ def test_worktree_failure_is_wrapped(tmp_path):
     (tmp_path / "ws").mkdir()
     with pytest.raises(WorkspaceError):
         manager.create_repair_worktree(Workspace("k", tmp_path / "ws"), "fix/x")
+
+
+def test_missing_git_binary_is_a_workspace_error_on_remote_sync(tmp_path, monkeypatch):
+    import subprocess
+    from spark.services.workspace import WorkspaceError, WorkspaceManager
+
+    def boom(*a, **k):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(subprocess, "run", boom)
+    with pytest.raises(WorkspaceError):
+        WorkspaceManager._sync_remote(tmp_path, "https://example.com/x.git")
+
+
+def test_rmtree_failure_is_a_workspace_error(tmp_path, monkeypatch):
+    import shutil
+    from spark.services.workspace import WorkspaceError, WorkspaceManager
+
+    def boom(*a, **k):
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(shutil, "rmtree", boom)
+    with pytest.raises(WorkspaceError):
+        WorkspaceManager._remove_tree(tmp_path)

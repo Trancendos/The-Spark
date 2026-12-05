@@ -284,3 +284,18 @@ def test_torn_tail_repair_keeps_file_permissions(tmp_path):
     log.append({"decision": "observed"})
     assert (path.stat().st_mode & 0o777) == 0o640
     assert log.verify() == (True, None)
+
+
+def test_flag_file_unreadable_or_malformed_raises_flag_store_error(tmp_path):
+    from spark.fleet.remediation import FileFlagProvider, FlagStoreError
+
+    with pytest.raises(FlagStoreError):
+        FileFlagProvider(tmp_path / "nope.json").get_flag("x")
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json", encoding="utf-8")
+    with pytest.raises(FlagStoreError):
+        FileFlagProvider(bad).get_flag("x")
+    wrong = tmp_path / "wrong.json"
+    wrong.write_text("[]", encoding="utf-8")
+    with pytest.raises(FlagStoreError):
+        FileFlagProvider(wrong).get_flag("x")

@@ -57,9 +57,20 @@ class WorkspaceManager:
             raise ValueError("unsafe clone URL: only https://, ssh:// and git@ are accepted")
 
     @staticmethod
+    def _remove_tree(path: Path) -> None:
+        """Remove a stale workspace directory; a permission or in-use failure becomes a WorkspaceError, not a bare OSError."""
+        try:
+            shutil.rmtree(path)
+        except OSError as exc:
+            raise WorkspaceError(f"could not remove stale workspace {path.name}: {type(exc).__name__}") from None
+
+    @staticmethod
     def _sync_remote(path: Path, clone_url: str) -> None:
         """Point ``origin`` at the current clone URL, so a repository that moved or changed protocol is not fetched from its old remote."""
-        current = subprocess.run(["git", "-C", str(path), "remote", "get-url", "origin"], capture_output=True, text=True)
+        try:
+            current = subprocess.run(["git", "-C", str(path), "remote", "get-url", "origin"], capture_output=True, text=True)
+        except OSError as exc:
+            raise WorkspaceError(f"git remote get-url could not run: {type(exc).__name__}") from None
         if current.returncode == 0 and current.stdout.strip() == clone_url:
             return
         action = "add" if current.returncode != 0 else "set-url"
@@ -79,7 +90,7 @@ class WorkspaceManager:
             _git("reset", "-C", str(path), "reset", "--hard", f"origin/{branch}")
         else:
             if path.exists():
-                shutil.rmtree(path)
+                self._remove_tree(path)
             _git("clone", "clone", "--depth", "1", "--branch", branch, "--", clone_url, str(path))
         return Workspace(key, path)
 
@@ -91,6 +102,6 @@ class WorkspaceManager:
         if worktrees.resolve() not in target.resolve().parents:
             raise ValueError("repair worktree path escapes the worktrees directory")
         if target.exists():
-            shutil.rmtree(target)
+            self._remove_tree(target)
         _git("worktree add", "-C", str(workspace.path), "worktree", "add", "-b", branch_name, str(target))
         return target

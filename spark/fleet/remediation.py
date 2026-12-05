@@ -340,6 +340,10 @@ class MemoryFlagProvider:
 
 
 # ------------------------------------------------------- flag provider (file)
+class FlagStoreError(RuntimeError):
+    """The flag file cannot be read or is not a flagd-style document. Never carries file contents."""
+
+
 class FileFlagProvider:
     """flagd-format JSON file: {"flags": {key: {"state","variants","defaultVariant"}}}.
 
@@ -351,7 +355,13 @@ class FileFlagProvider:
         self.path = Path(path)
 
     def _load(self) -> dict:
-        return json.loads(self.path.read_text(encoding="utf-8"))
+        try:
+            doc = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            raise FlagStoreError(f"flag file {self.path.name} is unreadable or not valid JSON: {type(exc).__name__}") from None
+        if not isinstance(doc, dict) or not isinstance(doc.get("flags"), dict):
+            raise FlagStoreError(f"flag file {self.path.name} has no 'flags' object")
+        return doc
 
     def get_flag(self, key: str) -> FlagState:
         flag = self._load()["flags"].get(key)
