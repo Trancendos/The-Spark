@@ -435,3 +435,27 @@ def test_cleanup_unlock_and_chmod_failures_surface_as_typed_errors(tmp_path, mon
     monkeypatch.setattr(fcntl, "flock", flaky)
     with pytest.raises(r.AuditLogError):
         r.AuditLog(tmp_path / "b.jsonl").append({"decision": "observed", "flag_key": "f"})
+
+
+def test_lock_acquire_failure_and_verify_oserror_are_typed(tmp_path, monkeypatch):
+    import fcntl
+    from pathlib import Path
+    from spark.fleet import remediation as r
+
+    log = r.AuditLog(tmp_path / "a.jsonl")
+    log.append({"decision": "observed", "flag_key": "f"})
+    real = fcntl.flock
+
+    def no_lock(fh, op):
+        if op == fcntl.LOCK_EX:
+            raise OSError("cannot lock")
+        return real(fh, op)
+
+    monkeypatch.setattr(fcntl, "flock", no_lock)
+    with pytest.raises(r.AuditLogError):
+        log.append({"decision": "observed", "flag_key": "g"})
+    monkeypatch.undo()
+
+    monkeypatch.setattr(Path, "read_text", lambda *a, **k: (_ for _ in ()).throw(OSError("io")))
+    with pytest.raises(r.AuditLogError):
+        log.verify()

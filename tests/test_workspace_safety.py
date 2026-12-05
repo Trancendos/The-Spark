@@ -143,3 +143,13 @@ def test_mkdir_failures_are_workspace_errors(tmp_path):
     (mgr.root / "_repairs").write_text("a file where the directory should be")
     with pytest.raises(WorkspaceError):
         mgr.create_repair_worktree(Workspace("k", tmp_path), "fix-1")
+
+
+def test_git_binary_missing_in_git_helper_is_a_workspace_error(monkeypatch):
+    import subprocess
+    from spark.services import workspace as w
+
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(FileNotFoundError("git")))
+    with pytest.raises(w.WorkspaceError) as err:
+        w._git("fetch", "fetch")
+    assert "could not run" in str(err.value) and "FileNotFoundError" in str(err.value)
