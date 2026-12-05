@@ -6,6 +6,13 @@ IO={"urlopen","run","rmtree","mkdir","read_text","write_text","read_bytes","writ
     "fsync","chmod","unlink","flock","exists","is_file","is_dir","stat","iterdir","listdir","scandir","touch"}
 CATCH={"OSError","Exception","BaseException","IOError","EnvironmentError"}  # handlers that cover file/system I/O
 CATCH_RUN=CATCH|{"CalledProcessError","SubprocessError"}  # a subprocess call is also covered by these
+def is_io(node):
+    """A call is an I/O site if its name is in IO. str.replace(old, new) (two arguments) is not; os.replace and Path.replace are."""
+    n=cname(node.func)
+    if n not in IO: return False
+    if n=="replace" and isinstance(node.func,ast.Attribute) and getattr(node.func.value,"id","")!="os":
+        return len(node.args)==1 and not node.keywords
+    return True
 def handlers(name): return CATCH_RUN if name=="run" else CATCH
 def cname(f): return f.attr if isinstance(f,ast.Attribute) else getattr(f,"id","")
 def analyse(path):
@@ -38,7 +45,7 @@ def analyse(path):
         def _rec(s,node):
             n=cname(node.func); w=any(x&handlers(n) for x in s.t); fn=s.fn[-1] if s.fn else "<module>"
             calls.append((n,node.lineno,fn,w))
-            if n in IO and not (n=="replace" and isinstance(node.func,ast.Attribute) and isinstance(node.func.value,(ast.Name,ast.Constant,ast.Call)) and getattr(node.func.value,"id","") not in ("os",)):
+            if is_io(node):
                 sites.append((node.lineno,n,fn,w))
         def visit_Call(s,n): s._rec(n); s.generic_visit(n)
     V().visit(tree)
@@ -62,7 +69,8 @@ def analyse(path):
         print(f"{path.split('/')[-1]}:{ln:<4} {n:<9} in {fn:<14} {v}")
     print(f"{path}: {len(sites)} I/O sites, {bad} uncovered\n")
     return bad
-failed = 0
-for p in sys.argv[1:]:
-    failed += bool(analyse(p))
-sys.exit(1 if failed else 0)
+if __name__ == "__main__":
+    failed = 0
+    for p in sys.argv[1:]:
+        failed += bool(analyse(p))
+    sys.exit(1 if failed else 0)
