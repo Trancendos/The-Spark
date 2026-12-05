@@ -304,6 +304,13 @@ class RemediationEngine:
 
     def _execute(self, change, signal, autonomy, ev) -> Decision:
         reason = f"auto-rollback: {signal.service} error_rate={signal.error_rate:.3f} after change by {change.changed_by}"
+        # Write-ahead: record the intent before touching the flag. If the audit log cannot be written, do not act;
+        # an unrecorded flag change would also escape the cooldown and hourly cap, which read this log.
+        try:
+            self.audit.append({"decision": "attempting", "flag_key": change.flag_key, "reason": reason,
+                               "autonomy": autonomy, "service": signal.service, "evidence": ev})
+        except OSError as exc:
+            return Decision("failed", change.flag_key, f"audit log unavailable, flag left unchanged: {type(exc).__name__}", ev)
         try:
             self.flags.set_flag(change.flag_key, False, reason)
         except Exception as exc:  # noqa: BLE001 - any provider failure must be recorded, not raised

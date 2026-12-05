@@ -31,3 +31,4 @@
 ## 2026-12-05 — Location catalogue
 - Owner questioned whether all locations were understood. Read the 43 Drive LOCATION-PROFILE.md files and wrote docs/architecture/LOCATION-CATALOGUE.md (draft, awaiting owner correction). No placement decisions changed; no Drive or repo files moved or deleted.
 - Also: wrapped the remaining I/O failure sites (missing git on remote sync, rmtree, flag-file read) in typed errors, 223 tests pass (084f83a).
+- Remediation: trace found the audit record was written after the flag change, so an audit-write failure left an unrecorded change that also escaped the cooldown and hourly cap. Added a write-ahead "attempting" record before set_flag; if it cannot be written the flag is left unchanged (decision "failed"). "attempting" is not counted as an execution. Test added; 224 pass.

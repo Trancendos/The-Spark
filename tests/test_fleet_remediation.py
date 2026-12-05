@@ -299,3 +299,23 @@ def test_flag_file_unreadable_or_malformed_raises_flag_store_error(tmp_path):
     wrong.write_text("[]", encoding="utf-8")
     with pytest.raises(FlagStoreError):
         FileFlagProvider(wrong).get_flag("x")
+
+
+def test_audit_write_failure_prevents_the_flag_change(tmp_path, monkeypatch):
+    """If the audit log cannot be written the engine must not flip the flag (write-ahead intent record)."""
+    from spark.fleet import remediation as r
+
+    flags = r.MemoryFlagProvider({"f": True})
+    audit = r.AuditLog(tmp_path / "audit.jsonl")
+    engine = r.RemediationEngine.__new__(r.RemediationEngine)
+    engine.flags, engine.audit = flags, audit
+
+    def boom(body):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(audit, "append", boom)
+    change = r.FlagChange(flag_key="f", changed_by="x", changed_at=0.0)
+    signal = r.Signal(service="svc", error_rate=0.9, baseline_error_rate=0.0, samples=1000, observed_at=0.0)
+    decision = engine._execute(change, signal, "constrained_execute", {})
+    assert decision.kind == "failed" and "audit log unavailable" in decision.reason
+    assert flags.get_flag("f").enabled is True
