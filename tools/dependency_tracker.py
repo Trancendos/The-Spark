@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import http.client
 import json
 import re
 import sys
@@ -136,7 +137,7 @@ def refresh_drift(doc: dict) -> list[str]:
             continue
         try:
             live = _pypi_licence(_norm(e["name"]))
-        except (OSError, ValueError, KeyError) as exc:
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError) as exc:
             notes.append(f"{e['id']} {e['name']}: PyPI not reachable ({type(exc).__name__}); not compared")
             continue
         if live is None:

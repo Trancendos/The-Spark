@@ -2,7 +2,7 @@
 Reports every I/O call and whether it is inside a try that catches OSError/Exception, directly or through every caller (transitively).
 Structural check only: typed-error behaviour is proven by the failure-injection tests."""
 import ast, sys
-IO={"run","rmtree","mkdir","read_text","write_text","open","fdopen","mkstemp","replace","fsync","chmod","unlink","flock"}
+IO={"urlopen","run","rmtree","mkdir","read_text","write_text","open","fdopen","mkstemp","replace","fsync","chmod","unlink","flock"}
 CATCH={"OSError","Exception","BaseException","CalledProcessError","IOError"}
 def cname(f): return f.attr if isinstance(f,ast.Attribute) else getattr(f,"id","")
 def analyse(path):

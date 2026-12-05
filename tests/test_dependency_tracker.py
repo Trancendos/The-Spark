@@ -125,3 +125,35 @@ def test_refresh_reports_network_failure_as_a_warning(monkeypatch):
 def test_refresh_flags_licence_drift(monkeypatch):
     monkeypatch.setattr(dt_mod, "_pypi_licence", lambda name: "gpl-3.0-only")
     assert any(n.startswith("DRIFT") for n in dt_mod.refresh_drift(DOC))
+
+
+@pytest.mark.parametrize("failure", [
+    "http_error", "timeout", "truncated", "bad_json", "wrong_shape",
+])
+def test_refresh_survives_every_network_failure_mode(monkeypatch, failure):
+    import http.client
+    import io
+    import urllib.error
+    import urllib.request
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout=0):
+        if failure == "http_error":
+            raise urllib.error.HTTPError("https://pypi.org", 503, "unavailable", {}, None)
+        if failure == "timeout":
+            raise TimeoutError("slow")
+        if failure == "truncated":
+            raise http.client.IncompleteRead(b"par")
+        if failure == "bad_json":
+            return Resp(b"<html>not json")
+        return Resp(b'{"info": null}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    notes = dt_mod.refresh_drift(DOC)
+    assert notes and not any(n.startswith("DRIFT") for n in notes)
