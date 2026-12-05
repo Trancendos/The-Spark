@@ -47,7 +47,10 @@ class WorkspaceManager:
 
     @staticmethod
     def _check_ref_and_url(branch: str, clone_url: str | None = None) -> None:
-        """Reject values git could read as options or as a non-network transport (e.g. ``ext::``)."""
+        """Reject values git could read as options or as a non-network transport (e.g. ``ext::``).
+
+        Clone URLs are deliberately HTTPS/SSH only: plain ``http://`` would send any embedded credential in clear text.
+        """
         if not branch or branch.startswith("-") or "\\" in branch or ".." in branch or any(c.isspace() for c in branch):
             raise ValueError(f"unsafe branch name {branch!r}")
         if clone_url is not None and not clone_url.startswith(("https://", "ssh://", "git@")):

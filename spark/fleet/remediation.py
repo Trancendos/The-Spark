@@ -135,6 +135,12 @@ def file_lock(path: Path):
                 fcntl.flock(lock_fh, fcntl.LOCK_UN)
 
 
+def _keep_mode(original: Path, replacement: str) -> None:
+    """mkstemp creates files 0600; carry the replaced file's permissions over so an atomic replace does not change them."""
+    if original.exists():
+        os.chmod(replacement, original.stat().st_mode & 0o777)
+
+
 # --------------------------------------------------------------- audit trail
 class AuditLog:
     """Append-only JSONL with a SHA-256 hash chain (tamper-evident, not tamper-proof)."""
@@ -179,6 +185,7 @@ class AuditLog:
                         fh.write(intact + line)
                         fh.flush()
                         os.fsync(fh.fileno())
+                    _keep_mode(self.path, tmp)
                     os.replace(tmp, self.path)
                 except BaseException:
                     Path(tmp).unlink(missing_ok=True)
@@ -192,10 +199,10 @@ class AuditLog:
 
     def verify(self) -> tuple[bool, int | None]:
         prev = "0" * 64
-        recs = self.records()
-        text = self.path.read_text(encoding="utf-8") if self.path.exists() else ""
+        with file_lock(self.path):  # one consistent snapshot: an append between the two reads must not look like a torn tail
+            recs = self.records()
+            text = self.path.read_text(encoding="utf-8") if self.path.exists() else ""
         if len([ln for ln in text.splitlines() if ln.strip()]) > len(recs):
-            return False, len(recs)  # a torn final line is damage, not a valid chain
             return False, len(recs)  # a torn final line is damage, not a valid chain
         for i, rec in enumerate(recs):
             body = {k: v for k, v in rec.items() if k != "hash"}
@@ -369,6 +376,7 @@ class FileFlagProvider:
                 json.dump(doc, fh, indent=2, sort_keys=True)
                 fh.flush()
                 os.fsync(fh.fileno())
+            _keep_mode(self.path, tmp)
             os.replace(tmp, self.path)
         except BaseException:
             Path(tmp).unlink(missing_ok=True)

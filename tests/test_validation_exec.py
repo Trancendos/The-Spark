@@ -85,3 +85,8 @@ def test_default_sqlite_directory_is_created(tmp_path, monkeypatch):
 
     _ensure_sqlite_parent(f"sqlite:///{tmp_path}/nested/dir/x.db")
     assert (tmp_path / "nested" / "dir").is_dir()
+
+
+def test_unbalanced_quote_is_reported_not_raised(tmp_path):
+    r = run_command(tmp_path, "t", 'echo "unterminated')
+    assert not r.passed and r.returncode == 2 and "cannot parse command" in r.output

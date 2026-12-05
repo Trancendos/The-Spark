@@ -268,3 +268,19 @@ def test_path_lock_registry_forgets_unused_paths(tmp_path):
             pass
     gc.collect()
     assert len(remediation._THREAD_LOCKS) == 0  # previously grew by one entry per temporary audit path
+
+
+def test_torn_tail_repair_keeps_file_permissions(tmp_path):
+    import os
+
+    from spark.fleet.remediation import AuditLog
+
+    path = tmp_path / "audit.jsonl"
+    log = AuditLog(path)
+    log.append({"decision": "observed"})
+    os.chmod(path, 0o640)
+    with path.open("a") as fh:
+        fh.write('{"torn": ')  # simulate a crash mid-append
+    log.append({"decision": "observed"})
+    assert (path.stat().st_mode & 0o777) == 0o640
+    assert log.verify() == (True, None)

@@ -45,4 +45,4 @@ Seven new markdown documents were added to Drive Location folders (no existing f
 | MCP-FLEET-PROMOTION-POLICY.md | Townhall / Policies & Procedures | owner-suggested (registry blend) |
 | CMDB-AUDIT-RULES.md | Townhall / ITIL | inferred |
 | REMEDIATION-AUDIT-CHAIN-SPEC.md | Observatory / 03 Decisions and Documentation | owner-suggested (registry blend), audit trail inferred |
-| SPARK-PLACEMENT-NOTE-2026-12.md | The Spark | summary and HUB.md conflict note |
+| SPARK-PLACEMENT-NOTE-2026-12.md | The Spark | summary; HUB.md conflict open (registry blend vs Spark HUB.md), not resolved |
