@@ -146,3 +146,23 @@ def test_migration_upgrades_old_schema_and_archives_duplicates(tmp_path):
     assert session.query(ArchivedFinding).count() == 2  # nothing silently lost
     with engine.connect() as c:
         assert c.execute(text("SELECT finding_id FROM work_items")).scalar_one() == 1  # re-pointed, not orphaned
+
+
+def test_failed_migration_is_not_recorded_and_rerun_completes(monkeypatch):
+    from spark.core import migrations
+
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    calls = {"n": 0}
+
+    def flaky(conn):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("boom")
+
+    monkeypatch.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS + [(99, "flaky", flaky)])
+    with pytest.raises(RuntimeError):
+        migrations.run_migrations(engine)
+    with engine.connect() as c:
+        assert 99 not in [r[0] for r in c.execute(text("SELECT version FROM schema_migrations"))]
+    assert migrations.run_migrations(engine) == [99]  # earlier migrations stay recorded; only the failed one reruns

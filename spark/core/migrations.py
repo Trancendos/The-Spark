@@ -5,6 +5,12 @@ by an earlier release would silently miss new columns and unique indexes. This r
 no third-party dependency: each migration has a number, runs once inside a transaction, and is recorded in
 ``schema_migrations``. Alembic (MIT) is the drop-in alternative if the schema outgrows this.
 
+Failure model: a migration is recorded only after it finishes. On PostgreSQL its changes roll back with the
+transaction. On SQLite, DDL (ALTER/CREATE) is not transactional under Python's default sqlite3 mode, so a
+migration that fails midway can leave earlier DDL in place. Every migration is therefore written to be
+re-runnable (guarded ADD COLUMN, CREATE ... IF NOT EXISTS, duplicate handling keyed on current state), and a
+failed one is simply retried on the next start.
+
 Migrations never delete data outright: rows removed to satisfy a new constraint are copied to an archive
 table first, and every migration logs what it did.
 """
@@ -102,7 +108,7 @@ def run_migrations(engine: Engine) -> list[int]:
         conn.execute(text("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name VARCHAR(200) NOT NULL, applied_at DATETIME NOT NULL)"))
     applied: list[int] = []
     for version, name, fn in MIGRATIONS:
-        with engine.begin() as conn:  # one transaction per migration: a failure rolls back that migration only
+        with engine.begin() as conn:  # one transaction per migration; see the failure model in the module docstring
             done = conn.execute(text("SELECT 1 FROM schema_migrations WHERE version = :v"), {"v": version}).first()
             if done:
                 continue
