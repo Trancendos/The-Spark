@@ -153,3 +153,49 @@ def test_git_binary_missing_in_git_helper_is_a_workspace_error(monkeypatch):
     with pytest.raises(w.WorkspaceError) as err:
         w._git("fetch", "fetch")
     assert "could not run" in str(err.value) and "FileNotFoundError" in str(err.value)
+
+
+def _local_remote(tmp_path):
+    import subprocess
+
+    src = tmp_path / "src"
+    src.mkdir()
+    run = lambda *a: subprocess.run(["git", *a], cwd=src, check=True, capture_output=True, text=True)  # noqa: E731
+    run("init", "-q", "-b", "main")
+    run("config", "user.email", "t@example.invalid")
+    run("config", "user.name", "t")
+    (src / "f.txt").write_text("1")
+    run("add", "-A")
+    run("commit", "-q", "-m", "one")
+    return src
+
+
+def test_clone_refresh_and_repair_worktree_against_a_real_local_repo(tmp_path, monkeypatch):
+    """Runs the real git paths: fresh clone, refresh of an existing clone, worktree creation, stale-worktree removal."""
+    from spark.services.workspace import WorkspaceManager
+
+    monkeypatch.setattr(WorkspaceManager, "_check_ref_and_url", staticmethod(lambda *a, **k: None))  # file:// is rejected in production
+    src = _local_remote(tmp_path)
+    mgr = WorkspaceManager(tmp_path / "ws")
+    ws = mgr.clone_or_refresh("o/r", str(src))
+    assert (ws.path / "f.txt").read_text() == "1"
+    ws2 = mgr.clone_or_refresh("o/r", str(src))  # existing clone: sync remote, fetch, checkout, reset
+    assert ws2.path == ws.path
+    wt = mgr.create_repair_worktree(ws, "fix/one")
+    assert (wt / "f.txt").exists()
+    import shutil
+    shutil.rmtree(wt)
+    from spark.services.workspace import WorkspaceError
+    with pytest.raises(WorkspaceError):
+        mgr.create_repair_worktree(ws, "fix/one")  # branch already exists: git fails -> typed error, not a crash
+
+
+def test_refresh_of_a_missing_branch_is_a_workspace_error(tmp_path, monkeypatch):
+    from spark.services.workspace import WorkspaceError, WorkspaceManager
+
+    monkeypatch.setattr(WorkspaceManager, "_check_ref_and_url", staticmethod(lambda *a, **k: None))
+    src = _local_remote(tmp_path)
+    mgr = WorkspaceManager(tmp_path / "ws")
+    mgr.clone_or_refresh("o/r", str(src))
+    with pytest.raises(WorkspaceError):
+        mgr.clone_or_refresh("o/r", str(src), branch="nope")
