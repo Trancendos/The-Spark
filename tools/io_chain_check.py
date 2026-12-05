@@ -6,7 +6,12 @@ IO={"urlopen","run","rmtree","mkdir","read_text","write_text","open","fdopen","m
 CATCH={"OSError","Exception","BaseException","CalledProcessError","IOError"}
 def cname(f): return f.attr if isinstance(f,ast.Attribute) else getattr(f,"id","")
 def analyse(path):
-    tree=ast.parse(open(path).read())
+    try:
+        with open(path, encoding="utf-8") as fh:
+            tree=ast.parse(fh.read())
+    except (OSError, UnicodeDecodeError, SyntaxError) as exc:
+        print(f"{path}: cannot analyse ({type(exc).__name__})")
+        return 1
     sites=[]   # (lineno, name, enclosing_fn, wrapped_here)
     calls=[]   # (callee_name, lineno, enclosing_fn, wrapped_here)
     class V(ast.NodeVisitor):
@@ -50,4 +55,8 @@ def analyse(path):
             bad+= (not ok)
         print(f"{path.split('/')[-1]}:{ln:<4} {n:<9} in {fn:<14} {v}")
     print(f"{path}: {len(sites)} I/O sites, {bad} uncovered\n")
-for p in sys.argv[1:]: analyse(p)
+    return bad
+failed = 0
+for p in sys.argv[1:]:
+    failed += bool(analyse(p))
+sys.exit(1 if failed else 0)

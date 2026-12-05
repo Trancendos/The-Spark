@@ -157,3 +157,24 @@ def test_refresh_survives_every_network_failure_mode(monkeypatch, failure):
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
     notes = dt_mod.refresh_drift(DOC)
     assert notes and not any(n.startswith("DRIFT") for n in notes)
+
+
+def test_io_check_tool_reports_unreadable_files_and_exit_codes(tmp_path):
+    import subprocess
+    import sys
+
+    tool = ROOT / "tools" / "io_chain_check.py"
+    missing = subprocess.run([sys.executable, "-I", str(tool), str(tmp_path / "nope.py")], capture_output=True, text=True)
+    assert missing.returncode == 1 and "cannot analyse" in missing.stdout
+    bad = tmp_path / "bad.py"
+    bad.write_text("def f(:\n", encoding="utf-8")
+    syntax = subprocess.run([sys.executable, "-I", str(tool), str(bad)], capture_output=True, text=True)
+    assert syntax.returncode == 1 and "cannot analyse" in syntax.stdout
+    unwrapped = tmp_path / "u.py"
+    unwrapped.write_text("def f(p):\n    return open(p).read()\n", encoding="utf-8")
+    result = subprocess.run([sys.executable, "-I", str(tool), str(unwrapped)], capture_output=True, text=True)
+    assert result.returncode == 1 and "UNCOVERED" in result.stdout
+    wrapped = tmp_path / "w.py"
+    wrapped.write_text("def f(p):\n    try:\n        return open(p).read()\n    except OSError:\n        return ''\n", encoding="utf-8")
+    ok = subprocess.run([sys.executable, "-I", str(tool), str(wrapped)], capture_output=True, text=True)
+    assert ok.returncode == 0 and "0 uncovered" in ok.stdout
