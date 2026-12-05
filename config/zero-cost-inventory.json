@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "id": "CFG-ZEROCOST-001",
+    "version": "0.1.0",
+    "created": "2026-12-05",
+    "rule": "Owner rule (2026-12-05): everything is a zero-cost model - development, delivery, hosting, database, API calls, support, documentation, tooling. Applies to every provider, not one vendor.",
+    "honesty": "Entries say what has been evidenced. 'unverified' means nobody has shown this estate is on a free plan; it is not a claim that it is paid. Replace 'unverified' only with evidence (a plan page, an invoice showing zero, a billing export)."
+  },
+  "policy": {
+    "max_age_days": 90,
+    "max_snapshot_age_days": 7,
+    "cost_statuses": [
+      "verified-free",
+      "free-tier-with-overage-risk",
+      "unverified",
+      "paid"
+    ],
+    "guard_rule": "A free tier that can bill on overage must have a provider-side hard cap or a working alert, otherwise it is an error while in use."
+  },
+  "solutions": [
+    {
+      "id": "ZC-001",
+      "name": "PyPI package index",
+      "provider": "pypi",
+      "category": "delivery",
+      "in_use": true,
+      "plan": "public index",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "secondary",
+        "source": "https://pypi.org/ (public read access, no account used by this repo)",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "vendored wheels in a local mirror",
+      "notes": "Read-only use; no account."
+    },
+    {
+      "id": "ZC-002",
+      "name": "OSV vulnerability API",
+      "provider": "osv.dev",
+      "category": "api",
+      "in_use": true,
+      "plan": "public API",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "secondary",
+        "source": "used unauthenticated by spark/fleet/cve_watch.py; no key or account",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "cached advisory data; CISA KEV (ZC-003)",
+      "notes": "Terms of use not re-read in this pass."
+    },
+    {
+      "id": "ZC-003",
+      "name": "CISA Known Exploited Vulnerabilities feed",
+      "provider": "cisa.gov",
+      "category": "api",
+      "in_use": true,
+      "plan": "public feed",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "secondary",
+        "source": "used unauthenticated by spark/fleet/cve_watch.py; US government public data",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "cached copy",
+      "notes": ""
+    },
+    {
+      "id": "ZC-004",
+      "name": "SQLite (local database)",
+      "provider": "local",
+      "category": "database",
+      "in_use": true,
+      "plan": "embedded",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "primary",
+        "source": "standard library sqlite3; public-domain engine; runs in-process",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "JSON files",
+      "notes": ""
+    },
+    {
+      "id": "ZC-005",
+      "name": "Cloudflare account",
+      "provider": "cloudflare",
+      "category": "hosting",
+      "in_use": true,
+      "plan": "domain registration only (owner-stated)",
+      "cost_status": "approved-exception",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [
+        "dns_zone",
+        "domain_registration"
+      ],
+      "evidence": {
+        "grade": "owner-stated",
+        "source": "owner statement 2026-12-05: GBP 50 for 5 years for the domain; owner is happy with it",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "self-hosted on estate hardware",
+      "notes": "Only the domain registration is approved as paid. Anything else billable on this account (Workers, R2, D1, KV, Workers AI, Images, Stream) is still an error. The owner avoids Cloudflare Workers.",
+      "monthly_cost_gbp_equivalent": 0.83,
+      "exception": {
+        "approved_by": "owner",
+        "approved_on": "2026-12-05",
+        "amount": "GBP 50 for 5 years (about GBP 0.83 per month)",
+        "term_months": 60,
+        "covers": [
+          "domain_registration"
+        ],
+        "review_by": "2027-12-05",
+        "note": "Purchase date was not stated, so the 5-year term end is unknown; review_by is an annual check chosen by the assistant, change it if you prefer."
+      }
+    },
+    {
+      "id": "ZC-006",
+      "name": "Google Drive (document store)",
+      "provider": "google-drive",
+      "category": "documentation",
+      "in_use": true,
+      "plan": "Google AI subscription (owner-reported)",
+      "cost_status": "paid",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "owner-stated",
+        "source": "owner statement 2026-12-05: 'Google AI subscription and that's over 100'; unit and period not stated, so no amount is recorded",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "git-tracked markdown in the repositories",
+      "notes": "Billing is not visible from this environment. The Drive connector here can read and add files only.",
+      "mitigation": {
+        "status": "open",
+        "goal": "reduce the Google subscription to zero cost",
+        "review_by": "2027-03-05",
+        "next_step": "Owner has not yet given an amount, unit or which benefit is used. Until then no figure is recorded. Google Cloud itself must be zero cost (no billed Google Cloud resources); the subscription is replaced by local/offline capability as the platform matures.",
+        "options": [
+          "If storage is the driver: keep estate documents as git-tracked markdown (Forgejo or GitHub free), copying rather than deleting, and shrink Drive to the free allowance.",
+          "If the AI features are the driver: use the local, offline Impfy/llama.cpp path already in this repo for estate work.",
+          "Downgrading or cancelling the subscription is an owner action in the Google account; the assistant cannot do it."
+        ],
+        "owner_statement": "2026-12-05: if this means Google Cloud, it must be zero cost. If it means the Google AI subscription, the owner expects this platform, once complete, to deliver the saving. No amount or unit has been given."
+      }
+    },
+    {
+      "id": "ZC-007",
+      "name": "GitHub repositories",
+      "provider": "github",
+      "category": "development",
+      "in_use": true,
+      "plan": "free (owner-stated)",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [
+        "repository"
+      ],
+      "evidence": {
+        "grade": "owner-stated",
+        "source": "owner statement 2026-12-05: GitHub is free and no caps are exceeded",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "Forgejo (The Workshop, PID-WRK)",
+      "notes": "Free plan on the owner's statement. This does not cover third-party GitHub Apps installed on the repository (ZC-008 to ZC-012)."
+    },
+    {
+      "id": "ZC-008",
+      "name": "CodeRabbit (GitHub App)",
+      "provider": "github-app:coderabbit",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Its own run metadata on the PR reads 'Plan: Advanced'; whether that is paid for this organisation is not known. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
+    },
+    {
+      "id": "ZC-009",
+      "name": "cubic (GitHub App)",
+      "provider": "github-app:cubic",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Posts review comments on the PR; plan not known. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
+    },
+    {
+      "id": "ZC-010",
+      "name": "Socket Security (GitHub App)",
+      "provider": "github-app:socket",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Posts dependency diffs on the PR; plan not known. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
+    },
+    {
+      "id": "ZC-011",
+      "name": "ECC Tools (GitHub App)",
+      "provider": "github-app:ecc-tools",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Posts audit comments and says check publication is denied; plan not known. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
+    },
+    {
+      "id": "ZC-012",
+      "name": "cr-gpt (GitHub App)",
+      "provider": "github-app:cr-gpt",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Asks for an OPENAI_API_KEY to work. An OpenAI API key is billed per use: do not supply one under the zero-cost rule; remove or leave the app unconfigured. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
+    }
+  ]
+}

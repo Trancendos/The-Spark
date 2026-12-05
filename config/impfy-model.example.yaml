@@ -1,0 +1,19 @@
+name: Impfy
+format: GGUF
+path: models/impfy.gguf
+runtime: llama.cpp
+endpoint: http://127.0.0.1:8080/v1
+policy:
+  local_only: true
+  code_changes_require_validation: true
+  silent_repository_writes: false
+recommended_profiles:
+  lightweight:
+    target_ram_gb: 8
+    quantisation: Q4_K_M
+  balanced:
+    target_ram_gb: 16
+    quantisation: Q4_K_M
+  workstation:
+    target_ram_gb: 32
+    quantisation: Q5_K_M

@@ -1,0 +1,106 @@
+skills:
+  - id: estate.discovery
+    agent: Impfy Scout
+    autonomy: observe
+    purpose: Inventory repositories, languages, build systems and dependency managers.
+  - id: security.triage
+    agent: Impfy Security Analyst
+    autonomy: propose
+    purpose: Correlate scanner findings and remove duplicate noise.
+  - id: dependency.plan
+    agent: Impfy Dependency Analyst
+    autonomy: propose
+    purpose: Determine minimum-risk dependency upgrade paths.
+  - id: repair.plan
+    agent: Impfy Repair Planner
+    autonomy: propose
+    purpose: Produce evidence-based candidate repair plans.
+  - id: repair.validate
+    agent: Impfy Validation Agent
+    autonomy: constrained_execute
+    purpose: Validate candidate repairs with deterministic gates.
+  - id: immunity.generate
+    agent: Impfy Immunity Builder
+    autonomy: propose
+    purpose: Turn resolved root causes into reusable preventative controls.
+  - id: proactive.trends
+    agent: Impfy Trend Analyst
+    autonomy: observe
+    purpose: Build historical trend vectors, drift signals and systemic recurrence indicators across the estate.
+  - id: probability.assess
+    agent: Impfy Probability Analyst
+    autonomy: constrained_execute
+    purpose: Calculate likelihood from reachability, EPSS, KEV, runtime exposure, criticality and recurrence without conflating likelihood with impact.
+  - id: logic.validate
+    agent: Impfy Logic Core
+    autonomy: constrained_execute
+    purpose: Corroborate evidence, expose caveats and issue an accuracy rating before intelligence can enter foresight decisions.
+  - id: foresight.project
+    agent: Impfy Foresight Analyst
+    autonomy: propose
+    purpose: Combine validated probability, impact, trends and horizon into auditable forecasts and prevention targets.
+  - id: supplychain.sbom
+    agent: Impfy Supply Chain Analyst
+    autonomy: constrained_execute
+    purpose: Normalize CycloneDX inventories and enable advisory re-evaluation without repeated repository cloning.
+  - id: ai.aibom
+    agent: Impfy AI Governance Analyst
+    autonomy: constrained_execute
+    purpose: Inventory GGUF models, runtimes and skills using CycloneDX-compatible AI/ML BOM structures.
+  - id: scheduler.orchestrate
+    agent: Impfy Operations Controller
+    autonomy: constrained_execute
+    purpose: Queue estate sync, scanning, advisory, foresight, repair and validation jobs independently of forge CI systems.
+  - id: avatar.identity.capture
+    agent: Cornelius Asset Curator
+    autonomy: constrained_execute
+    purpose: Preserve the supplied Cornelius identity reference, provenance, hashes and approved derivatives.
+  - id: avatar.geometry.generate
+    agent: Cornelius 3D Builder
+    autonomy: propose
+    purpose: Generate multiple image-to-3D candidates and rank them without replacing approved assets.
+  - id: avatar.rig.humanoid
+    agent: Cornelius Rig Engineer
+    autonomy: constrained_execute
+    purpose: Build and validate humanoid skeletons, IK, retargeting and VRM/GLB compatibility.
+  - id: avatar.face.animate
+    agent: Cornelius Performance Engine
+    autonomy: constrained_execute
+    purpose: Drive visemes, expressions, gaze and head motion from local audio and behavioural signals.
+  - id: avatar.embodied.orchestrate
+    agent: Cornelius Embodiment Controller
+    autonomy: constrained_execute
+    purpose: Coordinate STT, Impfy reasoning, TTS, animation and allowlisted Spark tools with observable state transitions.
+  - id: hub.identity.define
+    agent: Turing Identity Architect
+    autonomy: propose
+    purpose: Define portable AI identities independently of model provider, coding client or avatar runtime.
+  - id: hub.capability.route
+    agent: Turing Capability Router
+    autonomy: constrained_execute
+    purpose: Select local or approved remote providers by required modality, tools, context, privacy, cost and validation history.
+  - id: hub.protocol.translate
+    agent: Turing Protocol Bridge
+    autonomy: constrained_execute
+    purpose: Translate the canonical Turing envelope into OpenAI Chat/Responses, Anthropic Messages, native provider and MCP/client contracts.
+  - id: hub.provider.evaluate
+    agent: Turing Provider Analyst
+    autonomy: observe
+    purpose: Score provider/model health, latency, validation success, privacy posture, cost and task suitability without vendor lock-in.
+  - id: hub.handoff.portable
+    agent: Turing Handoff Controller
+    autonomy: constrained_execute
+    purpose: Move explicit task state, evidence, artifacts and decisions between models while excluding hidden reasoning and provider-specific state.
+  - id: hub.persona.scale
+    agent: Turing Persona Factory
+    autonomy: propose
+    purpose: Generate and validate reusable manifests for the planned 40+ AI identities from the common skills and governance matrix.
+
+  - id: fleet.cmdb-audit
+    agent: Impfy CMDB Auditor
+    autonomy: observe
+    purpose: Audit the Tranc3 EA workbook for CMDB integrity (SKILL skills/fleet/tranc3-cmdb-audit).
+  - id: fleet.flag-remediation
+    agent: Impfy Remediation Planner
+    autonomy: propose
+    purpose: Correlate error spikes with recent flag changes and propose a rollback (SKILL skills/fleet/tranc3-auto-remediate).
