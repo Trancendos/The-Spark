@@ -51,22 +51,45 @@ def _anchor(result: dict[str, Any], region: dict[str, Any]) -> tuple[str, str]:
     return "none", ""
 
 
+class MalformedSarif(ValueError):
+    """The document is not structurally valid SARIF. The message says where, never echoes content."""
+
+
+def _obj(value: Any, where: str) -> dict[str, Any]:
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise MalformedSarif(f"{where} must be an object")
+    return value
+
+
+def _seq(value: Any, where: str) -> list[Any]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise MalformedSarif(f"{where} must be an array")
+    return value
+
+
 def parse_sarif(document: dict[str, Any]) -> list[ScanFinding]:
     findings: list[ScanFinding] = []
     seen: dict[str, int] = {}
-    for run in document.get("runs", []):
-        tool = run.get("tool", {}).get("driver", {}).get("name", "sarif")
-        for result in run.get("results", []):
+    for r_index, run in enumerate(_seq(_obj(document, "document").get("runs"), "runs")):
+        run = _obj(run, f"runs[{r_index}]")
+        tool = str(_obj(_obj(run.get("tool"), "tool").get("driver"), "tool.driver").get("name", "sarif"))
+        for res_index, result in enumerate(_seq(run.get("results"), f"runs[{r_index}].results")):
+            where = f"runs[{r_index}].results[{res_index}]"
+            result = _obj(result, where)
             rule = str(result.get("ruleId", "unknown"))
             level = str(result.get("level", "warning")).lower()
-            msg = result.get("message", {}).get("text", rule)
+            msg = str(_obj(result.get("message"), f"{where}.message").get("text", rule))
             loc = ""
             region: dict[str, Any] = {}
-            locations = result.get("locations") or []
+            locations = _seq(result.get("locations"), f"{where}.locations")
             if locations:
-                phys = locations[0].get("physicalLocation", {})
-                loc = _artifact_uri(run, phys.get("artifactLocation", {}))
-                region = phys.get("region") or {}
+                phys = _obj(_obj(locations[0], f"{where}.locations[0]").get("physicalLocation"), f"{where}.physicalLocation")
+                loc = _artifact_uri(run, _obj(phys.get("artifactLocation"), f"{where}.artifactLocation"))
+                region = _obj(phys.get("region"), f"{where}.region")
             kind, anchor = _anchor(result, region)
             base_key = _fingerprint(tool, rule, loc, _norm(msg))
             fingerprint = _fingerprint(base_key, kind, anchor)

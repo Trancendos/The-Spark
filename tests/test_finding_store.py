@@ -166,3 +166,45 @@ def test_failed_migration_is_not_recorded_and_rerun_completes(monkeypatch):
     with engine.connect() as c:
         assert 99 not in [r[0] for r in c.execute(text("SELECT version FROM schema_migrations"))]
     assert migrations.run_migrations(engine) == [99]  # earlier migrations stay recorded; only the failed one reruns
+
+
+@pytest.mark.parametrize("doc", [
+    {"runs": "x"}, {"runs": ["x"]}, {"runs": [{"results": ["x"]}]},
+    {"runs": [{"results": [{"locations": ["x"]}]}]}, {"runs": [{"results": [{"message": "oops"}]}]},
+    {"runs": [{"results": [{"locations": [{"physicalLocation": {"region": "x"}}]}]}]},
+])
+def test_malformed_sarif_is_rejected_with_a_clear_error(doc):
+    from spark.services.ingestion import MalformedSarif
+
+    with pytest.raises(MalformedSarif):
+        parse_sarif(doc)
+
+
+def test_malformed_sarif_returns_422_not_500():
+    from fastapi.testclient import TestClient
+    from sqlalchemy.pool import StaticPool
+
+    from spark.core.db import get_db
+    from spark.main import app
+
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    run_migrations(engine)
+    maker = sessionmaker(bind=engine)
+    with maker() as s:
+        s.add(Repository(full_name="o/r"))
+        s.commit()
+
+    def override():
+        d = maker()
+        try:
+            yield d
+        finally:
+            d.close()
+
+    app.dependency_overrides[get_db] = override
+    try:
+        r = TestClient(app).post("/api/ingest/sarif", json={"repository_id": 1, "document": {"runs": [{"results": ["x"]}]}})
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+    assert r.status_code == 422 and "results[0]" in r.json()["detail"]

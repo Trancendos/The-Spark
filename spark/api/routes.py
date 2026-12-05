@@ -218,7 +218,7 @@ from typing import Any
 from spark.models.entities import SBOMDocument, SBOMComponent, LogicAssessment, ForesightForecast, AIBOMSnapshot, ScheduledJob
 from sqlalchemy.exc import IntegrityError
 from spark.services.finding_store import store_findings
-from spark.services.ingestion import parse_sarif, parse_cyclonedx, document_hash
+from spark.services.ingestion import MalformedSarif, parse_sarif, parse_cyclonedx, document_hash
 from spark.services.probability import ProbabilityFactors
 from spark.services.logic_cores import assess_logic
 from spark.services.foresight import calculate_foresight
@@ -275,7 +275,11 @@ def ingest_sarif(req: SarifIngestRequest, db: Session = Depends(get_db)):
     repo = db.query(Repository).filter(Repository.id == req.repository_id).one_or_none()
     if not repo:
         raise HTTPException(404, "Repository not found")
-    result = store_findings(db, repo.id, parse_sarif(req.document))
+    try:
+        scanned = parse_sarif(req.document)
+    except MalformedSarif as exc:
+        raise HTTPException(422, f"Malformed SARIF: {exc}")
+    result = store_findings(db, repo.id, scanned)
     return {"repository": repo.full_name, "imported": result.imported, "duplicates": result.duplicates, "moved": result.moved}
 
 
