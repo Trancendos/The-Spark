@@ -27,7 +27,8 @@ def snap(**kw):
 def test_shipped_inventory_has_no_errors_and_flags_unverified_plans():
     f = zc.validate_inventory(INV, today=TODAY)
     assert not [x for x in f if x.severity == "error"]
-    assert {"ZC-005", "ZC-006", "ZC-007"} <= {x.subject.split()[0] for x in f if x.code == "W_COST_UNVERIFIED"}
+    unverified = {x.subject.split()[0] for x in f if x.code == "W_COST_UNVERIFIED"}
+    assert unverified == {"ZC-008", "ZC-009", "ZC-010", "ZC-011", "ZC-012"}
 
 
 def test_paid_or_nonzero_solution_is_an_error():
@@ -113,3 +114,51 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert zc.main(["--snapshot", str(billable)]) == 1
     assert zc.main(["--snapshot", str(tmp_path / "nope.json")]) == 2
     assert "BILLABLE" in capsys.readouterr().out
+
+
+def test_cloudflare_is_an_approved_paid_exception_for_the_domain_only():
+    cf = sol(INV, "ZC-005")
+    assert cf["cost_status"] == "approved-exception" and cf["exception"]["covers"] == ["domain_registration"]
+    f = zc.validate_inventory(INV, today=TODAY)
+    assert "W_APPROVED_EXCEPTION" in codes([x for x in f if x.subject.startswith("ZC-005")])
+    domain = snap(resource_type="domain_registration", resource_id="d1", billable=True, monthly_cost_usd=0.83)
+    got = zc.evaluate_snapshot(INV, [domain], today=TODAY)
+    assert codes(got) == {"W_APPROVED_EXCEPTION_RESOURCE"}
+    worker = snap(resource_type="worker", resource_id="w1", billable=True, monthly_cost_usd=5)
+    assert {"E_BILLABLE_RESOURCE", "E_UNEXPECTED_RESOURCE"} <= codes(zc.evaluate_snapshot(INV, [worker], today=TODAY))
+
+
+def test_exception_must_be_complete_and_not_expired():
+    inv = copy.deepcopy(INV)
+    del sol(inv, "ZC-005")["exception"]["approved_by"]
+    assert "E_EXCEPTION_INCOMPLETE" in codes(zc.validate_inventory(inv, today=TODAY))
+    assert "E_EXCEPTION_EXPIRED" in codes(zc.validate_inventory(INV, today=date(2028, 6, 1)))
+    inv = copy.deepcopy(INV)
+    sol(inv, "ZC-005")["exception"]["review_by"] = "soon"
+    assert "E_EXCEPTION_DATE" in codes(zc.validate_inventory(inv, today=TODAY))
+
+
+def test_paid_solution_is_a_warning_only_while_a_mitigation_is_open():
+    drive = sol(INV, "ZC-006")
+    assert drive["cost_status"] == "paid" and drive["mitigation"]["status"] == "open"
+    f = zc.validate_inventory(INV, today=TODAY)
+    assert "W_PAID_MITIGATING" in codes([x for x in f if x.subject.startswith("ZC-006")])
+    inv = copy.deepcopy(INV)
+    sol(inv, "ZC-006")["mitigation"]["status"] = "closed"
+    assert "E_PAID_SOLUTION" in codes(zc.validate_inventory(inv, today=TODAY))
+    inv = copy.deepcopy(INV)
+    del sol(inv, "ZC-006")["mitigation"]
+    assert "E_PAID_SOLUTION" in codes(zc.validate_inventory(inv, today=TODAY))
+
+
+def test_owner_stated_free_is_accepted_with_a_warning():
+    gh = sol(INV, "ZC-007")
+    assert gh["cost_status"] == "verified-free" and gh["evidence"]["grade"] == "owner-stated"
+    f = zc.validate_inventory(INV, today=TODAY)
+    assert "W_OWNER_STATED_ONLY" in codes([x for x in f if x.subject.startswith("ZC-007")])
+    assert not [x for x in f if x.severity == "error"]
+
+
+def test_strict_mode_fails_while_any_paid_item_or_unverified_plan_remains():
+    assert zc.main([]) == 0
+    assert zc.main(["--strict"]) == 1

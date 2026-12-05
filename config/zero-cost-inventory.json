@@ -103,22 +103,35 @@
       "name": "Cloudflare account",
       "provider": "cloudflare",
       "category": "hosting",
-      "in_use": null,
-      "plan": "unknown",
-      "cost_status": "unverified",
+      "in_use": true,
+      "plan": "domain registration only (owner-stated)",
+      "cost_status": "approved-exception",
       "monthly_cost_usd": null,
       "hard_cap_available": null,
       "alert_configured": false,
       "allowed_resource_types": [
-        "dns_zone"
+        "dns_zone",
+        "domain_registration"
       ],
       "evidence": {
-        "grade": "none",
-        "source": "",
-        "checked_on": ""
+        "grade": "owner-stated",
+        "source": "owner statement 2026-12-05: GBP 50 for 5 years for the domain; owner is happy with it",
+        "checked_on": "2026-12-05"
       },
       "fallback": "self-hosted on estate hardware",
-      "notes": "Tranc3 contains cloudflare/ and workers/ directories, so the estate may use it. The owner avoids Cloudflare Workers. No plan evidence has been seen. Billable products to watch: Workers (paid plan), R2, D1, KV, Workers AI, Images, Stream."
+      "notes": "Only the domain registration is approved as paid. Anything else billable on this account (Workers, R2, D1, KV, Workers AI, Images, Stream) is still an error. The owner avoids Cloudflare Workers.",
+      "monthly_cost_gbp_equivalent": 0.83,
+      "exception": {
+        "approved_by": "owner",
+        "approved_on": "2026-12-05",
+        "amount": "GBP 50 for 5 years (about GBP 0.83 per month)",
+        "term_months": 60,
+        "covers": [
+          "domain_registration"
+        ],
+        "review_by": "2027-12-05",
+        "note": "Purchase date was not stated, so the 5-year term end is unknown; review_by is an annual check chosen by the assistant, change it if you prefer."
+      }
     },
     {
       "id": "ZC-006",
@@ -126,19 +139,30 @@
       "provider": "google-drive",
       "category": "documentation",
       "in_use": true,
-      "plan": "unknown",
-      "cost_status": "unverified",
+      "plan": "Google AI subscription (owner-reported)",
+      "cost_status": "paid",
       "monthly_cost_usd": null,
       "hard_cap_available": null,
       "alert_configured": false,
       "allowed_resource_types": [],
       "evidence": {
-        "grade": "none",
-        "source": "",
-        "checked_on": ""
+        "grade": "owner-stated",
+        "source": "owner statement 2026-12-05: 'Google AI subscription and that's over 100'; unit and period not stated, so no amount is recorded",
+        "checked_on": "2026-12-05"
       },
       "fallback": "git-tracked markdown in the repositories",
-      "notes": "Account storage tier not known to this repo. Storage over the free quota is billed by Google."
+      "notes": "Billing is not visible from this environment. The Drive connector here can read and add files only.",
+      "mitigation": {
+        "status": "open",
+        "goal": "reduce the Google subscription to zero cost",
+        "review_by": "2027-03-05",
+        "next_step": "Find out which benefit is being used: Drive storage or the Google AI features. The owner reported the cost as 'over 100' without a unit or period.",
+        "options": [
+          "If storage is the driver: keep estate documents as git-tracked markdown (Forgejo or GitHub free), copying rather than deleting, and shrink Drive to the free allowance.",
+          "If the AI features are the driver: use the local, offline Impfy/llama.cpp path already in this repo for estate work.",
+          "Downgrading or cancelling the subscription is an owner action in the Google account; the assistant cannot do it."
+        ]
+      }
     },
     {
       "id": "ZC-007",
@@ -146,21 +170,21 @@
       "provider": "github",
       "category": "development",
       "in_use": true,
-      "plan": "unknown",
-      "cost_status": "unverified",
-      "monthly_cost_usd": null,
+      "plan": "free (owner-stated)",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
       "hard_cap_available": null,
       "alert_configured": false,
       "allowed_resource_types": [
         "repository"
       ],
       "evidence": {
-        "grade": "none",
-        "source": "",
-        "checked_on": ""
+        "grade": "owner-stated",
+        "source": "owner statement 2026-12-05: GitHub is free and no caps are exceeded",
+        "checked_on": "2026-12-05"
       },
       "fallback": "Forgejo (The Workshop, PID-WRK)",
-      "notes": "Plan not known to this repo. The owner also avoids GitHub Actions; no workflows are used here."
+      "notes": "Free plan on the owner's statement. This does not cover third-party GitHub Apps installed on the repository (ZC-008 to ZC-012)."
     },
     {
       "id": "ZC-008",

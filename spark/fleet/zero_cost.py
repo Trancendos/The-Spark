@@ -26,7 +26,9 @@ from pathlib import Path
 from spark.fleet.ledger import Finding
 
 DEFAULT_INVENTORY = Path(__file__).resolve().parent.parent.parent / "config" / "zero-cost-inventory.json"
-COST_STATUSES = {"verified-free", "free-tier-with-overage-risk", "unverified", "paid"}
+COST_STATUSES = {"verified-free", "free-tier-with-overage-risk", "unverified", "paid", "approved-exception"}
+EVIDENCE_GRADES_FREE = ("primary", "secondary", "owner-stated")
+EXCEPTION_FIELDS = ("approved_by", "approved_on", "amount", "term_months", "review_by", "covers")
 REQUIRED = ("id", "name", "provider", "category", "cost_status", "evidence", "fallback")
 
 
@@ -86,15 +88,35 @@ def validate_inventory(inv: dict, *, today: date | None = None) -> list[Finding]
             add("E_BAD_STATUS", "error", subject, f"cost_status must be one of {sorted(COST_STATUSES)}")
             continue
         cost = s.get("monthly_cost_usd")
-        if status == "paid" or (isinstance(cost, (int, float)) and cost > 0):
-            add("E_PAID_SOLUTION", "error", subject, "paid solution; breaks the zero-cost model")
+        paid_like = status == "paid" or (isinstance(cost, (int, float)) and cost > 0)
+        if status == "approved-exception":
+            exc = s.get("exception")
+            if not isinstance(exc, dict) or any(not exc.get(f) for f in EXCEPTION_FIELDS):
+                add("E_EXCEPTION_INCOMPLETE", "error", subject, f"approved-exception needs an 'exception' with {', '.join(EXCEPTION_FIELDS)}")
+            else:
+                left = _age(exc["review_by"], today)
+                if left is None:
+                    add("E_EXCEPTION_DATE", "error", subject, "exception review_by is not an ISO date")
+                elif left > 0:
+                    add("E_EXCEPTION_EXPIRED", "error", subject, f"exception review date passed {left} days ago; re-approve or remove")
+                else:
+                    add("W_APPROVED_EXCEPTION", "warn", subject, f"deliberate paid exception ({exc['amount']}), covers {exc['covers']}, approved by {exc['approved_by']}; review by {exc['review_by']}")
+        elif paid_like:
+            mit = s.get("mitigation")
+            if isinstance(mit, dict) and mit.get("status") == "open" and mit.get("review_by") and mit.get("goal"):
+                add("W_PAID_MITIGATING", "warn", subject, f"paid; open mitigation to reach zero cost: {mit['goal']} (review by {mit['review_by']})")
+            else:
+                add("E_PAID_SOLUTION", "error", subject, "paid solution with no approved exception and no open mitigation; breaks the zero-cost model")
         if status == "unverified":
             add("W_COST_UNVERIFIED", "warn", subject, "no evidence that this is on a free plan; add a plan page, an invoice showing zero or a billing export")
         if status == "verified-free":
             if cost != 0:
                 add("E_FREE_WITHOUT_ZERO", "error", subject, "verified-free requires monthly_cost_usd = 0")
-            if (s.get("evidence") or {}).get("grade") not in ("primary", "secondary"):
-                add("E_FREE_WITHOUT_EVIDENCE", "error", subject, "verified-free requires evidence of grade primary or secondary")
+            grade = (s.get("evidence") or {}).get("grade")
+            if grade not in EVIDENCE_GRADES_FREE:
+                add("E_FREE_WITHOUT_EVIDENCE", "error", subject, f"verified-free requires evidence of grade {' or '.join(EVIDENCE_GRADES_FREE)}")
+            elif grade == "owner-stated":
+                add("W_OWNER_STATED_ONLY", "warn", subject, "free on the owner's statement only; confirm with a plan page or an invoice showing zero when convenient")
         if status == "free-tier-with-overage-risk" and s.get("in_use") is not False:
             if not s.get("hard_cap_available") and not s.get("alert_configured"):
                 add("E_OVERAGE_UNGUARDED", "error", subject, "free tier can bill on overage and has neither a hard cap nor a working alert")
@@ -130,7 +152,11 @@ def evaluate_snapshot(inv: dict, snapshot: list[dict], *, today: date | None = N
             add("E_UNEXPECTED_RESOURCE", "error", subject, f"resource type '{rtype}' is not expected for {sol['name']}; check whether it is billable")
         cost = item.get("monthly_cost_usd")
         if item.get("billable") is True or (isinstance(cost, (int, float)) and cost > 0):
-            add("E_BILLABLE_RESOURCE", "error", subject, f"billable resource (cost {cost})")
+            covered = sol.get("cost_status") == "approved-exception" and rtype in (sol.get("exception") or {}).get("covers", [])
+            if covered:
+                add("W_APPROVED_EXCEPTION_RESOURCE", "warn", subject, "billable, but covered by the owner's approved exception")
+            else:
+                add("E_BILLABLE_RESOURCE", "error", subject, f"billable resource (cost {cost})")
         elif item.get("billable") is None and cost is None:
             add("W_BILLING_UNKNOWN", "warn", subject, "billing status unknown; not proven free")
         age = _age(item.get("observed_on", ""), today)
