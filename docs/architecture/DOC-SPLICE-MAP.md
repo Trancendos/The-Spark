@@ -32,3 +32,17 @@ file `canEdit: false`, so documents cannot be moved or edited from here. This ma
   human decision per folder and write access the connector does not grant.
 - The Drive `00-ESTATE-INDEX.md` is described as naming the intended home for each unassigned Location. It was not read in
   this session, so the 33 unassigned Locations have no verified Drive destination here.
+
+## Drive placements written 2026-12-05
+
+Seven new markdown documents were added to Drive Location folders (no existing file touched). Homes marked *inferred* were not named by the owner.
+
+| Document | Drive folder | Basis |
+|---|---|---|
+| CVE-WATCH-SPEC.md | Cryptex | owner-stated |
+| SSRF-GUARD-SPEC.md | The Guardian (AI's) | owner-stated |
+| MCP-FLEET-COST-LEDGER-SPEC.md | Royal Bank of Arcadia / 01 Architecture & Specs | owner-stated (cost half) |
+| MCP-FLEET-PROMOTION-POLICY.md | Townhall / Policies & Procedures | owner-suggested (registry blend) |
+| CMDB-AUDIT-RULES.md | Townhall / ITIL | inferred |
+| REMEDIATION-AUDIT-CHAIN-SPEC.md | Observatory / 03 Decisions and Documentation | owner-suggested (registry blend), audit trail inferred |
+| SPARK-PLACEMENT-NOTE-2026-12.md | The Spark | summary and HUB.md conflict note |
