@@ -199,3 +199,32 @@ def test_refresh_of_a_missing_branch_is_a_workspace_error(tmp_path, monkeypatch)
     mgr.clone_or_refresh("o/r", str(src))
     with pytest.raises(WorkspaceError):
         mgr.clone_or_refresh("o/r", str(src), branch="nope")
+
+
+def test_stale_non_git_directory_is_replaced_by_a_fresh_clone(tmp_path, monkeypatch):
+    from spark.services.workspace import WorkspaceManager
+
+    monkeypatch.setattr(WorkspaceManager, "_check_ref_and_url", staticmethod(lambda *a, **k: None))
+    src = _local_remote(tmp_path)
+    mgr = WorkspaceManager(tmp_path / "ws")
+    stale = mgr.root / mgr._key("o/r")
+    stale.mkdir()
+    (stale / "junk.txt").write_text("x")  # exists but has no .git
+    ws = mgr.clone_or_refresh("o/r", str(src))
+    assert (ws.path / "f.txt").exists() and not (ws.path / "junk.txt").exists()
+
+
+def test_repair_worktree_path_escape_and_existing_target(tmp_path, monkeypatch):
+    from spark.services.workspace import Workspace, WorkspaceManager
+
+    monkeypatch.setattr(WorkspaceManager, "_check_ref_and_url", staticmethod(lambda *a, **k: None))
+    src = _local_remote(tmp_path)
+    mgr = WorkspaceManager(tmp_path / "ws")
+    ws = mgr.clone_or_refresh("o/r", str(src))
+    with pytest.raises(ValueError):
+        mgr.create_repair_worktree(Workspace("../escape", ws.path), "fix-x")
+    leftover = mgr.root / "_repairs" / f"{ws.repo_key}-fix-two"
+    leftover.mkdir(parents=True)
+    (leftover / "old.txt").write_text("old")
+    wt = mgr.create_repair_worktree(ws, "fix-two")  # existing target is removed, then re-created by git
+    assert (wt / "f.txt").exists() and not (wt / "old.txt").exists()
