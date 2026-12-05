@@ -384,3 +384,18 @@ def test_audit_append_and_verify_wrap_file_system_errors(tmp_path, monkeypatch):
     (tmp_path / "a.jsonl").write_bytes(b"\xff\xfe")
     with pytest.raises(r.AuditLogError):
         log.verify()
+
+
+def test_mkdir_and_flag_write_failures_are_typed(tmp_path, monkeypatch):
+    from spark.fleet import remediation as r
+
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    with pytest.raises(r.AuditLogError):
+        r.AuditLog(blocker / "sub" / "a.jsonl")
+    flags = tmp_path / "flags.json"
+    flags.write_text('{"flags": {"f": {"state": "ENABLED", "defaultVariant": "on"}}}', encoding="utf-8")
+    monkeypatch.setattr(r.os, "replace", lambda *a, **k: (_ for _ in ()).throw(OSError("denied")))
+    with pytest.raises(r.FlagStoreError):
+        r.FileFlagProvider(flags).set_flag("f", False, "test")
+    assert not list(tmp_path.glob(".flags-*"))

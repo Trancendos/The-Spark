@@ -130,3 +130,16 @@ def test_rmtree_failure_is_a_workspace_error(tmp_path, monkeypatch):
     monkeypatch.setattr(shutil, "rmtree", boom)
     with pytest.raises(WorkspaceError):
         WorkspaceManager._remove_tree(tmp_path)
+
+
+def test_mkdir_failures_are_workspace_errors(tmp_path):
+    from spark.services.workspace import Workspace, WorkspaceError, WorkspaceManager
+
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    with pytest.raises(WorkspaceError):
+        WorkspaceManager(blocker / "sub")
+    mgr = WorkspaceManager(tmp_path / "root")
+    (mgr.root / "_repairs").write_text("a file where the directory should be")
+    with pytest.raises(WorkspaceError):
+        mgr.create_repair_worktree(Workspace("k", tmp_path), "fix-1")

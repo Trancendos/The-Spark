@@ -161,7 +161,10 @@ class AuditLog:
     def __init__(self, path: str | Path, clock: Callable[[], float] = time.time):
         self.path = Path(path)
         self.clock = clock
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise AuditLogError(f"cannot create audit log directory for {self.path.name}: {type(exc).__name__}") from None
 
     def records(self) -> list[dict]:
         if not self.path.exists():
@@ -403,8 +406,11 @@ class FileFlagProvider:
         return FlagState(key, flag.get("state") == "ENABLED" and flag.get("defaultVariant") == "on")
 
     def set_flag(self, key: str, enabled: bool, reason: str) -> None:
-        with file_lock(self.path):  # one read-modify-write at a time so concurrent changes are not lost
-            self._write_flag(key, enabled)
+        try:
+            with file_lock(self.path):  # one read-modify-write at a time so concurrent changes are not lost
+                self._write_flag(key, enabled)
+        except OSError as exc:
+            raise FlagStoreError(f"cannot write flag file {self.path.name}: {type(exc).__name__}") from None
 
     def _write_flag(self, key: str, enabled: bool) -> None:
         doc = self._load()

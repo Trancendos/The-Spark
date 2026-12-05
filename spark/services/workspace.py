@@ -39,7 +39,10 @@ class Workspace:
 class WorkspaceManager:
     def __init__(self, root: str | Path | None = None):
         self.root = Path(root or settings.workspace_root)
-        self.root.mkdir(parents=True, exist_ok=True)
+        try:
+            self.root.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise WorkspaceError(f"cannot create workspace root {self.root.name}: {type(exc).__name__}") from None
 
     def _key(self, full_name: str) -> str:
         digest = hashlib.sha256(full_name.encode()).hexdigest()[:10]
@@ -97,7 +100,10 @@ class WorkspaceManager:
     def create_repair_worktree(self, workspace: Workspace, branch_name: str) -> Path:
         self._check_ref_and_url(branch_name)
         worktrees = self.root / "_repairs"
-        worktrees.mkdir(exist_ok=True)
+        try:
+            worktrees.mkdir(exist_ok=True)
+        except OSError as exc:
+            raise WorkspaceError(f"cannot create repair worktree directory: {type(exc).__name__}") from None
         target = worktrees / f"{workspace.repo_key}-{branch_name.replace('/', '-') }"
         if worktrees.resolve() not in target.resolve().parents:
             raise ValueError("repair worktree path escapes the worktrees directory")
