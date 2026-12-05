@@ -9,16 +9,258 @@
   "policy": {
     "max_age_days": 90,
     "max_snapshot_age_days": 7,
-    "cost_statuses": ["verified-free", "free-tier-with-overage-risk", "unverified", "paid"],
+    "cost_statuses": [
+      "verified-free",
+      "free-tier-with-overage-risk",
+      "unverified",
+      "paid"
+    ],
     "guard_rule": "A free tier that can bill on overage must have a provider-side hard cap or a working alert, otherwise it is an error while in use."
   },
   "solutions": [
-    {"id": "ZC-001", "name": "PyPI package index", "provider": "pypi", "category": "delivery", "in_use": true, "plan": "public index", "cost_status": "verified-free", "monthly_cost_usd": 0, "hard_cap_available": null, "alert_configured": false, "allowed_resource_types": [], "evidence": {"grade": "secondary", "source": "https://pypi.org/ (public read access, no account used by this repo)", "checked_on": "2026-12-05"}, "fallback": "vendored wheels in a local mirror", "notes": "Read-only use; no account."},
-    {"id": "ZC-002", "name": "OSV vulnerability API", "provider": "osv.dev", "category": "api", "in_use": true, "plan": "public API", "cost_status": "verified-free", "monthly_cost_usd": 0, "hard_cap_available": null, "alert_configured": false, "allowed_resource_types": [], "evidence": {"grade": "secondary", "source": "used unauthenticated by spark/fleet/cve_watch.py; no key or account", "checked_on": "2026-12-05"}, "fallback": "cached advisory data; CISA KEV (ZC-003)", "notes": "Terms of use not re-read in this pass."},
-    {"id": "ZC-003", "name": "CISA Known Exploited Vulnerabilities feed", "provider": "cisa.gov", "category": "api", "in_use": true, "plan": "public feed", "cost_status": "verified-free", "monthly_cost_usd": 0, "hard_cap_available": null, "alert_configured": false, "allowed_resource_types": [], "evidence": {"grade": "secondary", "source": "used unauthenticated by spark/fleet/cve_watch.py; US government public data", "checked_on": "2026-12-05"}, "fallback": "cached copy", "notes": ""},
-    {"id": "ZC-004", "name": "SQLite (local database)", "provider": "local", "category": "database", "in_use": true, "plan": "embedded", "cost_status": "verified-free", "monthly_cost_usd": 0, "hard_cap_available": null, "alert_configured": false, "allowed_resource_types": [], "evidence": {"grade": "primary", "source": "standard library sqlite3; public-domain engine; runs in-process", "checked_on": "2026-12-05"}, "fallback": "JSON files", "notes": ""},
-    {"id": "ZC-005", "name": "Cloudflare account", "provider": "cloudflare", "category": "hosting", "in_use": null, "plan": "unknown", "cost_status": "unverified", "monthly_cost_usd": null, "hard_cap_available": null, "alert_configured": false, "allowed_resource_types": ["dns_zone"], "evidence": {"grade": "none", "source": "", "checked_on": ""}, "fallback": "self-hosted on estate hardware", "notes": "Tranc3 contains cloudflare/ and workers/ directories, so the estate may use it. The owner avoids Cloudflare Workers. No plan evidence has been seen. Billable products to watch: Workers (paid plan), R2, D1, KV, Workers AI, Images, Stream."},
-    {"id": "ZC-006", "name": "Google Drive (document store)", "provider": "google-drive", "category": "documentation", "in_use": true, "plan": "unknown", "cost_status": "unverified", "monthly_cost_usd": null, "hard_cap_available": null, "alert_configured": false, "allowed_resource_types": [], "evidence": {"grade": "none", "source": "", "checked_on": ""}, "fallback": "git-tracked markdown in the repositories", "notes": "Account storage tier not known to this repo. Storage over the free quota is billed by Google."},
-    {"id": "ZC-007", "name": "GitHub repositories", "provider": "github", "category": "development", "in_use": true, "plan": "unknown", "cost_status": "unverified", "monthly_cost_usd": null, "hard_cap_available": null, "alert_configured": false, "allowed_resource_types": ["repository"], "evidence": {"grade": "none", "source": "", "checked_on": ""}, "fallback": "Forgejo (The Workshop, PID-WRK)", "notes": "Plan not known to this repo. The owner also avoids GitHub Actions; no workflows are used here."}
+    {
+      "id": "ZC-001",
+      "name": "PyPI package index",
+      "provider": "pypi",
+      "category": "delivery",
+      "in_use": true,
+      "plan": "public index",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "secondary",
+        "source": "https://pypi.org/ (public read access, no account used by this repo)",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "vendored wheels in a local mirror",
+      "notes": "Read-only use; no account."
+    },
+    {
+      "id": "ZC-002",
+      "name": "OSV vulnerability API",
+      "provider": "osv.dev",
+      "category": "api",
+      "in_use": true,
+      "plan": "public API",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "secondary",
+        "source": "used unauthenticated by spark/fleet/cve_watch.py; no key or account",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "cached advisory data; CISA KEV (ZC-003)",
+      "notes": "Terms of use not re-read in this pass."
+    },
+    {
+      "id": "ZC-003",
+      "name": "CISA Known Exploited Vulnerabilities feed",
+      "provider": "cisa.gov",
+      "category": "api",
+      "in_use": true,
+      "plan": "public feed",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "secondary",
+        "source": "used unauthenticated by spark/fleet/cve_watch.py; US government public data",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "cached copy",
+      "notes": ""
+    },
+    {
+      "id": "ZC-004",
+      "name": "SQLite (local database)",
+      "provider": "local",
+      "category": "database",
+      "in_use": true,
+      "plan": "embedded",
+      "cost_status": "verified-free",
+      "monthly_cost_usd": 0,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "primary",
+        "source": "standard library sqlite3; public-domain engine; runs in-process",
+        "checked_on": "2026-12-05"
+      },
+      "fallback": "JSON files",
+      "notes": ""
+    },
+    {
+      "id": "ZC-005",
+      "name": "Cloudflare account",
+      "provider": "cloudflare",
+      "category": "hosting",
+      "in_use": null,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [
+        "dns_zone"
+      ],
+      "evidence": {
+        "grade": "none",
+        "source": "",
+        "checked_on": ""
+      },
+      "fallback": "self-hosted on estate hardware",
+      "notes": "Tranc3 contains cloudflare/ and workers/ directories, so the estate may use it. The owner avoids Cloudflare Workers. No plan evidence has been seen. Billable products to watch: Workers (paid plan), R2, D1, KV, Workers AI, Images, Stream."
+    },
+    {
+      "id": "ZC-006",
+      "name": "Google Drive (document store)",
+      "provider": "google-drive",
+      "category": "documentation",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "",
+        "checked_on": ""
+      },
+      "fallback": "git-tracked markdown in the repositories",
+      "notes": "Account storage tier not known to this repo. Storage over the free quota is billed by Google."
+    },
+    {
+      "id": "ZC-007",
+      "name": "GitHub repositories",
+      "provider": "github",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [
+        "repository"
+      ],
+      "evidence": {
+        "grade": "none",
+        "source": "",
+        "checked_on": ""
+      },
+      "fallback": "Forgejo (The Workshop, PID-WRK)",
+      "notes": "Plan not known to this repo. The owner also avoids GitHub Actions; no workflows are used here."
+    },
+    {
+      "id": "ZC-008",
+      "name": "CodeRabbit (GitHub App)",
+      "provider": "github-app:coderabbit",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Its own run metadata on the PR reads 'Plan: Advanced'; whether that is paid for this organisation is not known."
+    },
+    {
+      "id": "ZC-009",
+      "name": "cubic (GitHub App)",
+      "provider": "github-app:cubic",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Posts review comments on the PR; plan not known."
+    },
+    {
+      "id": "ZC-010",
+      "name": "Socket Security (GitHub App)",
+      "provider": "github-app:socket",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Posts dependency diffs on the PR; plan not known."
+    },
+    {
+      "id": "ZC-011",
+      "name": "ECC Tools (GitHub App)",
+      "provider": "github-app:ecc-tools",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Posts audit comments and says check publication is denied; plan not known."
+    },
+    {
+      "id": "ZC-012",
+      "name": "cr-gpt (GitHub App)",
+      "provider": "github-app:cr-gpt",
+      "category": "development",
+      "in_use": true,
+      "plan": "unknown",
+      "cost_status": "unverified",
+      "monthly_cost_usd": null,
+      "hard_cap_available": null,
+      "alert_configured": false,
+      "allowed_resource_types": [],
+      "evidence": {
+        "grade": "none",
+        "source": "seen acting on Trancendos/The-Spark PR #1 (2026-12-05); who installed it and on what plan is not known to this repo",
+        "checked_on": ""
+      },
+      "fallback": "review by the repository's own tests and tools (no external reviewer)",
+      "notes": "Asks for an OPENAI_API_KEY to work. An OpenAI API key is billed per use: do not supply one under the zero-cost rule; remove or leave the app unconfigured."
+    }
   ]
 }

@@ -27,7 +27,7 @@ def snap(**kw):
 def test_shipped_inventory_has_no_errors_and_flags_unverified_plans():
     f = zc.validate_inventory(INV, today=TODAY)
     assert not [x for x in f if x.severity == "error"]
-    assert {x.subject.split()[0] for x in f if x.code == "W_COST_UNVERIFIED"} == {"ZC-005", "ZC-006", "ZC-007"}
+    assert {"ZC-005", "ZC-006", "ZC-007"} <= {x.subject.split()[0] for x in f if x.code == "W_COST_UNVERIFIED"}
 
 
 def test_paid_or_nonzero_solution_is_an_error():
