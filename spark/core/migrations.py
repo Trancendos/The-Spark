@@ -112,7 +112,12 @@ def run_migrations(engine: Engine) -> list[int]:
             done = conn.execute(text("SELECT 1 FROM schema_migrations WHERE version = :v"), {"v": version}).first()
             if done:
                 continue
-            fn(conn)
+            try:
+                fn(conn)
+            except Exception:
+                # Fail fast: serving requests on a half-migrated schema is worse than refusing to start.
+                log.exception("migration %03d %s failed; it will be retried on the next start", version, name)
+                raise
             conn.execute(text("INSERT INTO schema_migrations (version, name, applied_at) VALUES (:v, :n, :t)"),
                          {"v": version, "n": name, "t": datetime.now(UTC).replace(tzinfo=None).isoformat(sep=" ")})
             applied.append(version)

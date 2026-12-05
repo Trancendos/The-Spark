@@ -88,3 +88,21 @@ def test_remote_sync_failure_does_not_leak_the_url(tmp_path):
     with pytest.raises(WorkspaceError) as err:
         WorkspaceManager._sync_remote(not_a_repo, "https://user:s3cret@example.com/o/r.git")
     assert "s3cret" not in str(err.value) and "example.com" not in str(err.value)
+
+
+def test_clone_failure_is_wrapped_and_credentials_are_scrubbed(tmp_path):
+    from spark.services.workspace import WorkspaceError
+
+    manager = WorkspaceManager(tmp_path)
+    with pytest.raises(WorkspaceError) as err:
+        manager.clone_or_refresh("o/r", "https://user:s3cretpw@127.0.0.1:1/o/r.git")
+    assert "s3cretpw" not in str(err.value) and "clone failed" in str(err.value)
+
+
+def test_worktree_failure_is_wrapped(tmp_path):
+    from spark.services.workspace import Workspace, WorkspaceError
+
+    manager = WorkspaceManager(tmp_path)
+    (tmp_path / "ws").mkdir()
+    with pytest.raises(WorkspaceError):
+        manager.create_repair_worktree(Workspace("k", tmp_path / "ws"), "fix/x")

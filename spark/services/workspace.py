@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import hashlib
+import re
 import shutil
 import subprocess
 
@@ -11,6 +12,22 @@ from spark.core.config import settings
 
 class WorkspaceError(RuntimeError):
     """A git step failed. The message names the step but never the URL, which may embed credentials."""
+
+
+def _git(step: str, *args: str) -> None:
+    """Run one git step; failures raise WorkspaceError naming the step and git's own message, never the command line."""
+    try:
+        subprocess.run(["git", *args], check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or "").strip().splitlines()[-1:] or [""]
+        raise WorkspaceError(f"git {step} failed (exit {exc.returncode}): {_scrub(detail[0])}") from None
+    except OSError as exc:
+        raise WorkspaceError(f"git {step} could not run: {type(exc).__name__}") from None
+
+
+def _scrub(text: str) -> str:
+    """Remove any user:password@ credentials git echoes back in its error text."""
+    return re.sub(r"(https?|ssh)://[^/@\s]+@", r"\1://", text)
 
 
 @dataclass(frozen=True)
@@ -54,13 +71,13 @@ class WorkspaceManager:
         path = self.root / key
         if path.exists() and (path / ".git").exists():
             self._sync_remote(path, clone_url)
-            subprocess.run(["git", "-C", str(path), "fetch", "--all", "--prune"], check=True, capture_output=True, text=True)
-            subprocess.run(["git", "-C", str(path), "checkout", branch], check=True, capture_output=True, text=True)
-            subprocess.run(["git", "-C", str(path), "reset", "--hard", f"origin/{branch}"], check=True, capture_output=True, text=True)
+            _git("fetch", "-C", str(path), "fetch", "--all", "--prune")
+            _git("checkout", "-C", str(path), "checkout", branch)
+            _git("reset", "-C", str(path), "reset", "--hard", f"origin/{branch}")
         else:
             if path.exists():
                 shutil.rmtree(path)
-            subprocess.run(["git", "clone", "--depth", "1", "--branch", branch, "--", clone_url, str(path)], check=True, capture_output=True, text=True)
+            _git("clone", "clone", "--depth", "1", "--branch", branch, "--", clone_url, str(path))
         return Workspace(key, path)
 
     def create_repair_worktree(self, workspace: Workspace, branch_name: str) -> Path:
@@ -72,10 +89,5 @@ class WorkspaceManager:
             raise ValueError("repair worktree path escapes the worktrees directory")
         if target.exists():
             shutil.rmtree(target)
-        subprocess.run(
-            ["git", "-C", str(workspace.path), "worktree", "add", "-b", branch_name, str(target)],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
+        _git("worktree add", "-C", str(workspace.path), "worktree", "add", "-b", branch_name, str(target))
         return target
