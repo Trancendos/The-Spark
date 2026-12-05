@@ -46,3 +46,11 @@ def test_identities_endpoint():
 
     body = TestClient(app).get("/api/turings-hub/identities").json()
     assert body["identities"] and body["policy"]["require_zero_cost"] is True
+
+
+def test_non_utf8_and_directory_paths_raise_hub_config_error(tmp_path):
+    binary = tmp_path / "bin.yaml"
+    binary.write_bytes(b"\xff\xfe\x00bad")
+    for target in (binary, tmp_path, tmp_path / "missing.yaml"):
+        with pytest.raises(HubConfigError):
+            load_hub_config(target)

@@ -48,7 +48,7 @@ class HubConfig:
 def _read(path: Path) -> Any:
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:  # unreadable, or not UTF-8 text
         raise HubConfigError(f"cannot read hub config {path.name}: {type(exc).__name__}") from exc
     try:
         if path.suffix == ".json":
