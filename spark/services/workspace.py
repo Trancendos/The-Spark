@@ -9,6 +9,10 @@ import subprocess
 from spark.core.config import settings
 
 
+class WorkspaceError(RuntimeError):
+    """A git step failed. The message names the step but never the URL, which may embed credentials."""
+
+
 @dataclass(frozen=True)
 class Workspace:
     repo_key: str
@@ -36,10 +40,13 @@ class WorkspaceManager:
     def _sync_remote(path: Path, clone_url: str) -> None:
         """Point ``origin`` at the current clone URL, so a repository that moved or changed protocol is not fetched from its old remote."""
         current = subprocess.run(["git", "-C", str(path), "remote", "get-url", "origin"], capture_output=True, text=True)
-        if current.returncode != 0:
-            subprocess.run(["git", "-C", str(path), "remote", "add", "origin", clone_url], check=True, capture_output=True, text=True)
-        elif current.stdout.strip() != clone_url:
-            subprocess.run(["git", "-C", str(path), "remote", "set-url", "origin", clone_url], check=True, capture_output=True, text=True)
+        if current.returncode == 0 and current.stdout.strip() == clone_url:
+            return
+        action = "add" if current.returncode != 0 else "set-url"
+        try:
+            subprocess.run(["git", "-C", str(path), "remote", action, "origin", clone_url], check=True, capture_output=True, text=True)
+        except (subprocess.CalledProcessError, OSError) as exc:
+            raise WorkspaceError(f"git remote {action} failed for workspace {path.name}: {type(exc).__name__}") from None
 
     def clone_or_refresh(self, full_name: str, clone_url: str, branch: str = "main") -> Workspace:
         self._check_ref_and_url(branch, clone_url)

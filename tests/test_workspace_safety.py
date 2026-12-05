@@ -79,3 +79,12 @@ def test_missing_origin_is_added(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     WorkspaceManager._sync_remote(tmp_path, "https://new.example/o/r.git")
     assert "new.example" in subprocess.run(["git", "-C", str(tmp_path), "remote", "get-url", "origin"], capture_output=True, text=True).stdout
+
+
+def test_remote_sync_failure_does_not_leak_the_url(tmp_path):
+    from spark.services.workspace import WorkspaceError
+
+    not_a_repo = tmp_path / "missing"
+    with pytest.raises(WorkspaceError) as err:
+        WorkspaceManager._sync_remote(not_a_repo, "https://user:s3cret@example.com/o/r.git")
+    assert "s3cret" not in str(err.value) and "example.com" not in str(err.value)
