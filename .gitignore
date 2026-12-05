@@ -11,3 +11,7 @@ data/*.db
 *.json.lock
 *.jsonl.lock
 *.tmp
+
+# coverage.py data (generated; regenerate with: python -m coverage run -m pytest)
+.coverage
+.coverage.*
