@@ -167,9 +167,9 @@ class AuditLog:
             raise AuditLogError(f"cannot create audit log directory for {self.path.name}: {type(exc).__name__}") from None
 
     def records(self) -> list[dict]:
-        if not self.path.exists():
-            return []
         try:
+            if not self.path.exists():
+                return []
             lines = [line for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip()]
         except (OSError, UnicodeDecodeError) as exc:
             raise AuditLogError(f"cannot read audit log {self.path.name}: {type(exc).__name__}") from None
@@ -241,10 +241,21 @@ class AuditLog:
         return True, None
 
     def executions(self, since: float, flag_key: str | None = None) -> list[dict]:
-        return [
-            r for r in self.records()
-            if r.get("decision") in ("executed", "applied_unverified") and r["ts"] >= since and (flag_key is None or r.get("flag_key") == flag_key)
-        ]
+        records = self.records()
+        out: list[dict] = []
+        for i, r in enumerate(records):
+            if r["ts"] < since or (flag_key is not None and r.get("flag_key") != flag_key):
+                continue
+            decision = r.get("decision")
+            if decision in ("executed", "applied_unverified"):
+                out.append(r)
+            elif decision == "attempting":
+                # A write-ahead record with no later outcome for the same flag: the change may be live, so it
+                # reserves budget (cooldown and hourly cap) until an outcome is recorded.
+                resolved = any(n.get("flag_key") == r.get("flag_key") and n.get("decision") != "attempting" for n in records[i + 1:])
+                if not resolved:
+                    out.append(r)
+        return out
 
 
 # -------------------------------------------------------------------- engine

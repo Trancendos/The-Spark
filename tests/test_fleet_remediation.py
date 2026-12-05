@@ -459,3 +459,13 @@ def test_lock_acquire_failure_and_verify_oserror_are_typed(tmp_path, monkeypatch
     monkeypatch.setattr(Path, "read_text", lambda *a, **k: (_ for _ in ()).throw(OSError("io")))
     with pytest.raises(r.AuditLogError):
         log.verify()
+
+
+def test_unresolved_attempt_counts_toward_executions(tmp_path):
+    from spark.fleet.remediation import AuditLog
+    audit = AuditLog(tmp_path / "audit.jsonl")
+    audit.append({"decision": "attempting", "flag_key": "f"})
+    audit.append({"decision": "attempting", "flag_key": "g"})
+    audit.append({"decision": "failed", "flag_key": "g"})
+    keys = [x["flag_key"] for x in audit.executions(0.0)]
+    assert keys == ["f"]  # g has an outcome (failed, no change); f may be live and reserves budget

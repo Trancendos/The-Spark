@@ -2,8 +2,11 @@
 Reports every I/O call and whether it is inside a try that catches OSError/Exception, directly or through every caller (transitively).
 Structural check only: typed-error behaviour is proven by the failure-injection tests."""
 import ast, sys
-IO={"urlopen","run","rmtree","mkdir","read_text","write_text","open","fdopen","mkstemp","replace","fsync","chmod","unlink","flock"}
-CATCH={"OSError","Exception","BaseException","CalledProcessError","IOError"}
+IO={"urlopen","run","rmtree","mkdir","read_text","write_text","read_bytes","write_bytes","open","fdopen","mkstemp","replace","rename",
+    "fsync","chmod","unlink","flock","exists","is_file","is_dir","stat","iterdir","listdir","scandir","touch"}
+CATCH={"OSError","Exception","BaseException","IOError","EnvironmentError"}  # handlers that cover file/system I/O
+CATCH_RUN=CATCH|{"CalledProcessError","SubprocessError"}  # a subprocess call is also covered by these
+def handlers(name): return CATCH_RUN if name=="run" else CATCH
 def cname(f): return f.attr if isinstance(f,ast.Attribute) else getattr(f,"id","")
 def analyse(path):
     try:
@@ -16,7 +19,13 @@ def analyse(path):
     calls=[]   # (callee_name, lineno, enclosing_fn, wrapped_here)
     class V(ast.NodeVisitor):
         def __init__(s): s.fn=[]; s.t=[]
-        def visit_FunctionDef(s,n): s.fn.append(n.name); s.generic_visit(n); s.fn.pop()
+        def visit_FunctionDef(s,n):
+            # The body runs later, from its callers: handlers around the definition do not protect it.
+            s.fn.append(n.name); saved=s.t; s.t=[]
+            for d in n.decorator_list: s.visit(d)
+            for b in n.body: s.visit(b)
+            s.t=saved; s.fn.pop()
+        visit_AsyncFunctionDef=visit_FunctionDef
         def visit_Try(s,n):
             c=set()
             for h in n.handlers:
@@ -25,16 +34,13 @@ def analyse(path):
             for b in n.body: s.t.append(c); s.visit(b); s.t.pop()
             for part in (n.handlers,n.orelse,n.finalbody):
                 for b in part: s.visit(b)
+        visit_TryStar=visit_Try
         def _rec(s,node):
-            n=cname(node.func); w=any(x&CATCH for x in s.t); fn=s.fn[-1] if s.fn else "<module>"
+            n=cname(node.func); w=any(x&handlers(n) for x in s.t); fn=s.fn[-1] if s.fn else "<module>"
             calls.append((n,node.lineno,fn,w))
             if n in IO and not (n=="replace" and isinstance(node.func,ast.Attribute) and isinstance(node.func.value,(ast.Name,ast.Constant,ast.Call)) and getattr(node.func.value,"id","") not in ("os",)):
                 sites.append((node.lineno,n,fn,w))
         def visit_Call(s,n): s._rec(n); s.generic_visit(n)
-        def visit_With(s,n):
-            for it in n.items:
-                if isinstance(it.context_expr,ast.Call): s._rec(it.context_expr)
-            s.generic_visit(n)
     V().visit(tree)
     def fn_safe(fn,seen=()):
         cs=[c for c in calls if c[0]==fn]

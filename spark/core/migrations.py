@@ -47,7 +47,7 @@ def m001_finding_identity_and_uniqueness(conn: Connection) -> None:
     _add_column(conn, "findings", "base_key", "VARCHAR(64) NOT NULL DEFAULT ''")
     _add_column(conn, "findings", "line", "INTEGER")
     _add_column(conn, "findings", "anchor_kind", "VARCHAR(16) NOT NULL DEFAULT 'none'")
-    _add_column(conn, "findings", "last_seen_at", "DATETIME")
+    _add_column(conn, "findings", "last_seen_at", "TIMESTAMP")
     _add_column(conn, "findings", "seen_count", "INTEGER NOT NULL DEFAULT 1")
 
     if _has_table(conn, "archived_findings"):
@@ -86,7 +86,7 @@ def m002_sbom_uniqueness(conn: Connection) -> None:
     if dupes:
         # Identical content_hash means identical components, so the duplicates' components are redundant copies.
         # They are archived as JSON before removal.
-        conn.execute(text("CREATE TABLE IF NOT EXISTS archived_sbom_documents (original_id INTEGER, kept_id INTEGER, repository_id INTEGER, content_hash VARCHAR(128), raw_json TEXT, archived_at DATETIME)"))
+        conn.execute(text("CREATE TABLE IF NOT EXISTS archived_sbom_documents (original_id INTEGER, kept_id INTEGER, repository_id INTEGER, content_hash VARCHAR(128), raw_json TEXT, archived_at TIMESTAMP)"))
         now = datetime.now(UTC).replace(tzinfo=None).isoformat(sep=" ")
         for dup_id, keep_id in dupes:
             conn.execute(text("INSERT INTO archived_sbom_documents SELECT id, :keep, repository_id, content_hash, raw_json, :now FROM sbom_documents WHERE id = :dup"), {"keep": keep_id, "dup": dup_id, "now": now})
@@ -106,7 +106,7 @@ MIGRATIONS: list[tuple[int, str, Callable[[Connection], None]]] = [
 def run_migrations(engine: Engine) -> list[int]:
     """Apply pending migrations in order; return the versions applied this call. Safe to call on every start."""
     with engine.begin() as conn:
-        conn.execute(text("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name VARCHAR(200) NOT NULL, applied_at DATETIME NOT NULL)"))
+        conn.execute(text("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name VARCHAR(200) NOT NULL, applied_at TIMESTAMP NOT NULL)"))
     applied: list[int] = []
     for version, name, fn in MIGRATIONS:
         with engine.begin() as conn:  # one transaction per migration; see the failure model in the module docstring

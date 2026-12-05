@@ -54,3 +54,29 @@ def test_non_utf8_and_directory_paths_raise_hub_config_error(tmp_path):
     for target in (binary, tmp_path, tmp_path / "missing.yaml"):
         with pytest.raises(HubConfigError):
             load_hub_config(target)
+
+
+# --- review follow-ups: strict validation of identity fields and policy types
+import pytest as _pytest
+from spark.services.hub_config import HubConfigError as _Err, load_hub_config as _load
+
+
+def _write(tmp_path, text):
+    p = tmp_path / "hub.yaml"
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+@_pytest.mark.parametrize("body", [
+    "identities:\n  - id: a\n    display_name: A\n    role:\n",
+    "identities:\n  - id:\n    display_name: A\n    role: r\n",
+    "identities:\n  - id: [a]\n    display_name: A\n    role: r\n",
+    "identities:\n  - id: a\n    display_name: A\n    role: r\n    traits: {when: 2026-01-01}\n",
+    "identities: {}\n",
+    "hub: []\n",
+    "hub:\n  allow_cloud: 'false'\n",
+    "identities:\n  - id: a\n    display_name: A\n    role: r\n    1: x\n",
+])
+def test_invalid_hub_config_raises_typed_error(tmp_path, body):
+    with _pytest.raises(_Err):
+        _load(_write(tmp_path, body))

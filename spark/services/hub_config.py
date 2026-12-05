@@ -64,12 +64,14 @@ def _read(path: Path) -> Any:
 def _identity(raw: Any, index: int) -> AIIdentityBlueprint:
     if not isinstance(raw, dict):
         raise HubConfigError(f"identities[{index}] must be a mapping")
-    ident = str(raw.get("id", "")).strip()
+    ident_raw = raw.get("id")
+    ident = ident_raw.strip() if isinstance(ident_raw, str) else ""
     label = ident or f"#{index}"
     for required in ("id", "display_name", "role"):
-        if not str(raw.get(required, "")).strip():
-            raise HubConfigError(f"identity {label}: missing '{required}'")
-    unknown = set(raw) - _IDENTITY_FIELDS
+        value = raw.get(required)
+        if not isinstance(value, str) or not value.strip():
+            raise HubConfigError(f"identity {label}: '{required}' must be a non-blank string")
+    unknown = {str(k) for k in raw} - _IDENTITY_FIELDS
     if unknown:
         raise HubConfigError(f"identity {label}: unknown field(s) {sorted(unknown)}")
     data = dict(raw)
@@ -85,22 +87,33 @@ def _identity(raw: Any, index: int) -> AIIdentityBlueprint:
         raise HubConfigError(f"identity {label}: autonomy must be one of {AUTONOMY_LEVELS}")
     if data.get("provider_policy", "local_first") not in PROVIDER_POLICIES:
         raise HubConfigError(f"identity {label}: provider_policy must be one of {PROVIDER_POLICIES}")
+    try:
+        json.dumps(data, sort_keys=True)  # the fingerprint serialises the whole identity; reject dates and other non-JSON values now
+    except (TypeError, ValueError) as exc:
+        raise HubConfigError(f"identity {label}: values must be plain text, numbers, lists or mappings ({type(exc).__name__})") from None
     return AIIdentityBlueprint(**data)
 
 
 def load_hub_config(path: Path | None = None) -> HubConfig:
-    target = path or (LOCAL_PATH if LOCAL_PATH.exists() else EXAMPLE_PATH)
+    try:
+        target = path or (LOCAL_PATH if LOCAL_PATH.exists() else EXAMPLE_PATH)
+    except OSError as exc:
+        raise HubConfigError(f"cannot inspect hub config location: {type(exc).__name__}") from None
     doc = _read(target)
     if not isinstance(doc, dict):
         raise HubConfigError(f"hub config {target.name} must be a mapping")
-    hub = doc.get("hub") or {}
+    hub = doc["hub"] if doc.get("hub") is not None else {}
     if not isinstance(hub, dict):
         raise HubConfigError("'hub' must be a mapping")
     allowed = {f.name for f in fields(HubPolicy)}
-    unknown = set(hub) - allowed
+    unknown = {str(k) for k in hub} - allowed
     if unknown:
         raise HubConfigError(f"hub: unknown field(s) {sorted(unknown)}")
-    raw_identities = doc.get("identities") or []
+    defaults = HubPolicy()
+    for key, value in hub.items():
+        if not isinstance(value, type(getattr(defaults, key))):
+            raise HubConfigError(f"hub: '{key}' must be {type(getattr(defaults, key)).__name__}")
+    raw_identities = doc["identities"] if doc.get("identities") is not None else []
     if not isinstance(raw_identities, list):
         raise HubConfigError("'identities' must be a list")
     identities = [_identity(item, i) for i, item in enumerate(raw_identities)]

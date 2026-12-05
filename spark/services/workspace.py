@@ -14,6 +14,14 @@ class WorkspaceError(RuntimeError):
     """A git step failed. The message names the step but never the URL, which may embed credentials."""
 
 
+def _exists(path) -> bool:
+    """Path.exists with a typed failure instead of a raw OSError (e.g. permission denied on a parent)."""
+    try:
+        return path.exists()
+    except OSError as exc:
+        raise WorkspaceError(f"cannot inspect {path.name}: {type(exc).__name__}") from None
+
+
 def _git(step: str, *args: str) -> None:
     """Run one git step; failures raise WorkspaceError naming the step and git's own message, never the command line."""
     try:
@@ -86,13 +94,13 @@ class WorkspaceManager:
         self._check_ref_and_url(branch, clone_url)
         key = self._key(full_name)
         path = self.root / key
-        if path.exists() and (path / ".git").exists():
+        if _exists(path) and _exists(path / ".git"):
             self._sync_remote(path, clone_url)
             _git("fetch", "-C", str(path), "fetch", "--all", "--prune")
             _git("checkout", "-C", str(path), "checkout", branch)
             _git("reset", "-C", str(path), "reset", "--hard", f"origin/{branch}")
         else:
-            if path.exists():
+            if _exists(path):
                 self._remove_tree(path)
             _git("clone", "clone", "--depth", "1", "--branch", branch, "--", clone_url, str(path))
         return Workspace(key, path)
@@ -107,7 +115,7 @@ class WorkspaceManager:
         target = worktrees / f"{workspace.repo_key}-{branch_name.replace('/', '-') }"
         if worktrees.resolve() not in target.resolve().parents:
             raise ValueError("repair worktree path escapes the worktrees directory")
-        if target.exists():
+        if _exists(target):
             self._remove_tree(target)
         _git("worktree add", "-C", str(workspace.path), "worktree", "add", "-b", branch_name, str(target))
         return target
