@@ -216,7 +216,7 @@ import hashlib
 import json
 from typing import Any
 from spark.models.entities import SBOMDocument, SBOMComponent, LogicAssessment, ForesightForecast, AIBOMSnapshot, ScheduledJob
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from spark.services.finding_store import store_findings
 from spark.services.ingestion import MalformedSarif, parse_sarif, parse_cyclonedx, document_hash
 from spark.services.probability import ProbabilityFactors
@@ -279,7 +279,10 @@ def ingest_sarif(req: SarifIngestRequest, db: Session = Depends(get_db)):
         scanned = parse_sarif(req.document)
     except MalformedSarif as exc:
         raise HTTPException(422, f"Malformed SARIF: {exc}")
-    result = store_findings(db, repo.id, scanned)
+    try:
+        result = store_findings(db, repo.id, scanned)
+    except SQLAlchemyError:
+        raise HTTPException(503, "Database unavailable; nothing was stored. Retry the ingest.")
     return {"repository": repo.full_name, "imported": result.imported, "duplicates": result.duplicates, "moved": result.moved}
 
 

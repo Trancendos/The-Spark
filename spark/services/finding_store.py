@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from spark.models.entities import Finding
@@ -108,5 +108,9 @@ def store_findings(db: Session, repository_id: int, scanned: list[ScanFinding]) 
             result.imported += 1
         except IntegrityError:
             result.duplicates += 1
-    db.commit()
+    try:
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()  # leave the session usable and nothing half-written
+        raise
     return result

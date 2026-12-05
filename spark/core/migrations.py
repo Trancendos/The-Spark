@@ -6,8 +6,9 @@ no third-party dependency: each migration has a number, runs once inside a trans
 ``schema_migrations``. Alembic (MIT) is the drop-in alternative if the schema outgrows this.
 
 Failure model: a migration is recorded only after it finishes. On PostgreSQL its changes roll back with the
-transaction. On SQLite, DDL (ALTER/CREATE) is not transactional under Python's default sqlite3 mode, so a
-migration that fails midway can leave earlier DDL in place. Every migration is therefore written to be
+transaction. On SQLite that holds for engines set up with ``spark.core.db.configure_sqlite`` (the application
+engine); on a plain pysqlite engine DDL is not transactional, so a failed migration can leave earlier DDL in
+place. Every migration is therefore written to be
 re-runnable (guarded ADD COLUMN, CREATE ... IF NOT EXISTS, duplicate handling keyed on current state), and a
 failed one is simply retried on the next start.
 

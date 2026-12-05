@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
-from spark.core.db import Base
+from spark.core.db import Base, configure_sqlite
 from spark.core.migrations import run_migrations
 from spark.models.entities import ArchivedFinding, Finding, Repository
 from spark.services.finding_store import store_findings
@@ -216,3 +216,55 @@ def test_malformed_cyclonedx_is_rejected(doc):
 
     with pytest.raises(MalformedSarif):
         parse_cyclonedx(doc)
+
+
+def test_database_failure_at_commit_rolls_back_and_route_returns_503(monkeypatch):
+    from fastapi.testclient import TestClient
+    from sqlalchemy.exc import OperationalError
+    from sqlalchemy.pool import StaticPool
+
+    from spark.core.db import get_db
+    from spark.main import app
+
+    engine = configure_sqlite(create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool))
+    Base.metadata.create_all(engine)
+    run_migrations(engine)
+    maker = sessionmaker(bind=engine)
+    with maker() as s:
+        s.add(Repository(full_name="o/r"))
+        s.commit()
+    sessions = []
+
+    def override():
+        d = maker()
+        sessions.append(d)
+        try:
+            yield d
+        finally:
+            d.close()
+
+    def failing_commit(self):
+        raise OperationalError("COMMIT", {}, Exception("disk I/O error /secret/path"))
+
+    app.dependency_overrides[get_db] = override
+    try:
+        monkeypatch.setattr("sqlalchemy.orm.Session.commit", failing_commit)
+        r = TestClient(app).post("/api/ingest/sarif", json={"repository_id": 1, "document": _doc(_result(line=3))})
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        monkeypatch.undo()
+    assert r.status_code == 503 and "secret/path" not in r.text
+    with maker() as check:
+        assert check.query(Finding).count() == 0  # nothing half-written
+
+
+def test_configured_sqlite_rolls_back_failed_ddl_too():
+    engine = configure_sqlite(create_engine("sqlite://"))
+    with pytest.raises(RuntimeError):
+        with engine.begin() as c:
+            c.execute(text("CREATE TABLE half_done (x INTEGER)"))
+            raise RuntimeError("fail")
+    with engine.connect() as c:
+        from sqlalchemy import inspect
+
+        assert not inspect(c).has_table("half_done")
