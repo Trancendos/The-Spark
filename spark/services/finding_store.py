@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -38,7 +39,8 @@ def _now() -> datetime:
 
 def _touch(existing: Finding, sf: ScanFinding) -> None:
     existing.last_seen_at = _now()
-    existing.seen_count = (existing.seen_count or 1) + 1
+    # Incremented by the database from the committed value, so two concurrent ingests both count.
+    existing.seen_count = func.coalesce(Finding.seen_count, 1) + 1
     if sf.line is not None:
         existing.line = sf.line
 
@@ -86,8 +88,13 @@ def store_findings(db: Session, repository_id: int, scanned: list[ScanFinding]) 
         # A new fingerprint is only adopted if nothing else holds it, keeping the unique index satisfied.
         if db.query(Finding.id).filter(Finding.repository_id == repository_id, Finding.fingerprint == sf.fingerprint).first():
             continue
-        old.fingerprint = sf.fingerprint
-        _touch(old, sf)
+        try:
+            with db.begin_nested():  # a concurrent ingest may claim this fingerprint first: lose the race alone
+                old.fingerprint = sf.fingerprint
+                _touch(old, sf)
+                db.flush()
+        except IntegrityError:
+            continue  # not followed: the finding is then handled as new and reported as a duplicate if it exists
         claimed.add(old.id)
         followed.add(id(sf))
         result.moved += 1

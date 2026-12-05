@@ -302,11 +302,11 @@ def ingest_cyclonedx(req: CycloneDXIngestRequest, db: Session = Depends(get_db))
         return {"repository": repo.full_name, "sbom_id": existing.id, "existing": True}
     sbom = SBOMDocument(repository_id=repo.id, format="cyclonedx", spec_version=str(req.document.get("specVersion", "unknown")),
                         serial_number=req.document.get("serialNumber"), content_hash=h, raw_json=json.dumps(req.document, sort_keys=True))
-    db.add(sbom); db.flush()
-    for comp in components:
-        db.add(SBOMComponent(sbom_id=sbom.id, bom_ref=comp.bom_ref, name=comp.name, version=comp.version,
-                             purl=comp.purl, component_type=comp.component_type, licenses_json=json.dumps(comp.licenses)))
     try:
+        db.add(sbom); db.flush()  # the unique index can reject the document here, so the recovery must cover the flush
+        for comp in components:
+            db.add(SBOMComponent(sbom_id=sbom.id, bom_ref=comp.bom_ref, name=comp.name, version=comp.version,
+                                 purl=comp.purl, component_type=comp.component_type, licenses_json=json.dumps(comp.licenses)))
         db.commit()
     except IntegrityError:  # a concurrent identical upload won the race; the unique index kept the first
         db.rollback()

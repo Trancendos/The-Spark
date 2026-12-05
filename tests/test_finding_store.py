@@ -272,3 +272,30 @@ def test_configured_sqlite_rolls_back_failed_ddl_too():
         from sqlalchemy import inspect
 
         assert not inspect(c).has_table("half_done")
+
+
+def test_lost_race_on_a_moved_finding_does_not_fail_the_request(db, monkeypatch):
+    from sqlalchemy.exc import IntegrityError
+    from sqlalchemy.orm import Session
+
+    store_findings(db, 1, parse_sarif(_doc(_result(line=10))))
+    real_flush = Session.flush
+    state = {"raised": False}
+
+    def flaky_flush(self, *a, **k):
+        if not state["raised"] and self.in_nested_transaction():
+            state["raised"] = True
+            raise IntegrityError("x", {}, Exception("unique"))
+        return real_flush(self, *a, **k)
+
+    monkeypatch.setattr(Session, "flush", flaky_flush)
+    result = store_findings(db, 1, parse_sarif(_doc(_result(line=12))))
+    assert state["raised"] and result.moved == 0
+    assert result.imported + result.duplicates >= 1  # handled as new or duplicate, not an exception
+
+
+def test_seen_count_is_incremented_in_the_database(db):
+    store_findings(db, 1, parse_sarif(_doc(_result(line=10))))
+    store_findings(db, 1, parse_sarif(_doc(_result(line=10))))
+    store_findings(db, 1, parse_sarif(_doc(_result(line=10))))
+    assert db.query(Finding).one().seen_count == 3
