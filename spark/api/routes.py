@@ -288,6 +288,10 @@ def ingest_cyclonedx(req: CycloneDXIngestRequest, db: Session = Depends(get_db))
     repo = db.query(Repository).filter(Repository.id == req.repository_id).one_or_none()
     if not repo:
         raise HTTPException(404, "Repository not found")
+    try:
+        components = parse_cyclonedx(req.document)  # validate before anything is written
+    except MalformedSarif as exc:
+        raise HTTPException(422, f"Malformed CycloneDX: {exc}")
     h = document_hash(req.document)
     existing = db.query(SBOMDocument).filter(SBOMDocument.repository_id == repo.id, SBOMDocument.content_hash == h).one_or_none()
     if existing:
@@ -295,7 +299,6 @@ def ingest_cyclonedx(req: CycloneDXIngestRequest, db: Session = Depends(get_db))
     sbom = SBOMDocument(repository_id=repo.id, format="cyclonedx", spec_version=str(req.document.get("specVersion", "unknown")),
                         serial_number=req.document.get("serialNumber"), content_hash=h, raw_json=json.dumps(req.document, sort_keys=True))
     db.add(sbom); db.flush()
-    components = parse_cyclonedx(req.document)
     for comp in components:
         db.add(SBOMComponent(sbom_id=sbom.id, bom_ref=comp.bom_ref, name=comp.name, version=comp.version,
                              purl=comp.purl, component_type=comp.component_type, licenses_json=json.dumps(comp.licenses)))

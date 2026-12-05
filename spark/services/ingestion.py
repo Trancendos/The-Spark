@@ -52,7 +52,7 @@ def _anchor(result: dict[str, Any], region: dict[str, Any]) -> tuple[str, str]:
 
 
 class MalformedSarif(ValueError):
-    """The document is not structurally valid SARIF. The message says where, never echoes content."""
+    """The document is not structurally valid SARIF or CycloneDX. The message says where, never echoes content."""
 
 
 def _obj(value: Any, where: str) -> dict[str, Any]:
@@ -120,10 +120,13 @@ class ComponentRecord:
 
 def parse_cyclonedx(document: dict[str, Any]) -> list[ComponentRecord]:
     records: list[ComponentRecord] = []
-    for item in document.get("components", []):
+    for index, item in enumerate(_seq(_obj(document, "document").get("components"), "components")):
+        where = f"components[{index}]"
+        item = _obj(item, where)
         licenses: list[str] = []
-        for entry in item.get("licenses", []) or []:
-            lic = entry.get("license", {}) if isinstance(entry, dict) else {}
+        for entry in _seq(item.get("licenses"), f"{where}.licenses"):
+            lic = _obj(entry, f"{where}.licenses[]").get("license") or {}
+            lic = _obj(lic, f"{where}.licenses[].license")
             value = lic.get("id") or lic.get("name")
             if value:
                 licenses.append(str(value))

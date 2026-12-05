@@ -208,3 +208,11 @@ def test_malformed_sarif_returns_422_not_500():
     finally:
         app.dependency_overrides.pop(get_db, None)
     assert r.status_code == 422 and "results[0]" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("doc", [{"components": "x"}, {"components": ["x"]}, {"components": [{"name": "a", "licenses": [5]}]}])
+def test_malformed_cyclonedx_is_rejected(doc):
+    from spark.services.ingestion import MalformedSarif, parse_cyclonedx
+
+    with pytest.raises(MalformedSarif):
+        parse_cyclonedx(doc)
