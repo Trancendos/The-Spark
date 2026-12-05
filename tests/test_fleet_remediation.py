@@ -241,3 +241,18 @@ def test_failed_audit_replace_leaves_log_untouched_and_no_temp_file(tmp_path, mo
     with pytest.raises(OSError):
         AuditLog(log).append({"decision": "x"})
     assert log.read_text() == before and not list(tmp_path.glob(".audit-*"))
+
+
+def test_applied_but_unreadable_change_counts_toward_the_hourly_cap(tmp_path):
+    class WriteOnly(MemoryFlagProvider):
+        def get_flag(self, key):
+            if self.flags[key] is False:
+                raise ConnectionError("read-back down")
+            return super().get_flag(key)
+
+    pol = Policy(auto_disable_allowlist=("new-checkout", "old-flag"), max_executions_per_hour=1)
+    e, flags = engine(tmp_path, provider=WriteOnly({"new-checkout": True, "old-flag": True}), policy=pol)
+    [d] = e.evaluate(BAD, [change("new-checkout")], autonomy="constrained_execute")
+    assert d.kind == "applied_unverified" and flags.flags["new-checkout"] is False
+    [d2] = e.evaluate(BAD, [change("old-flag")], autonomy="constrained_execute")
+    assert d2.kind == "blocked"  # the cap saw the earlier, unverified change

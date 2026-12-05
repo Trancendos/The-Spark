@@ -80,7 +80,7 @@ class Policy:
 
 @dataclass(frozen=True)
 class Decision:
-    kind: str  # healthy | observed | proposal | executed | suppressed | blocked | failed
+    kind: str  # healthy | observed | proposal | executed | applied_unverified | suppressed | blocked | failed
     flag_key: str | None
     reason: str
     evidence: dict = field(default_factory=dict)
@@ -193,7 +193,7 @@ class AuditLog:
     def executions(self, since: float, flag_key: str | None = None) -> list[dict]:
         return [
             r for r in self.records()
-            if r.get("decision") == "executed" and r["ts"] >= since and (flag_key is None or r.get("flag_key") == flag_key)
+            if r.get("decision") in ("executed", "applied_unverified") and r["ts"] >= since and (flag_key is None or r.get("flag_key") == flag_key)
         ]
 
 
@@ -285,9 +285,14 @@ class RemediationEngine:
         reason = f"auto-rollback: {signal.service} error_rate={signal.error_rate:.3f} after change by {change.changed_by}"
         try:
             self.flags.set_flag(change.flag_key, False, reason)
-            after = self.flags.get_flag(change.flag_key)
         except Exception as exc:  # noqa: BLE001 - any provider failure must be recorded, not raised
             return self._log(Decision("failed", change.flag_key, f"provider error: {type(exc).__name__}", ev), signal, autonomy)
+        try:
+            after = self.flags.get_flag(change.flag_key)
+        except Exception as exc:  # noqa: BLE001
+            # The write was accepted but could not be read back: the change may be live, so it counts toward the
+            # cooldown and hourly cap like an executed change instead of being recorded as a plain failure.
+            return self._log(Decision("applied_unverified", change.flag_key, f"read-back failed: {type(exc).__name__}", ev), signal, autonomy)
         if after.enabled:
             return self._log(Decision("failed", change.flag_key, "post-condition failed: flag still enabled", ev), signal, autonomy)
         return self._log(Decision("executed", change.flag_key, "flag disabled and verified", ev), signal, autonomy)
