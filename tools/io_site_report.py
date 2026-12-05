@@ -27,8 +27,12 @@ def _outcome(handler):
 
 
 def report(path):
-    with open(path, encoding="utf-8") as fh:
-        tree = ast.parse(fh.read())
+    try:
+        with open(path, encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+    except (OSError, UnicodeDecodeError, SyntaxError) as exc:
+        print(f"### {path}\n\ncannot analyse ({type(exc).__name__})\n")
+        return 1
     rows, missing = [], 0
 
     def visit(node, fn, tries):

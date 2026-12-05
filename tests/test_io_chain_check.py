@@ -92,3 +92,8 @@ def test_report_names_the_raised_error_and_flags_missing_handlers(tmp_path):
     assert "OSError -> raises MyError" in out
     assert "OSError -> degrades" in out
     assert "NO DIRECT HANDLER" in out
+
+
+def test_report_fails_cleanly_on_an_unreadable_file(tmp_path):
+    out = subprocess.run([sys.executable, "-I", "tools/io_site_report.py", str(tmp_path / "missing.py")], capture_output=True, text=True)
+    assert out.returncode == 1 and "cannot analyse" in out.stdout
