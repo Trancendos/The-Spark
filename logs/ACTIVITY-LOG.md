@@ -27,3 +27,7 @@
 - Gradle uses `./gradlew` (or `sh gradlew`) when present, else `gradle` on PATH. Workspace refresh repoints `origin` when the clone URL changed. Remediation lock registry holds weak references.
 - Turing's Hub: `spark/services/hub_config.py` loads and validates `config/turings-hub.yaml` (or the example); `GET /api/turings-hub/identities`. Added `pyyaml` (MIT) as a dependency; JSON is accepted as a fallback format.
 - API Marketplace identified by the owner as Drive `Financial/API Marketplace`; recorded in the duty matrix. 201 tests pass.
+
+## 2026-12-05 — Location catalogue
+- Owner questioned whether all locations were understood. Read the 43 Drive LOCATION-PROFILE.md files and wrote docs/architecture/LOCATION-CATALOGUE.md (draft, awaiting owner correction). No placement decisions changed; no Drive or repo files moved or deleted.
+- Also: wrapped the remaining I/O failure sites (missing git on remote sync, rmtree, flag-file read) in typed errors, 223 tests pass (084f83a).
