@@ -15,8 +15,7 @@ re-implementing them. Status of each row is stated honestly:
 | Identity / token genesis | **The Lighthouse** (probably) | owner-stated ("probably"); documented | consumer only |
 | Fleet registry, licence/cost ledger, CMDB audit, CVE watch, SSRF guard, flag remediation, governance checkers | **Split; see Placement findings below** (CVE watch: Cryptex; SSRF guard: Guardian; cost: Royal Bank of Arcadia; licence checks and approval: Town Hall; audit trail: Observatory; registry: hybrid, with Spark keeping the client-facing catalogue per `HUB.md`; CMDB audit and remediation action: open) | owner-stated for CVE watch and SSRF; owner-suggested blend for the registry; inferred for the rest | read access and use, via an interface |
 | Documentation and doc registry | **DocUman / The Library / Knowledge domain** (to be chosen) | owner-stated; proposed target | reads |
-| Testing, deterministic | **The Lab** | documented | runs nothing of its own beyond its own unit tests |
-| Testing, adversarial / mutation | **The Chaos Party** | documented | none |
+| Testing (all kinds: deterministic, adversarial, mutation) | **The Chaos Party** (`PID-TCP`; Lead AIs The Mad Hatter and Alice Dream; Prime The Dr.). It actions the tests, implements new ones, and manages their functions and features. Tests may be *held* at each Location in a "Chaos Node"; The Lab is code creation, not testing. | **owner-stated (2026-12-05)**; corrects the earlier "deterministic: The Lab" row, which was documented in Tranc3 docs but is superseded | holds its own tests in a Spark Chaos Node (`tests/`); does not run or schedule them itself; exposes them to The Chaos Party through an interface (not yet defined) |
 | Penetration testing, integrity scanning | **Cryptex** (and Warp Tunnel, open question) | documented | none |
 | Secrets | **The Void** | documented | none |
 | Audit ledger | **The Observatory** | documented | emits events |

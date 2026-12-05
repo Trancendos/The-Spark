@@ -399,3 +399,39 @@ def test_mkdir_and_flag_write_failures_are_typed(tmp_path, monkeypatch):
     with pytest.raises(r.FlagStoreError):
         r.FileFlagProvider(flags).set_flag("f", False, "test")
     assert not list(tmp_path.glob(".flags-*"))
+
+
+def test_cleanup_unlock_and_chmod_failures_surface_as_typed_errors(tmp_path, monkeypatch):
+    from pathlib import Path
+    from spark.fleet import remediation as r
+
+    # chmod failure inside the atomic replace (torn tail forces the replace path)
+    log = tmp_path / "a.jsonl"
+    audit = r.AuditLog(log)
+    audit.append({"decision": "observed", "flag_key": "f"})
+    log.write_text(log.read_text() + '{"torn')
+    monkeypatch.setattr(r.os, "chmod", lambda *a, **k: (_ for _ in ()).throw(OSError("denied")))
+    with pytest.raises(r.AuditLogError):
+        audit.append({"decision": "observed", "flag_key": "g"})
+    assert not list(tmp_path.glob(".audit-*"))  # temp file cleaned up by the handler
+    monkeypatch.undo()
+
+    # the cleanup unlink itself failing replaces the original error with an OSError that append() still types
+    monkeypatch.setattr(r.os, "replace", lambda *a, **k: (_ for _ in ()).throw(OSError("denied")))
+    monkeypatch.setattr(Path, "unlink", lambda *a, **k: (_ for _ in ()).throw(OSError("busy")))
+    with pytest.raises(r.AuditLogError):
+        audit.append({"decision": "observed", "flag_key": "h"})
+    monkeypatch.undo()
+
+    # lock release failing on LOCK_UN while the body succeeded
+    import fcntl
+    real = fcntl.flock
+
+    def flaky(fh, op):
+        if op == fcntl.LOCK_UN:
+            raise OSError("unlock failed")
+        return real(fh, op)
+
+    monkeypatch.setattr(fcntl, "flock", flaky)
+    with pytest.raises(r.AuditLogError):
+        r.AuditLog(tmp_path / "b.jsonl").append({"decision": "observed", "flag_key": "f"})

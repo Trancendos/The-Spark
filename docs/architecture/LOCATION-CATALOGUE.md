@@ -66,7 +66,7 @@ Location's function:
 | What the repo does | Closest Location by profile | Basis |
 |---|---|---|
 | Repository estate scanning, SARIF and CycloneDX ingestion, dependency policy, risk, AIBOM | Cryptex (CVE scanning, pen-testing) / The Warp Tunnel (integrity scanning) / The Workshop (repo storage) | inferred |
-| Workspace clone and validation runs | The Lab (code creation, sandbox compiling) / The Chaos Party (testing) | inferred |
+| Validation / test execution (`spark/services/validation.py`, `tests/`) | **The Chaos Party** actions and manages all testing; the tests themselves may stay in a Spark "Chaos Node" | owner-stated 2026-12-05. Workspace clone stays inferred: The Workshop (repo storage) |
 | Scheduler and job runner | ChronosSphere / ArcStream (task, time and scheduling) | inferred |
 | Flag rollout and rollback with audit chain | DevOcity (orchestrated rollouts, system pulses); audit chain: The Observatory (immutable log ledger, documented) | inferred; this corrects my earlier "Cryptex action" guess |
 | CVE watch | Cryptex | owner-stated |
@@ -80,3 +80,7 @@ Location's function:
 | Login, tokens | Infinity (auth, OAuth, access tokens); Lighthouse mints tokens for new platform items | profile |
 
 Nothing has been moved, deleted or edited on the strength of this table.
+
+## Owner rules recorded (2026-12-05)
+
+- **Testing:** all testing is managed through The Chaos Party (Lead AIs The Mad Hatter and Alice Dream). Tests may be held at each Location in a "Chaos Node"; The Chaos Party actions them, implements new ones, and manages their functions and features. The Lab is code creation, not testing.
