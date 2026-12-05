@@ -32,11 +32,21 @@ class WorkspaceManager:
         if clone_url is not None and not clone_url.startswith(("https://", "ssh://", "git@")):
             raise ValueError("unsafe clone URL: only https://, ssh:// and git@ are accepted")
 
+    @staticmethod
+    def _sync_remote(path: Path, clone_url: str) -> None:
+        """Point ``origin`` at the current clone URL, so a repository that moved or changed protocol is not fetched from its old remote."""
+        current = subprocess.run(["git", "-C", str(path), "remote", "get-url", "origin"], capture_output=True, text=True)
+        if current.returncode != 0:
+            subprocess.run(["git", "-C", str(path), "remote", "add", "origin", clone_url], check=True, capture_output=True, text=True)
+        elif current.stdout.strip() != clone_url:
+            subprocess.run(["git", "-C", str(path), "remote", "set-url", "origin", clone_url], check=True, capture_output=True, text=True)
+
     def clone_or_refresh(self, full_name: str, clone_url: str, branch: str = "main") -> Workspace:
         self._check_ref_and_url(branch, clone_url)
         key = self._key(full_name)
         path = self.root / key
         if path.exists() and (path / ".git").exists():
+            self._sync_remote(path, clone_url)
             subprocess.run(["git", "-C", str(path), "fetch", "--all", "--prune"], check=True, capture_output=True, text=True)
             subprocess.run(["git", "-C", str(path), "checkout", branch], check=True, capture_output=True, text=True)
             subprocess.run(["git", "-C", str(path), "reset", "--hard", f"origin/{branch}"], check=True, capture_output=True, text=True)

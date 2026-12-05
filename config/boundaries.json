@@ -29,6 +29,7 @@
         "spark.services.aibom",
         "spark.services.dependency_policy",
         "spark.services.ecosystems",
+        "spark.services.finding_store",
         "spark.services.foresight",
         "spark.services.github",
         "spark.services.immunity",
@@ -61,7 +62,8 @@
         "spark.services.turings_hub",
         "spark.services.model_router",
         "spark.services.providers",
-        "spark.services.portable_envelope"
+        "spark.services.portable_envelope",
+        "spark.services.hub_config"
       ],
       "may_import": [
         "core"

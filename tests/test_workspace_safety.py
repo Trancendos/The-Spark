@@ -48,3 +48,34 @@ def test_unreadable_pyproject_does_not_abort_detection(tmp_path, monkeypatch):
 
     monkeypatch.setattr(pathlib.Path, "read_text", deny)
     assert "npm" in [e["manager"] for e in detect_ecosystems(tmp_path)]
+
+
+def test_gradle_uses_wrapper_when_present_else_system_gradle(tmp_path):
+    (tmp_path / "build.gradle").write_text("")
+    bare = next(e for e in detect_ecosystems(tmp_path) if e["manager"] == "gradle")
+    assert bare["build_command"].startswith("gradle ") and "gradlew" not in bare["build_command"]
+    wrapper = tmp_path / "gradlew"
+    wrapper.write_text("#!/bin/sh\n")
+    wrapper.chmod(0o755)
+    with_wrapper = next(e for e in detect_ecosystems(tmp_path) if e["manager"] == "gradle")
+    assert with_wrapper["build_command"].startswith("./gradlew ")
+    wrapper.chmod(0o644)
+    assert next(e for e in detect_ecosystems(tmp_path) if e["manager"] == "gradle")["test_command"].startswith("sh gradlew ")
+
+
+def test_changed_clone_url_repoints_origin(tmp_path):
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "remote", "add", "origin", "https://old.example/o/r.git"], check=True)
+    WorkspaceManager._sync_remote(tmp_path, "https://new.example/o/r.git")
+    url = subprocess.run(["git", "-C", str(tmp_path), "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
+    assert url == "https://new.example/o/r.git"
+
+
+def test_missing_origin_is_added(tmp_path):
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    WorkspaceManager._sync_remote(tmp_path, "https://new.example/o/r.git")
+    assert "new.example" in subprocess.run(["git", "-C", str(tmp_path), "remote", "get-url", "origin"], capture_output=True, text=True).stdout

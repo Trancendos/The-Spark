@@ -132,9 +132,12 @@ def test_router_split_preserves_every_http_operation():
         app.include_router(r)
         return app.openapi()["paths"]  # full per-operation schema: parameters, request bodies, responses
 
+    # Routes deliberately added after the v0.5.0 archive. Anything else appearing or vanishing is a split bug.
+    added_since_archive = {"/turings-hub/identities"}
     old_ops, new_ops = ops(old.router), ops(new)
-    assert old_ops == new_ops
-    assert sum(len(v) for v in new_ops.values()) == 36
+    assert set(new_ops) - set(old_ops) == added_since_archive
+    assert old_ops == {k: v for k, v in new_ops.items() if k not in added_since_archive}
+    assert sum(len(v) for k, v in new_ops.items() if k not in added_since_archive) == 36
 
 
 def test_unparseable_module_is_reported_not_raised(tmp_path):

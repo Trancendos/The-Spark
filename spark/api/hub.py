@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from spark.services.hub_config import HubConfigError, load_hub_config
 from spark.services.turings_hub import provider_dicts, hub_blueprint, generic_identity_template, resolve_provider
 from spark.services.model_router import RouteRequest as HubRouteRequest, route as hub_route
 from spark.services.portable_envelope import PortableTurn, to_openai_chat, to_openai_responses, to_anthropic_messages
@@ -45,6 +46,18 @@ class PortableTurnRequest(BaseModel):
 @router.get("/turings-hub")
 def turings_hub_overview():
     return hub_blueprint()
+
+@router.get("/turings-hub/identities")
+def turings_hub_identities():
+    try:
+        config = load_hub_config()
+    except HubConfigError as exc:
+        raise HTTPException(503, f"hub config unavailable: {exc}")
+    return {
+        "source": config.source,
+        "policy": asdict(config.policy),
+        "identities": [{**asdict(i), "fingerprint": i.fingerprint} for i in config.identities],
+    }
 
 @router.get("/turings-hub/providers")
 def turings_hub_providers():

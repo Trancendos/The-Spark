@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from spark.core.db import Base, engine
+from spark.core.migrations import run_migrations
 from spark.api.routes import router
 from spark.api.fleet import router as fleet_router
 from spark.web.dashboard import dashboard_html
 
 Base.metadata.create_all(bind=engine)
+run_migrations(engine)  # adds columns/unique indexes that create_all cannot add to an existing database
 
 app = FastAPI(
     title="The Spark",

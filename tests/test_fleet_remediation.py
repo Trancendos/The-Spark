@@ -256,3 +256,15 @@ def test_applied_but_unreadable_change_counts_toward_the_hourly_cap(tmp_path):
     assert d.kind == "applied_unverified" and flags.flags["new-checkout"] is False
     [d2] = e.evaluate(BAD, [change("old-flag")], autonomy="constrained_execute")
     assert d2.kind == "blocked"  # the cap saw the earlier, unverified change
+
+
+def test_path_lock_registry_forgets_unused_paths(tmp_path):
+    import gc
+
+    from spark.fleet import remediation
+
+    for i in range(50):
+        with remediation.file_lock(tmp_path / f"audit-{i}.jsonl"):
+            pass
+    gc.collect()
+    assert len(remediation._THREAD_LOCKS) == 0  # previously grew by one entry per temporary audit path

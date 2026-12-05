@@ -1,6 +1,6 @@
 from datetime import datetime, UTC
 from enum import StrEnum
-from sqlalchemy import String, Text, DateTime, Float, ForeignKey
+from sqlalchemy import String, Text, DateTime, Float, ForeignKey, Index, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 from spark.core.db import Base
 
@@ -42,6 +42,12 @@ class Repository(Base):
 
 class Finding(Base):
     __tablename__ = "findings"
+    # The database, not the application, is the final guard against duplicate findings: two concurrent
+    # ingests cannot both insert the same (repository, fingerprint).
+    __table_args__ = (
+        Index("uq_findings_repo_fingerprint", "repository_id", "fingerprint", unique=True),
+        Index("ix_findings_repo_base_key", "repository_id", "base_key"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
     repository_id: Mapped[int] = mapped_column(ForeignKey("repositories.id"), index=True)
     fingerprint: Mapped[str] = mapped_column(String(255), index=True)
@@ -54,6 +60,30 @@ class Finding(Base):
     status: Mapped[str] = mapped_column(String(40), default=FindingStatus.OPEN.value)
     evidence: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC).replace(tzinfo=None))
+    base_key: Mapped[str] = mapped_column(String(64), default="")
+    line: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    anchor_kind: Mapped[str] = mapped_column(String(16), default="none")
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    seen_count: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class ArchivedFinding(Base):
+    """Findings removed from the live table by a migration or merge. Kept for human review, never silently lost."""
+    __tablename__ = "archived_findings"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    original_id: Mapped[int] = mapped_column(Integer, index=True)
+    kept_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reason: Mapped[str] = mapped_column(String(80))
+    repository_id: Mapped[int] = mapped_column(Integer, index=True)
+    fingerprint: Mapped[str] = mapped_column(String(255))
+    source: Mapped[str] = mapped_column(String(80))
+    category: Mapped[str] = mapped_column(String(80))
+    title: Mapped[str] = mapped_column(String(255))
+    severity: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(40))
+    evidence: Mapped[str] = mapped_column(Text, default="")
+    original_created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    archived_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC).replace(tzinfo=None))
 
 
 class WorkItem(Base):
@@ -79,6 +109,7 @@ class ImmunityRule(Base):
 
 class SBOMDocument(Base):
     __tablename__ = "sbom_documents"
+    __table_args__ = (Index("uq_sbom_repo_content_hash", "repository_id", "content_hash", unique=True),)
     id: Mapped[int] = mapped_column(primary_key=True)
     repository_id: Mapped[int] = mapped_column(ForeignKey("repositories.id"), index=True)
     format: Mapped[str] = mapped_column(String(32), default="cyclonedx")

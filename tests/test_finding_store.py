@@ -1,0 +1,148 @@
+import json
+
+import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+
+from spark.core.db import Base
+from spark.core.migrations import run_migrations
+from spark.models.entities import ArchivedFinding, Finding, Repository
+from spark.services.finding_store import store_findings
+from spark.services.ingestion import parse_sarif
+
+
+def _doc(*results, tool="Semgrep", artifacts=None):
+    run = {"tool": {"driver": {"name": tool}}, "results": list(results)}
+    if artifacts:
+        run["artifacts"] = artifacts
+    return {"runs": [run]}
+
+
+def _result(line=None, uri="app.py", rule="r1", msg="bad", snippet=None, partial=None, **extra):
+    region = {}
+    if line is not None:
+        region["startLine"] = line
+    if snippet is not None:
+        region["snippet"] = {"text": snippet}
+    res = {"ruleId": rule, "level": "error", "message": {"text": msg},
+           "locations": [{"physicalLocation": {"artifactLocation": {"uri": uri}, "region": region}}]}
+    if partial:
+        res["partialFingerprints"] = partial
+    res.update(extra)
+    return res
+
+
+@pytest.fixture()
+def db():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    run_migrations(engine)
+    session = sessionmaker(bind=engine)()
+    session.add(Repository(full_name="o/r"))
+    session.commit()
+    yield session
+    session.close()
+
+
+def test_two_findings_same_rule_different_lines_are_distinct():
+    a, b = parse_sarif(_doc(_result(line=10), _result(line=40)))
+    assert a.fingerprint != b.fingerprint
+
+
+def test_identical_results_in_one_document_both_survive_and_are_stable():
+    first = parse_sarif(_doc(_result(), _result()))
+    again = parse_sarif(_doc(_result(), _result()))
+    assert len({f.fingerprint for f in first}) == 2
+    assert [f.fingerprint for f in first] == [f.fingerprint for f in again]
+
+
+def test_scanner_fingerprint_survives_line_move():
+    a = parse_sarif(_doc(_result(line=10, partial={"h": "abc"})))[0]
+    b = parse_sarif(_doc(_result(line=99, partial={"h": "abc"})))[0]
+    assert a.fingerprint == b.fingerprint and a.anchor_kind == "scanner"
+
+
+def test_snippet_survives_line_move_and_whitespace_change():
+    a = parse_sarif(_doc(_result(line=10, snippet="eval(x)")))[0]
+    b = parse_sarif(_doc(_result(line=55, snippet="  eval(x)\n")))[0]
+    assert a.fingerprint == b.fingerprint and a.anchor_kind == "snippet"
+
+
+def test_artifact_index_is_resolved():
+    res = _result()
+    res["locations"][0]["physicalLocation"]["artifactLocation"] = {"index": 0}
+    f = parse_sarif(_doc(res, artifacts=[{"location": {"uri": "lib/x.py"}}]))[0]
+    other = parse_sarif(_doc(_result(uri="lib/x.py")))[0]
+    assert f.base_key == other.base_key
+
+
+def test_reingest_same_document_is_idempotent(db):
+    doc = _doc(_result(line=10), _result(line=40))
+    first = store_findings(db, 1, parse_sarif(doc))
+    second = store_findings(db, 1, parse_sarif(doc))
+    assert (first.imported, second.imported, second.duplicates) == (2, 0, 2)
+    assert db.query(Finding).count() == 2
+
+
+def test_moved_line_anchored_finding_is_followed_not_duplicated(db):
+    store_findings(db, 1, parse_sarif(_doc(_result(line=10), _result(line=14))))
+    result = store_findings(db, 1, parse_sarif(_doc(_result(line=12), _result(line=16))))  # both drifted by 2
+    assert (result.imported, result.moved) == (0, 2)
+    rows = db.query(Finding).order_by(Finding.line).all()
+    assert [r.line for r in rows] == [12, 16] and all(r.seen_count == 2 for r in rows)
+
+
+def test_far_move_is_a_new_finding(db):
+    store_findings(db, 1, parse_sarif(_doc(_result(line=10))))
+    result = store_findings(db, 1, parse_sarif(_doc(_result(line=500))))
+    assert (result.imported, result.moved) == (1, 0)
+
+
+def test_database_rejects_duplicate_fingerprint(db):
+    from sqlalchemy.exc import IntegrityError
+
+    db.add(Finding(repository_id=1, fingerprint="x", source="s", category="c", title="t", severity="low"))
+    db.commit()
+    db.add(Finding(repository_id=1, fingerprint="x", source="s", category="c", title="t", severity="low"))
+    with pytest.raises(IntegrityError):
+        db.commit()
+    db.rollback()
+
+
+def test_lost_insert_race_counts_as_duplicate(db, monkeypatch):
+    """Simulate another writer inserting between our lookup and our insert."""
+    sf = parse_sarif(_doc(_result(line=10)))[0]
+    real_query = db.query
+
+    def racing_query(*a, **k):
+        q = real_query(*a, **k)
+        if a and a[0] is Finding and not getattr(racing_query, "done", False):
+            racing_query.done = True
+            other = sessionmaker(bind=db.get_bind())()
+            other.add(Finding(repository_id=1, fingerprint=sf.fingerprint, source="s", category="c", title="t", severity="low"))
+            other.commit()
+            other.close()
+        return q
+
+    monkeypatch.setattr(db, "query", racing_query)
+    result = store_findings(db, 1, [sf])
+    assert (result.imported, result.duplicates) == (0, 1)
+
+
+def test_migration_upgrades_old_schema_and_archives_duplicates(tmp_path):
+    engine = create_engine(f"sqlite:///{tmp_path/'old.db'}")
+    with engine.begin() as c:
+        c.execute(text("CREATE TABLE repositories (id INTEGER PRIMARY KEY, full_name VARCHAR(255))"))
+        c.execute(text("CREATE TABLE findings (id INTEGER PRIMARY KEY, repository_id INTEGER, fingerprint VARCHAR(255), source VARCHAR(80), category VARCHAR(80), title VARCHAR(255), severity VARCHAR(32), confidence FLOAT, risk_score FLOAT, status VARCHAR(40), evidence TEXT, created_at DATETIME)"))
+        c.execute(text("CREATE TABLE work_items (id INTEGER PRIMARY KEY, finding_id INTEGER)"))
+        for i in (1, 2, 3):
+            c.execute(text("INSERT INTO findings VALUES (:i, 1, 'dup', 's', 'c', 't', 'low', 0.5, 0, 'open', '', '2026-01-01')"), {"i": i})
+        c.execute(text("INSERT INTO work_items VALUES (1, 3)"))
+    Base.metadata.create_all(engine)  # creates the new archive table beside the old findings table
+    assert run_migrations(engine) == [1, 2]
+    assert run_migrations(engine) == []  # idempotent
+    session = sessionmaker(bind=engine)()
+    assert session.query(Finding).count() == 1
+    assert session.query(ArchivedFinding).count() == 2  # nothing silently lost
+    with engine.connect() as c:
+        assert c.execute(text("SELECT finding_id FROM work_items")).scalar_one() == 1  # re-pointed, not orphaned

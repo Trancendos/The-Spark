@@ -14,8 +14,46 @@ def _fingerprint(*parts: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()[:40]
 
 
+def _norm(text: str) -> str:
+    return " ".join(str(text).split())
+
+
+def _artifact_uri(run: dict[str, Any], artifact_location: dict[str, Any]) -> str:
+    uri = artifact_location.get("uri")
+    if not uri and isinstance(artifact_location.get("index"), int):
+        artifacts = run.get("artifacts") or []
+        index = artifact_location["index"]
+        if 0 <= index < len(artifacts):
+            uri = (artifacts[index].get("location") or {}).get("uri")
+    return str(uri or "")
+
+
+def _anchor(result: dict[str, Any], region: dict[str, Any]) -> tuple[str, str]:
+    """Pick the most drift-resistant identity for where a finding is, best first.
+
+    1. A fingerprint the scanner itself computed (SARIF partialFingerprints / fingerprints). Scanners derive
+       these from code content, so they survive edits elsewhere in the file.
+    2. The normalised source snippet. Same code, same identity, whatever line it moved to.
+    3. The start line and column. Not drift-resistant, so the store also matches these by proximity.
+    4. Nothing (a file-level or location-less result).
+    Returns (kind, value).
+    """
+    for key in ("partialFingerprints", "fingerprints"):
+        values = result.get(key)
+        if isinstance(values, dict) and values:
+            name = sorted(values)[0]
+            return "scanner", f"{name}={values[name]}"
+    snippet = (region.get("snippet") or {}).get("text") or ((result.get("locations") or [{}])[0].get("physicalLocation", {}).get("contextRegion", {}).get("snippet", {}).get("text"))
+    if snippet and _norm(snippet):
+        return "snippet", _norm(snippet)
+    if region.get("startLine") is not None:
+        return "line", f"{region.get('startLine')}:{region.get('startColumn', 0)}"
+    return "none", ""
+
+
 def parse_sarif(document: dict[str, Any]) -> list[ScanFinding]:
     findings: list[ScanFinding] = []
+    seen: dict[str, int] = {}
     for run in document.get("runs", []):
         tool = run.get("tool", {}).get("driver", {}).get("name", "sarif")
         for result in run.get("results", []):
@@ -23,13 +61,26 @@ def parse_sarif(document: dict[str, Any]) -> list[ScanFinding]:
             level = str(result.get("level", "warning")).lower()
             msg = result.get("message", {}).get("text", rule)
             loc = ""
+            region: dict[str, Any] = {}
             locations = result.get("locations") or []
             if locations:
                 phys = locations[0].get("physicalLocation", {})
-                loc = str(phys.get("artifactLocation", {}).get("uri", ""))
+                loc = _artifact_uri(run, phys.get("artifactLocation", {}))
+                region = phys.get("region") or {}
+            kind, anchor = _anchor(result, region)
+            base_key = _fingerprint(tool, rule, loc, _norm(msg))
+            fingerprint = _fingerprint(base_key, kind, anchor)
+            # Two genuinely separate results with identical identity in one document must both survive.
+            # Counting in document order keeps the suffix stable when the same document is ingested again.
+            occurrence = seen.get(fingerprint, 0)
+            seen[fingerprint] = occurrence + 1
+            if occurrence:
+                fingerprint = _fingerprint(fingerprint, f"#{occurrence}")
+            start_line = region.get("startLine")
             findings.append(ScanFinding(
                 source=tool, category="sarif", title=msg[:255], severity=SEVERITY_MAP.get(level, "medium"),
-                fingerprint=_fingerprint(tool, rule, loc, msg), evidence=json.dumps(result, sort_keys=True), confidence=0.85
+                fingerprint=fingerprint, evidence=json.dumps(result, sort_keys=True), confidence=0.85,
+                base_key=base_key, line=start_line if isinstance(start_line, int) else None, anchor_kind=kind,
             ))
     return findings
 

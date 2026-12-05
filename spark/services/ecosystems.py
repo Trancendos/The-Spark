@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, asdict
+import os
 from pathlib import Path
 
 
@@ -26,6 +27,20 @@ DETECTORS = [
 ]
 
 
+def _gradle_commands(root: Path) -> tuple[str, str]:
+    """Use the project's Gradle wrapper when it ships one, otherwise the ``gradle`` on PATH.
+
+    A wrapper is optional in Gradle projects; assuming one made every wrapper-less repository fail validation
+    before it ran anything.
+    """
+    wrapper = root / "gradlew"
+    if wrapper.exists():
+        launcher = "./gradlew" if os.access(wrapper, os.X_OK) else "sh gradlew"
+    else:
+        launcher = "gradle"
+    return f"{launcher} build --no-daemon", f"{launcher} test --no-daemon"
+
+
 def detect_ecosystems(repo_path: str | Path) -> list[dict]:
     root = Path(repo_path)
     found: list[EcosystemSignal] = []
@@ -43,6 +58,8 @@ def detect_ecosystems(repo_path: str | Path) -> list[dict]:
                 continue  # a plain PEP 621 pyproject.toml is not a Poetry project
         if marker_path.exists() and (ecosystem, manager) not in seen:
             lock = next((name for name in lock_candidates if (root / name).exists()), None)
+            if manager == "gradle":
+                build, test = _gradle_commands(root)
             found.append(EcosystemSignal(ecosystem, manager, marker, lock, build, test))
             seen.add((ecosystem, manager))
     return [asdict(item) for item in found]

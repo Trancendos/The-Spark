@@ -10,7 +10,7 @@ re-implementing them. Status of each row is stated honestly:
 | Duty | Owner platform | Basis | The Spark's role |
 |---|---|---|---|
 | MCP tool registry and tool access for AIs | **The Spark** | owner-stated; documented | owns it |
-| API catalogue / API marketplace | **API marketplace** (repo not identified yet) | owner-stated | Spark consumes and lists marketplace APIs as MCP tools, and works closely with it |
+| API catalogue / API marketplace | **API Marketplace** (`PID-APM`, Drive `Financial/API Marketplace`; Prime Dorris Fontaine, Lead AI Solarscene; code in Tranc3 `src/apimarket/`, no target repo yet) | owner-stated | Spark consumes and lists marketplace APIs as MCP tools, and works closely with it |
 | Login, authentication, token verification | **Infinity** (Portal / One / Gate) | owner-stated; documented | calls Infinity to verify a caller's identity and tier; never issues credentials |
 | Identity / token genesis | **The Lighthouse** (probably) | owner-stated ("probably"); documented | consumer only |
 | Fleet registry, licence/cost ledger, CMDB audit, CVE watch, SSRF guard, flag remediation, governance checkers | **Not Spark** (target to be chosen by owner) | owner-stated that docs and registries belong elsewhere | read access and use, via an interface |
@@ -57,7 +57,7 @@ fixes code in Tranc3 and was never meant to live in Spark long term.
 
 ## Open questions for the owner
 
-1. Which repository is the API marketplace? (Tranc3 has `src/apimarket/` as "API Marketplace (PID-APM)".)
+1. ~~Which repository is the API marketplace?~~ Answered 2026-12-05: the Drive folder `Financial/API Marketplace` (1NJLEOI-NAbFeBQiyrFd2nYKaR5O5b4PV). It holds LOCATION-PROFILE.md, an HTML brochure, `Trancendos_API_Marketplace_Local_v0.1.0.zip` and `..._Implementation_v0.2.0.zip` (zips not opened). Its stated purpose, "Central Integration Hub (APIs, Webhooks, OAuth)", with The Diplomat handling external handshakes and keys, overlaps Spark's client-access and credential concerns; the boundary between them is still to be drawn.
 2. Confirm the registry blend above (Dimensional model, Town Hall approval, Observatory audit), and the ledger split (cost to RBA, licence checks to Town Hall).
 3. Should the SSRF guard be merged into `Dimensionals/url_validation.py` rather than moved as a separate module?
 4. Does the Spark's MCP tool registry keep a local copy of the fleet registry, or read it at run time?

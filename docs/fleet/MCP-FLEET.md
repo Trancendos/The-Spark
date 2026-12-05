@@ -69,7 +69,6 @@ Open items from automated PR review. They mix v0.5.0 baseline findings and findi
 |---|---|---|
 | **No authentication on any API route** | `spark/main.py`, all routers | Highest priority before exposing the service beyond localhost. Needs a decision on the auth mechanism (API key / mTLS / Infinity-One identity). |
 | Repository identity is `full_name` only | `spark/models/entities.py`, `spark/api/routes.py` sync | Same `org/repo` on two forges collides. Needs a `(provider, full_name)` unique key and a migration. |
-| Duplicate findings/SBOMs on repeated ingest | `routes.py` ingest, entities | Needs DB-level uniqueness + upsert. |
 | Provider attachments dropped in `portable_envelope` | translators | Behavioural design choice per provider. |
 | Privacy-sensitive requests can still select a gateway | `model_router.py` | Policy decision (hard-exclude vs warn). |
 | Zero-cost gateway can front a paid model | `turings_hub.py` | Policy decision. |
@@ -77,6 +76,6 @@ Open items from automated PR review. They mix v0.5.0 baseline findings and findi
 | Jobs have no completion/lease transition | `scheduler.py`, jobs routes | API addition. |
 | Remediation flag change is logged after the change | `remediation.py` | Needs an intent/outcome (write-ahead) record and restart reconciliation. |
 | `AI-BOM` snapshot hash includes a timestamp | `aibom.py` | Hash stable content only. |
-| Java policy lookup, Gradle/Maven double test run, `IMPFY_GGUF_PATH` not read from settings, version-string drift | misc | Small; batch with the next maintenance PR. |
+| Java policy lookup, Maven double test run, `IMPFY_GGUF_PATH` not read from settings, version-string drift | misc | Small; batch with the next maintenance PR. |
 
-Fixed in PR #1 after review: SQLite directory creation, atomic job claim, execution limited to the workspace root, shell-less validation, ecosystem misclassification (npm vs yarn/pnpm, plain `pyproject.toml` vs Poetry), single version source, remediation (causal ordering vs the observation time, strict newest-suspect-only, unreadable-flag recording, locked audit/flag writes, torn-write recovery), CVE stale marking on failed enrichment and atomic cache writes, NAT64/6to4 handling in the SSRF guard, `stays_in_tranc3` validation, full OpenAPI parity test.
+Fixed in PR #1 after review: SARIF fingerprints (line, snippet and scanner fingerprints; a moved finding is followed, not duplicated), database uniqueness for findings and SBOMs with versioned migrations that archive rather than delete duplicates, Gradle without a wrapper, a changed clone URL no longer fetching the old remote, the remediation lock registry growing per temporary path, the Turing's Hub identity file now being loaded (`spark/services/hub_config.py`), SQLite directory creation, atomic job claim, execution limited to the workspace root, shell-less validation, ecosystem misclassification (npm vs yarn/pnpm, plain `pyproject.toml` vs Poetry), single version source, remediation (causal ordering vs the observation time, strict newest-suspect-only, unreadable-flag recording, locked audit/flag writes, torn-write recovery), CVE stale marking on failed enrichment and atomic cache writes, NAT64/6to4 handling in the SSRF guard, `stays_in_tranc3` validation, full OpenAPI parity test.

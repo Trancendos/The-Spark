@@ -216,6 +216,8 @@ import hashlib
 import json
 from typing import Any
 from spark.models.entities import SBOMDocument, SBOMComponent, LogicAssessment, ForesightForecast, AIBOMSnapshot, ScheduledJob
+from sqlalchemy.exc import IntegrityError
+from spark.services.finding_store import store_findings
 from spark.services.ingestion import parse_sarif, parse_cyclonedx, document_hash
 from spark.services.probability import ProbabilityFactors
 from spark.services.logic_cores import assess_logic
@@ -273,18 +275,8 @@ def ingest_sarif(req: SarifIngestRequest, db: Session = Depends(get_db)):
     repo = db.query(Repository).filter(Repository.id == req.repository_id).one_or_none()
     if not repo:
         raise HTTPException(404, "Repository not found")
-    imported = 0
-    duplicates = 0
-    for sf in parse_sarif(req.document):
-        existing = db.query(Finding).filter(Finding.repository_id == repo.id, Finding.fingerprint == sf.fingerprint).one_or_none()
-        if existing:
-            duplicates += 1
-            continue
-        db.add(Finding(repository_id=repo.id, fingerprint=sf.fingerprint, source=sf.source, category=sf.category,
-                       title=sf.title, severity=sf.severity, confidence=sf.confidence, evidence=sf.evidence))
-        imported += 1
-    db.commit()
-    return {"repository": repo.full_name, "imported": imported, "duplicates": duplicates}
+    result = store_findings(db, repo.id, parse_sarif(req.document))
+    return {"repository": repo.full_name, "imported": result.imported, "duplicates": result.duplicates, "moved": result.moved}
 
 
 @router.post("/ingest/cyclonedx")
@@ -303,7 +295,13 @@ def ingest_cyclonedx(req: CycloneDXIngestRequest, db: Session = Depends(get_db))
     for comp in components:
         db.add(SBOMComponent(sbom_id=sbom.id, bom_ref=comp.bom_ref, name=comp.name, version=comp.version,
                              purl=comp.purl, component_type=comp.component_type, licenses_json=json.dumps(comp.licenses)))
-    db.commit(); db.refresh(sbom)
+    try:
+        db.commit()
+    except IntegrityError:  # a concurrent identical upload won the race; the unique index kept the first
+        db.rollback()
+        winner = db.query(SBOMDocument).filter(SBOMDocument.repository_id == repo.id, SBOMDocument.content_hash == h).one()
+        return {"repository": repo.full_name, "sbom_id": winner.id, "existing": True}
+    db.refresh(sbom)
     return {"repository": repo.full_name, "sbom_id": sbom.id, "components": len(components), "existing": False}
 
 

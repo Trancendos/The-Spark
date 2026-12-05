@@ -21,6 +21,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import threading
+import weakref
 import json
 import os
 import tempfile
@@ -93,7 +94,18 @@ class FlagProvider(Protocol):
 
 
 # ------------------------------------------------------------------ locking
-_THREAD_LOCKS: dict[str, threading.Lock] = {}
+class _PathLock:
+    """A lock that can be weakly referenced, so the registry below forgets paths nobody is using."""
+
+    __slots__ = ("lock", "__weakref__")
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+
+
+# Weak values: an entry disappears once no caller holds its lock, so per-request temporary audit paths
+# cannot grow this map without bound.
+_THREAD_LOCKS: "weakref.WeakValueDictionary[str, _PathLock]" = weakref.WeakValueDictionary()
 _THREAD_LOCKS_GUARD = threading.Lock()
 
 
@@ -105,8 +117,10 @@ def file_lock(path: Path):
     """
     key = str(path.resolve())
     with _THREAD_LOCKS_GUARD:
-        thread_lock = _THREAD_LOCKS.setdefault(key, threading.Lock())
-    with thread_lock:
+        path_lock = _THREAD_LOCKS.get(key)
+        if path_lock is None:
+            path_lock = _THREAD_LOCKS[key] = _PathLock()
+    with path_lock.lock:
         try:
             import fcntl
         except ImportError:  # pragma: no cover - non-POSIX
