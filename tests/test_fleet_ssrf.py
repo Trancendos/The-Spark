@@ -43,7 +43,7 @@ def test_numeric_loopback_spellings_are_caught_by_the_real_resolver(host):
         validate_target(f"http://{host}:8000/")
 
 
-@pytest.mark.parametrize("url", ["ftp://x/", "file:///etc/passwd", "gopher://x/", "http://user:pw@host/", "http://", "http://host:99999/"])
+@pytest.mark.parametrize("url", ["ftp://x/", "file:///etc/passwd", "gopher://x/", "http://user:pw@host/", "http://", "http://host:99999/"])  # pragma: allowlist secret - deliberate bad URL, asserted to be rejected
 def test_bad_urls_rejected(url):
     with pytest.raises(TargetRejected):
         validate_target(url, resolver=fake("93.184.216.34"))
