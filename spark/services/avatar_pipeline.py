@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+from spark.core.fsutil import safe_exists
 from dataclasses import dataclass, asdict
 from pathlib import Path
 import hashlib
@@ -25,8 +27,13 @@ class ToolOption:
 def cornelius_reference(project_root: Path | None = None) -> dict:
     root = project_root or Path(__file__).resolve().parents[2]
     path = root / "assets" / "cornelius" / "reference.png"
-    exists = path.exists()
-    digest = hashlib.sha256(path.read_bytes()).hexdigest() if exists else None
+    exists = safe_exists(path)
+    digest = None
+    if exists:
+        try:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError:
+            digest = None  # present but unreadable: reported without a hash rather than failing the request
     return {
         "name": "Cornelius MacIntyre",
         "kind": "stylised_digital_human",

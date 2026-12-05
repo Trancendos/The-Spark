@@ -1,3 +1,4 @@
+from spark.core.fsutil import safe_exists
 from datetime import datetime
 from dataclasses import asdict
 from pathlib import Path
@@ -143,8 +144,8 @@ def prepare_workspace(req: WorkspaceRequest, db: Session = Depends(get_db)):
 @router.post("/validate")
 def validate(req: ValidateRequest):
     path = Path(req.path)
-    if not path.exists():
-        raise HTTPException(404, "Validation path does not exist")
+    if not safe_exists(path):
+        raise HTTPException(404, "Validation path does not exist or cannot be accessed")
     if not req.execute:
         return {"path": str(path), "plan": validation_plan(path), "executed": False}
     # Executing build/test scripts is only allowed inside the managed workspace root, never an arbitrary host path.

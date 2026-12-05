@@ -146,6 +146,10 @@ def test_migration_upgrades_old_schema_and_archives_duplicates(tmp_path):
     assert session.query(ArchivedFinding).count() == 2  # nothing silently lost
     with engine.connect() as c:
         assert c.execute(text("SELECT finding_id FROM work_items")).scalar_one() == 1  # re-pointed, not orphaned
+        rows = c.execute(text("SELECT row_json FROM archived_findings")).scalars().all()
+    import json as _json
+    kept = [_json.loads(r) for r in rows]
+    assert all({"confidence", "risk_score", "created_at"} <= set(k) and k["confidence"] == 0.5 for k in kept)  # scores survive archiving
 
 
 def test_failed_migration_is_not_recorded_and_rerun_completes(monkeypatch):

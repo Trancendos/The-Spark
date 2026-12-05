@@ -17,6 +17,7 @@ table first, and every migration logs what it did.
 """
 from __future__ import annotations
 
+import json
 import logging
 from datetime import UTC, datetime
 from typing import Callable
@@ -57,11 +58,14 @@ def m001_finding_identity_and_uniqueness(conn: Connection) -> None:
             "JOIN (SELECT repository_id, fingerprint, MIN(id) AS keep_id FROM findings GROUP BY repository_id, fingerprint HAVING COUNT(*) > 1) k "
             "ON f.repository_id = k.repository_id AND f.fingerprint = k.fingerprint AND f.id <> k.keep_id"
         )).all()
+        _add_column(conn, "archived_findings", "row_json", "TEXT NOT NULL DEFAULT ''")
         for dup_id, keep_id in dupes:
+            # Keep every column of the row being removed (confidence, risk score, line, counters), not just the headline fields.
+            full_row = conn.execute(text("SELECT * FROM findings WHERE id = :dup"), {"dup": dup_id}).mappings().one()
             conn.execute(text(
-                "INSERT INTO archived_findings (original_id, kept_id, reason, repository_id, fingerprint, source, category, title, severity, status, evidence, original_created_at, archived_at) "
-                "SELECT id, :keep, 'duplicate-fingerprint', repository_id, fingerprint, source, category, title, severity, status, evidence, created_at, :now FROM findings WHERE id = :dup"
-            ), {"keep": keep_id, "dup": dup_id, "now": now})
+                "INSERT INTO archived_findings (original_id, kept_id, reason, repository_id, fingerprint, source, category, title, severity, status, evidence, original_created_at, row_json, archived_at) "
+                "SELECT id, :keep, 'duplicate-fingerprint', repository_id, fingerprint, source, category, title, severity, status, evidence, created_at, :row_json, :now FROM findings WHERE id = :dup"
+            ), {"keep": keep_id, "dup": dup_id, "now": now, "row_json": json.dumps(dict(full_row), default=str, sort_keys=True)})
             # Re-point anything that referenced the duplicate so no work item or assessment is orphaned.
             for table in ("work_items", "logic_assessments"):
                 if _has_table(conn, table):

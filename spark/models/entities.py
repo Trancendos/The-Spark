@@ -83,6 +83,7 @@ class ArchivedFinding(Base):
     status: Mapped[str] = mapped_column(String(40))
     evidence: Mapped[str] = mapped_column(Text, default="")
     original_created_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    row_json: Mapped[str] = mapped_column(Text, default="")  # every column of the removed row (scores, line, counters), as JSON
     archived_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC).replace(tzinfo=None))
 
 

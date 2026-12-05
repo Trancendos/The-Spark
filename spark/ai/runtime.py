@@ -1,3 +1,4 @@
+from spark.core.fsutil import safe_exists
 import os
 import shutil
 import subprocess
@@ -14,9 +15,9 @@ class GGUFLocalRuntime:
         executable = shutil.which("llama-server") or shutil.which("llama.cpp-server")
         return {
             "model_path": str(self.model_path),
-            "model_present": self.model_path.exists(),
+            "model_present": safe_exists(self.model_path),
             "llama_server": executable,
-            "ready_to_launch": bool(executable and self.model_path.exists()),
+            "ready_to_launch": bool(executable and safe_exists(self.model_path)),
             "running": bool(self.process and self.process.poll() is None),
         }
 

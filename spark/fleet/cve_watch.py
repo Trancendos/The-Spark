@@ -14,12 +14,21 @@ Fetching is injected so the module is testable without a network.
 """
 from __future__ import annotations
 
+
 import json
 import os
 import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Callable, Iterable
+
+
+def _safe_exists(path: Path) -> bool:
+    """Exists, or False when the path cannot be inspected (this domain may not import spark.core)."""
+    try:
+        return path.exists()
+    except OSError:
+        return False
 
 OSV_BATCH = "https://api.osv.dev/v1/querybatch"
 OSV_VULN = "https://api.osv.dev/v1/vulns/"
@@ -64,7 +73,7 @@ class Cache:
     def __init__(self, path: str | Path | None):
         self.path = Path(path) if path else None
         self.data = {"components": {}, "aliases": {}, "kev": {"ids": [], "fetched_at": 0}}
-        if self.path and self.path.exists():
+        if self.path and _safe_exists(self.path):
             try:
                 loaded = json.loads(self.path.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict):

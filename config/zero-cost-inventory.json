@@ -205,7 +205,7 @@
         "checked_on": ""
       },
       "fallback": "review by the repository's own tests and tools (no external reviewer)",
-      "notes": "Its own run metadata on the PR reads 'Plan: Advanced'; whether that is paid for this organisation is not known."
+      "notes": "Its own run metadata on the PR reads 'Plan: Advanced'; whether that is paid for this organisation is not known. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
     },
     {
       "id": "ZC-009",
@@ -225,7 +225,7 @@
         "checked_on": ""
       },
       "fallback": "review by the repository's own tests and tools (no external reviewer)",
-      "notes": "Posts review comments on the PR; plan not known."
+      "notes": "Posts review comments on the PR; plan not known. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
     },
     {
       "id": "ZC-010",
@@ -245,7 +245,7 @@
         "checked_on": ""
       },
       "fallback": "review by the repository's own tests and tools (no external reviewer)",
-      "notes": "Posts dependency diffs on the PR; plan not known."
+      "notes": "Posts dependency diffs on the PR; plan not known. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
     },
     {
       "id": "ZC-011",
@@ -265,7 +265,7 @@
         "checked_on": ""
       },
       "fallback": "review by the repository's own tests and tools (no external reviewer)",
-      "notes": "Posts audit comments and says check publication is denied; plan not known."
+      "notes": "Posts audit comments and says check publication is denied; plan not known. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
     },
     {
       "id": "ZC-012",
@@ -285,7 +285,7 @@
         "checked_on": ""
       },
       "fallback": "review by the repository's own tests and tools (no external reviewer)",
-      "notes": "Asks for an OPENAI_API_KEY to work. An OpenAI API key is billed per use: do not supply one under the zero-cost rule; remove or leave the app unconfigured."
+      "notes": "Asks for an OPENAI_API_KEY to work. An OpenAI API key is billed per use: do not supply one under the zero-cost rule; remove or leave the app unconfigured. Owner statement 2026-12-05: the GitHub Apps are temporary and will be deleted once the repositories have been corrected and are ready to implement; no paid plan or API key is to be supplied."
     }
   ]
 }

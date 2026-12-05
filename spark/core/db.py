@@ -9,11 +9,19 @@ class Base(DeclarativeBase):
     pass
 
 
+class DatabaseConfigError(RuntimeError):
+    """The configured database location cannot be prepared."""
+
+
 def _ensure_sqlite_parent(url: str) -> None:
     """SQLite creates the database file but not its directory; create it so a fresh checkout can start."""
     prefix = "sqlite:///"
     if url.startswith(prefix) and url != prefix + ":memory:":
-        Path(url[len(prefix):]).parent.mkdir(parents=True, exist_ok=True)
+        directory = Path(url[len(prefix):]).parent
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise DatabaseConfigError(f"cannot create the database directory {directory.name!r}: {type(exc).__name__}") from None
 
 
 def configure_sqlite(target: Engine) -> Engine:
@@ -32,7 +40,10 @@ def configure_sqlite(target: Engine) -> Engine:
 
     @event.listens_for(target, "begin")
     def _begin_explicitly(connection):
-        connection.exec_driver_sql("BEGIN")
+        # IMMEDIATE takes the write lock up front, so a transaction that reads and then writes waits on the busy
+        # timeout instead of failing at once with "database is locked" (verified with a deferred BEGIN, which fails).
+        # Trade-off: every transaction, including read-only ones, queues behind an active writer.
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
 
     return target
 

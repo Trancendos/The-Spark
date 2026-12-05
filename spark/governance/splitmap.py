@@ -6,10 +6,19 @@ from the real tree unnoticed. Spark-internal paths are always checked against th
 """
 from __future__ import annotations
 
+
 import argparse
 import json
 import sys
 from pathlib import Path
+
+
+def _safe_exists(path: Path) -> bool:
+    """Exists, or False when the path cannot be inspected (this domain may not import spark.core)."""
+    try:
+        return path.exists()
+    except OSError:
+        return False
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PATH = ROOT / "config" / "split-map.json"
@@ -25,7 +34,7 @@ def load(path: Path | None = None) -> dict:
 
 
 def _exists(base: Path, rel: str) -> bool:
-    return (base / rel.rstrip("/")).exists()
+    return _safe_exists(base / rel.rstrip("/"))
 
 
 def validate(data: dict, tranc3: Path | None = None, spark_root: Path = ROOT) -> list[str]:

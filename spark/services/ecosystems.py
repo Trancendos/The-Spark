@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from spark.core.fsutil import safe_exists
+
 from dataclasses import dataclass, asdict
 import os
 from pathlib import Path
@@ -34,7 +36,7 @@ def _gradle_commands(root: Path) -> tuple[str, str]:
     before it ran anything.
     """
     wrapper = root / "gradlew"
-    if wrapper.exists():
+    if safe_exists(wrapper):
         launcher = "./gradlew" if os.access(wrapper, os.X_OK) else "sh gradlew"
     else:
         launcher = "gradle"
@@ -47,17 +49,17 @@ def detect_ecosystems(repo_path: str | Path) -> list[dict]:
     seen: set[tuple[str, str]] = set()
     for ecosystem, manager, marker, lock_candidates, build, test in DETECTORS:
         marker_path = root / marker
-        if manager == "npm" and any((root / n).exists() for n in ("yarn.lock", "pnpm-lock.yaml", "pnpm-workspace.yaml")):
+        if manager == "npm" and any(safe_exists(root / n) for n in ("yarn.lock", "pnpm-lock.yaml", "pnpm-workspace.yaml")):
             continue  # package.json is shared by npm, yarn and pnpm; do not plan `npm ci` for a yarn/pnpm repo
-        if manager == "poetry" and marker_path.exists() and not (root / "poetry.lock").exists():
+        if manager == "poetry" and safe_exists(marker_path) and not safe_exists(root / "poetry.lock"):
             try:
                 is_poetry = "[tool.poetry]" in marker_path.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 is_poetry = False  # unreadable marker: do not abort detection of the other ecosystems
             if not is_poetry:
                 continue  # a plain PEP 621 pyproject.toml is not a Poetry project
-        if marker_path.exists() and (ecosystem, manager) not in seen:
-            lock = next((name for name in lock_candidates if (root / name).exists()), None)
+        if safe_exists(marker_path) and (ecosystem, manager) not in seen:
+            lock = next((name for name in lock_candidates if safe_exists(root / name)), None)
             if manager == "gradle":
                 build, test = _gradle_commands(root)
             found.append(EcosystemSignal(ecosystem, manager, marker, lock, build, test))
