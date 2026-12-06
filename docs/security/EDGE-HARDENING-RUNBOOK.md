@@ -46,29 +46,42 @@ the owner names the home. Research date 2026-12-06, public documentation only (l
 
 ## 4. Cloudflare free WAF rules (corrected starting set)
 
-Use the dashboard expression editor to validate. Replace deprecated fields. Start each rule in **Log** or **Managed
-Challenge**, review Security Events for a day, then tighten.
+Use the dashboard expression editor to validate. Replace deprecated fields. The **Log** action is reported as
+Enterprise-only (confirm in your dashboard), so on the free plan there is no passive "log first" mode. Review by
+watching Security Events, which on free plans are sampled and may not show every match. Managed Challenge is an
+*enforcing* action: non-browser clients (APIs, monitors, webhooks) can be challenged or blocked during review, so
+scope each rule to hosts and paths that browsers use, and deploy it out of hours first.
 
 1. Probed paths: block `/.env`, `/.git`, `/wp-login.php`, `/xmlrpc.php`, `/phpmyadmin`, `/vendor/phpunit`,
    `/actuator`, `/cgi-bin/`, `/solr/` on hosts that do not serve them (this one is low-risk to block).
 2. Admin hostnames: **Cloudflare Access** application with an identity policy and MFA. Optional extra:
    `(http.host in {...}) and (ip.src.country ne "GB")`. Confirm the Access free allowance in your account (I did not verify it).
-3. Login routes: `ip.src.asnum in {...}` plus path match, action **Managed Challenge** only. Do not block.
+3. Login routes: `ip.src.asnum in {...}` plus path match, action **Managed Challenge** only. Do not block. A
+   Managed Challenge cannot render inside an AJAX/fetch login request, so scope it to the browser page navigation
+   (for example the login page `GET`) rather than the JSON login endpoint, or use a pre-clearance flow.
 4. Method allowlist only on hosts whose API does not need PUT/PATCH/DELETE.
 5. Spare slot for whatever Security Events shows in the first week. Skip the empty-User-Agent rule by default.
 
 ## 5. AppSec, staged
 
 1. Confirm CrowdSec and Traefik-plugin versions (AppSec needs plugin 1.2.0+ and CrowdSec 1.6.0+ per the quickstart).
-2. Install the collections for **your** version, create the acquisition file, restart, and run the documented test request.
-3. Set the plugin options by their documented names, with AppSec failure and unreachable behaviour set explicitly
-   to **fail open** during burn-in, on one low-risk public router only.
+2. Install the collections for **your** version, create the acquisition file and restart.
+3. Set the plugin options by their documented names on one low-risk test router, with AppSec failure and unreachable
+   behaviour set explicitly to **fail open** during burn-in. Note that fail-open only covers AppSec *failing* or being
+   *unreachable*: a healthy AppSec can still block a request that matches an in-band rule, so a false positive can
+   block a legitimate request during burn-in. Look for a version-specific detection-only (non-blocking) rule or
+   config in the docs for your version before relying on "detection-only".
+   Then send the documented test request **through that router** (a Cloudflare rule that blocks `/.env` can
+   intercept it before it reaches AppSec, so test from inside the network or exempt the test host) and confirm the AppSec metrics change.
 4. Watch `cscli metrics show appsec` and AppSec logs for 48 hours, whitelist legitimate false positives, then decide
    fail-closed per router. Keep it off internal and large-upload routes until tested.
 
 ## 6. Extra protection worth adding (all free)
 
-- Origin reachable **only** through the tunnel: close 80/443 on the host firewall.
+- Origin reachable **only** through the tunnel: do not publish Traefik's ports at all (remove `ports:` for 80/443 in
+  Compose). Docker's own packet rules can bypass host firewalls such as UFW, so denying 80/443 in UFW alone may not
+  close a Docker-published port. If a port must stay published, bind it to 127.0.0.1 or use Docker-aware filtering
+  (the `DOCKER-USER` chain), and **verify from outside the host** that the origin does not answer.
 - Never mount the Docker socket into Traefik directly; use a read-only socket proxy.
 - Traefik `rateLimit` and security-headers middlewares as an origin-side fallback if the Cloudflare rate-limit slot is unavailable.
 - CrowdSec's Cloudflare remediation component to push bans to the edge (check its current requirements and API-token scope first).

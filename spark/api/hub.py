@@ -4,10 +4,10 @@ from dataclasses import asdict
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from spark.services.hub_config import HubConfigError, load_hub_config
-from spark.services.turings_hub import provider_dicts, hub_blueprint, generic_identity_template, resolve_provider
+from spark.services.turings_hub import AUTONOMY_LEVELS, PROVIDER_POLICIES, provider_dicts, hub_blueprint, generic_identity_template, resolve_provider
 from spark.services.model_router import RouteRequest as HubRouteRequest, route as hub_route
 from spark.services.portable_envelope import PortableTurn, to_openai_chat, to_openai_responses, to_anthropic_messages
 
@@ -33,6 +33,20 @@ class IdentityBlueprintRequest(BaseModel):
     provider_policy: str = "local_first"
     memory_scope: str = "profile"
     traits: dict[str, Any] = {}
+
+    @field_validator("autonomy")
+    @classmethod
+    def _known_autonomy(cls, value: str) -> str:
+        if value not in AUTONOMY_LEVELS:
+            raise ValueError(f"autonomy must be one of {list(AUTONOMY_LEVELS)}")
+        return value
+
+    @field_validator("provider_policy")
+    @classmethod
+    def _known_provider_policy(cls, value: str) -> str:
+        if value not in PROVIDER_POLICIES:
+            raise ValueError(f"provider_policy must be one of {list(PROVIDER_POLICIES)}")
+        return value
 
 class PortableTurnRequest(BaseModel):
     identity_id: str

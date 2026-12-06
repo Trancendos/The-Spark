@@ -1,4 +1,5 @@
 from spark.core.fsutil import safe_exists
+import threading
 from datetime import datetime
 from dataclasses import asdict
 from pathlib import Path
@@ -120,6 +121,16 @@ def repositories(db: Session = Depends(get_db)):
     ]
 
 
+_workspace_locks: dict[str, threading.Lock] = {}
+_workspace_locks_guard = threading.Lock()
+
+
+def _workspace_lock(full_name: str) -> threading.Lock:
+    """One lock per repository, so two requests cannot clone into the same directory but other repositories run in parallel."""
+    with _workspace_locks_guard:
+        return _workspace_locks.setdefault(full_name, threading.Lock())
+
+
 @router.post("/workspaces")
 def prepare_workspace(req: WorkspaceRequest, db: Session = Depends(get_db)):
     repo = db.query(Repository).filter(Repository.full_name == req.full_name).one_or_none()
@@ -128,17 +139,18 @@ def prepare_workspace(req: WorkspaceRequest, db: Session = Depends(get_db)):
     full_name, clone_url, default_branch = repo.full_name, repo.clone_url, repo.default_branch
     db.rollback()  # end the read transaction: BEGIN IMMEDIATE holds the SQLite write lock until then, and Git can be slow
     try:
-        manager = WorkspaceManager()
-        ws = manager.clone_or_refresh(full_name, clone_url, default_branch)
-        result = {
-            "repository": full_name,
-            "workspace": str(ws.path),
-            "ecosystems": detect_ecosystems(ws.path),
-            "validation_plan": validation_plan(ws.path),
-        }
-        if req.create_repair_branch:
-            result["repair_worktree"] = str(manager.create_repair_worktree(ws, req.create_repair_branch))
-        return result
+        with _workspace_lock(full_name):
+            manager = WorkspaceManager()
+            ws = manager.clone_or_refresh(full_name, clone_url, default_branch)
+            result = {
+                "repository": full_name,
+                "workspace": str(ws.path),
+                "ecosystems": detect_ecosystems(ws.path),
+                "validation_plan": validation_plan(ws.path),
+            }
+            if req.create_repair_branch:
+                result["repair_worktree"] = str(manager.create_repair_worktree(ws, req.create_repair_branch))
+            return result
     except Exception as exc:
         raise HTTPException(500, f"Workspace preparation failed: {exc}")
 

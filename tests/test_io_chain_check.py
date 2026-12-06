@@ -112,13 +112,26 @@ def test_report_marks_handlers_that_no_test_ran(tmp_path):
     assert "| yes |" in out.stdout
 
 
-def test_subprocess_run_guarded_by_timeout_expired_is_covered(tmp_path):
+def test_subprocess_run_guarded_only_by_timeout_expired_is_not_covered(tmp_path):
+    """A missing executable raises FileNotFoundError (an OSError) before any timeout applies."""
     rc, out = _run(tmp_path, """
         import subprocess
         def f():
             try:
                 subprocess.run(["true"], timeout=1)
             except subprocess.TimeoutExpired:
+                pass
+    """)
+    assert rc == 1 and "1 uncovered" in out
+
+
+def test_subprocess_run_guarded_by_oserror_and_timeout_expired_is_covered(tmp_path):
+    rc, out = _run(tmp_path, """
+        import subprocess
+        def f():
+            try:
+                subprocess.run(["true"], timeout=1)
+            except (OSError, subprocess.TimeoutExpired):
                 pass
     """)
     assert rc == 0 and ": 1 I/O sites" in out

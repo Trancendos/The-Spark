@@ -339,3 +339,23 @@ def test_prepare_workspace_releases_the_database_transaction_before_git_work(tmp
     assert r.status_code == 200, r.text
     assert seen["in_transaction"] is False
     assert seen["args"] == ("o/r", "https://example.com/o/r.git", "main")
+
+
+def test_workspace_requests_for_one_repository_are_serialised_but_different_ones_are_not():
+    from spark.api import routes
+
+    assert routes._workspace_lock("o/r") is routes._workspace_lock("o/r")
+    assert routes._workspace_lock("o/r") is not routes._workspace_lock("o/other")
+
+
+def test_blueprint_endpoint_rejects_unknown_autonomy_with_422_not_500():
+    from fastapi.testclient import TestClient
+
+    from spark.main import app
+
+    body = {"id": "a", "display_name": "A", "role": "r"}
+    client = TestClient(app)
+    assert client.post("/api/turings-hub/identities/blueprint", json={**body, "autonomy": "root"}).status_code == 422
+    assert client.post("/api/turings-hub/identities/blueprint", json={**body, "provider_policy": "anything"}).status_code == 422
+    ok = client.post("/api/turings-hub/identities/blueprint", json={**body, "autonomy": "observe"})
+    assert ok.status_code == 200 and ok.json()["autonomy"] == "observe"

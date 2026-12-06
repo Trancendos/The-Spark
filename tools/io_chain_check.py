@@ -5,7 +5,7 @@ import ast, sys
 IO={"urlopen","run","rmtree","mkdir","read_text","write_text","read_bytes","write_bytes","open","fdopen","mkstemp","replace","rename",
     "fsync","chmod","unlink","flock","exists","is_file","is_dir","stat","iterdir","listdir","scandir","touch"}
 CATCH={"OSError","Exception","BaseException","IOError","EnvironmentError"}  # handlers that cover file/system I/O
-CATCH_RUN=CATCH|{"CalledProcessError","SubprocessError","TimeoutExpired"}  # a subprocess call is also covered by these
+CATCH_RUN=CATCH  # run must be guarded by OSError or Exception: a missing executable raises FileNotFoundError before any timeout or exit-status error
 def is_io(node):
     """A call is an I/O site if its name is in IO. str.replace(old, new) (two arguments) is not; os.replace and Path.replace are."""
     n=cname(node.func)
