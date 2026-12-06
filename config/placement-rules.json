@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "id": "CFG-PLACEMENT-001",
+    "version": "0.1.0",
+    "status": "PROPOSED heuristics - file-name rules only, not reviewed by the owner",
+    "rule": "First matching rule wins, so specific rules come before general ones. A file is matched on its stem (test/spec suffixes removed), so a test travels with the code it tests. A file no rule matches is reported as unmapped, never guessed.",
+    "limits": "Matching is on names, not on what the code does. A wrong or missing mapping is expected; use the report to start the owner's review, not to move code."
+  },
+  "rules": [
+    {"id": "PR-001", "pid": "PID-LTH", "pattern": "lighthouse", "why": "Certificate / identity material belongs to The Lighthouse."},
+    {"id": "PR-002", "pid": "PID-INF", "pattern": "infinityOAuth|infinityOneSync|permissionsManager|agentAuth", "why": "Identity, OAuth and permissions belong to Infinity (Infinity-One)."},
+    {"id": "PR-003", "pid": "PID-CRX", "pattern": "^guardian|agentSandbox", "why": "The Guardian (Security Prime) works through Cryptex; sandboxing is a security control."},
+    {"id": "PR-004", "pid": "PID-HVE", "pattern": "^hive|^theHive|messageBus|agentMesh", "why": "Swarm, message transport and the mesh belong to The HIVE."},
+    {"id": "PR-005", "pid": "PID-DEV", "pattern": "gitAutoCommit|gitMirror|githubAnalyzer|mergeProbability|pipelineEngine|deploymentAutomation|linearImporter|linearIntegration|bulkImportOrchestrator|projectIntelligence", "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."},
+    {"id": "PR-006", "pid": "PID-LAB", "pattern": "^theDr|selfHealing|codeValidator|codeReview|codeAnalysis|typeErrorMonitor|scheduledTypeCheck|dependencyAnalyzer|validationAgent|cardAutoReview|autoGeneration", "why": "Code health, review and repair is The Dr's work in The Lab."},
+    {"id": "PR-007", "pid": "PID-TWH", "pattern": "^gate|governance|foundationEnforcement|foundationFramework|trancendosEnforcement|plmStoryGenerator|storyGenerator|nlGateParser", "why": "Gates, governance and compliance enforcement belong to The Town Hall."},
+    {"id": "PR-008", "pid": "PID-RBA", "pattern": "^doris|financialForecasting|budgetAlerts|costOptimization|costTracker|revenueTracking|stripe|paymentNotifications|zeroCostOptimization", "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."},
+    {"id": "PR-009", "pid": "PID-AEX", "pattern": "^porterFamily|marketData|^mercury", "why": "Trading and the Porter family work belong to the Arcadian Exchange."},
+    {"id": "PR-010", "pid": "PID-OBS", "pattern": "errorMonitor|errorMonitoring|errorLoggingService|errorCodeService|performanceProfiler|performanceTrends|analyticsAggregationService|conversationAnalytics|notificationAnalytics|integrationHealthMonitor|agentMonitoring|estateAwareness|reportExport|reportScheduler", "why": "Monitoring, analytics, audit and reporting belong to The Observatory."},
+    {"id": "PR-011", "pid": "PID-LIB", "pattern": "^norman|knowledge|livingDoc|repoDocGenerator|notion|vectorDatabase|smartTagging|universalTagging", "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."},
+    {"id": "PR-012", "pid": "PID-ARC", "pattern": "emailService|notificationDelivery|unifiedNotifications|customerNotifications", "why": "Email and notifications delivered to users belong to Arcadia."},
+    {"id": "PR-013", "pid": "PID-THB", "pattern": "huggingface|localLLM|aiModelPlayground", "why": "Model access and playground belong to Turing's Hub."},
+    {"id": "PR-014", "pid": "PID-LUM", "pattern": "^agent(Capabilities|Collaboration|Orchestration|Registry)|corneliusOrchestrator|mlOrchestration|multiAIResearch|reinforcementLearning|learningSystem|patternRecognition|aiIntercommunication|missingAIAgents", "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."},
+    {"id": "PR-015", "pid": "PID-NXS", "pattern": "websocket|crossPlatformSync", "why": "Real-time gateway and cross-platform sync belong to The Nexus."},
+    {"id": "PR-016", "pid": "PID-ART", "pattern": "versioningSystem|versionComparisonService|productIdService|startupTemplates", "why": "Versioning and templates belong to The Artifactory."},
+    {"id": "PR-017", "pid": "PID-WRK", "pattern": "workshopAI", "why": "The Workshop's own AI."}
+  ]
+}

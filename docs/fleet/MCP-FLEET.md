@@ -12,8 +12,10 @@
 | FN-FLEET-SSRF-001 | `ssrf.py` | Resolve-and-validate every address a URL resolves to; catches `2130706433`, `0x7f.1`, `127.1`, IPv4-mapped IPv6, cloud-metadata ranges. |
 | FN-FLEET-CMDB-001 | `cmdb_audit.py` | Read-only integrity audit of the EA workbook CSVs (rules CMDB-001…008). |
 | FN-FLEET-CVE-001 | `cve_watch.py` | OSV.dev batch + CISA KEV; offline mode serves cache and marks results stale; a KEV hit is priority `act-now`. |
+| FN-FLEET-GUARD-001 | `payload_guard.py` | Prompt-injection and tool-poisoning guard for tool-call payloads **and** for the tool definitions an external server advertises. Normalises Unicode (NFKC, invisible and look-alike characters, hidden tag characters), scans JSON keys as well as values, decodes base64, and is never silently partial (a size, depth or node cap is reported and `decide()` will not call that payload clean). Graded `allow` / `review` / `block`; scanner errors default to block. `fingerprint_tools` / `diff_fingerprints` pin approved definitions so a changed description is noticed. Standard library only. A pattern heuristic with a small hand-written set, **not measured against a labelled corpus**: detection and false-positive rates are unknown. |
+| FN-FLEET-GUARD-002 | `guarded_call.py` | `guarded_authorize(server, tool, arguments, ...)`: the tier/approval check first, then the guard. `block` is never overridden by approval; `review` proceeds only with `human_approved=True`. **Nothing calls it yet** (there is no gateway), so it is a ready component, not a live control. |
 
-HTTP: `GET /api/fleet`, `/api/fleet/ledger`, `/api/fleet/servers/{id}/promotion?target=`, `POST /api/fleet/remediation/evaluate` (dry-run only; autonomy limited to observe/propose).
+HTTP: `GET /api/fleet`, `/api/fleet/ledger`, `/api/fleet/servers/{id}/promotion?target=`, `POST /api/fleet/remediation/evaluate` (dry-run only; autonomy limited to observe/propose), `POST /api/fleet/guard/scan` and `POST /api/fleet/guard/tool-definitions` (stateless, advisory: the caller enforces the decision).
 
 Registry data: `config/mcp-fleet.json` (CFG-FLEET-001). Generated tracker: `docs/fleet/VALIDATION-TRACKER.md`.
 
@@ -58,6 +60,9 @@ Not verified: Prometheus metric names used by `PrometheusSignalProvider` are ass
 | TASK-FLEET-006 | Assign real owners for `Unmapped` services | open — owner decision |
 | TASK-FLEET-007 | Read GlitchTip and Vault LICENSE files (upgrade evidence to primary) | open |
 | TASK-FLEET-008 | Connect first MCP server and promote to `connected` | open |
+| TASK-FLEET-009 | Apply `patches/tranc3/0002-mcp-rpc-layered-payload-guard.patch` in Tranc3 (additive; `git apply --check` passes against Tranc3 @ `5cb80a5`; the 124 related tests pass in a scratch copy, the full Tranc3 suite was not run) | open: needs push access to Tranc3, and an owner choice of fail-open (patch default, matching the original scanner) or fail-closed |
+| TASK-FLEET-010 | Call `guarded_authorize` and pin approved tool definitions at the gateway when one exists | open |
+| TASK-FLEET-011 | Measure the guard on a labelled corpus (attack and benign prompts); keep the corpus as a regression set | open |
 
 Decision for the owner: the default auto-disable allow-list is **empty** and the default thresholds are error rate ≥ 5 %, ≥ 3× baseline, ≥ 50 samples, 15-minute correlation window, 30-minute cooldown, 3 actions/hour. Which flags may ever be disabled automatically is your call.
 
@@ -79,3 +84,9 @@ Open items from automated PR review. They mix v0.5.0 baseline findings and findi
 | Java policy lookup, Maven double test run, `IMFY_GGUF_PATH` not read from settings, version-string drift | misc | Small; batch with the next maintenance PR. |
 
 Fixed in PR #1 after review: SARIF fingerprints (line, snippet and scanner fingerprints; a moved finding is followed, not duplicated), database uniqueness for findings and SBOMs with versioned migrations that archive rather than delete duplicates, Gradle without a wrapper, a changed clone URL no longer fetching the old remote, the remediation lock registry growing per temporary path, the Turing's Hub identity file now being loaded (`spark/services/hub_config.py`), SQLite directory creation, atomic job claim, execution limited to the workspace root, shell-less validation, ecosystem misclassification (npm vs yarn/pnpm, plain `pyproject.toml` vs Poetry), single version source, remediation (causal ordering vs the observation time, strict newest-suspect-only, unreadable-flag recording, locked audit/flag writes, torn-write recovery), CVE stale marking on failed enrichment and atomic cache writes, NAT64/6to4 handling in the SSRF guard, `stays_in_tranc3` validation, full OpenAPI parity test.
+
+## 6. MCP guard: what was measured, and where the idea came from (added with FN-FLEET-GUARD-001)
+
+Tranc3's `src/mcp/payload_scanner.py` (`TRANC3-MCP-SCAN-001`) was the starting point; the Spark version is a rewrite with different behaviour, and Tranc3's file is unchanged. A probe of the Tranc3 scanner found: an injection after 20,000 characters of padding, a zero-width-split word, fullwidth letters, a Cyrillic look-alike letter and an injection in a JSON key all pass as clean; a sentence containing "jailbreak" and a code snippet containing `eval(` are blocked outright; and `handle_rpc()` in `src/mcp/server.py` dispatches without any scan (its only caller is under `archive/`). Details and the patch: `docs/architecture/REPO-SCAN-001.md` section 6.
+
+The tool-definition checks target "tool poisoning" and "rug pull" (a server changing a description after approval). The pattern set is written from the general shape of those attacks; it was not validated against a corpus here.

@@ -1,0 +1,1058 @@
+[
+ {
+  "is_test": false,
+  "lines": 480,
+  "path": "agentAuth.ts",
+  "pid": "PID-INF",
+  "rule": "PR-002",
+  "why": "Identity, OAuth and permissions belong to Infinity (Infinity-One)."
+ },
+ {
+  "is_test": false,
+  "lines": 471,
+  "path": "agentCapabilities.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 268,
+  "path": "agentCollaboration.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 370,
+  "path": "agentMesh.ts",
+  "pid": "PID-HVE",
+  "rule": "PR-004",
+  "why": "Swarm, message transport and the mesh belong to The HIVE."
+ },
+ {
+  "is_test": false,
+  "lines": 560,
+  "path": "agentMonitoring.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 395,
+  "path": "agentOrchestration.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 544,
+  "path": "agentRegistry.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 450,
+  "path": "agentSandbox.ts",
+  "pid": "PID-CRX",
+  "rule": "PR-003",
+  "why": "The Guardian (Security Prime) works through Cryptex; sandboxing is a security control."
+ },
+ {
+  "is_test": false,
+  "lines": 666,
+  "path": "aiIntercommunication.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 279,
+  "path": "aiModelPlayground.ts",
+  "pid": "PID-THB",
+  "rule": "PR-013",
+  "why": "Model access and playground belong to Turing's Hub."
+ },
+ {
+  "is_test": false,
+  "lines": 429,
+  "path": "analyticsAggregationService.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 535,
+  "path": "autoGeneration.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 249,
+  "path": "budgetAlerts.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 511,
+  "path": "bulkImportOrchestrator.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 281,
+  "path": "cardAutoReview.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 473,
+  "path": "codeAnalysis.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 345,
+  "path": "codeReview.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 435,
+  "path": "codeValidator.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 252,
+  "path": "collaboration.ts",
+  "pid": null,
+  "rule": null,
+  "why": "no rule matches this name"
+ },
+ {
+  "is_test": false,
+  "lines": 377,
+  "path": "conversationAnalytics.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 325,
+  "path": "corneliusOrchestrator.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 334,
+  "path": "costOptimization.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 268,
+  "path": "costTracker.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 280,
+  "path": "crossPlatformSync.ts",
+  "pid": "PID-NXS",
+  "rule": "PR-015",
+  "why": "Real-time gateway and cross-platform sync belong to The Nexus."
+ },
+ {
+  "is_test": false,
+  "lines": 269,
+  "path": "customerNotifications.ts",
+  "pid": "PID-ARC",
+  "rule": "PR-012",
+  "why": "Email and notifications delivered to users belong to Arcadia."
+ },
+ {
+  "is_test": false,
+  "lines": 329,
+  "path": "dataProcessor.ts",
+  "pid": null,
+  "rule": null,
+  "why": "no rule matches this name"
+ },
+ {
+  "is_test": false,
+  "lines": 557,
+  "path": "dependencyAnalyzer.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 567,
+  "path": "deploymentAutomation.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 561,
+  "path": "dorisFinancial.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 528,
+  "path": "dorisRevenueAutomation.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 545,
+  "path": "emailService.ts",
+  "pid": "PID-ARC",
+  "rule": "PR-012",
+  "why": "Email and notifications delivered to users belong to Arcadia."
+ },
+ {
+  "is_test": false,
+  "lines": 381,
+  "path": "enhancementsBatch.ts",
+  "pid": null,
+  "rule": null,
+  "why": "no rule matches this name"
+ },
+ {
+  "is_test": false,
+  "lines": 321,
+  "path": "errorCodeService.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 342,
+  "path": "errorLoggingService.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 221,
+  "path": "errorMonitor.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 89,
+  "path": "errorMonitoring.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 81,
+  "path": "estateAwareness.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 377,
+  "path": "financialForecasting.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 315,
+  "path": "flc.ts",
+  "pid": null,
+  "rule": null,
+  "why": "no rule matches this name"
+ },
+ {
+  "is_test": false,
+  "lines": 447,
+  "path": "foundationEnforcement.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 489,
+  "path": "foundationFramework.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 653,
+  "path": "gateComplianceSystem.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 468,
+  "path": "gateExecutor.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 312,
+  "path": "gateReviewService.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 259,
+  "path": "gitAutoCommit.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 454,
+  "path": "gitMirror.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 256,
+  "path": "githubAnalyzer.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 551,
+  "path": "governance.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 1192,
+  "path": "governanceBoard.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 336,
+  "path": "guardianAgent.ts",
+  "pid": "PID-CRX",
+  "rule": "PR-003",
+  "why": "The Guardian (Security Prime) works through Cryptex; sandboxing is a security control."
+ },
+ {
+  "is_test": false,
+  "lines": 520,
+  "path": "guardianEnhanced.ts",
+  "pid": "PID-CRX",
+  "rule": "PR-003",
+  "why": "The Guardian (Security Prime) works through Cryptex; sandboxing is a security control."
+ },
+ {
+  "is_test": false,
+  "lines": 472,
+  "path": "guardianSecurity.ts",
+  "pid": "PID-CRX",
+  "rule": "PR-003",
+  "why": "The Guardian (Security Prime) works through Cryptex; sandboxing is a security control."
+ },
+ {
+  "is_test": false,
+  "lines": 66,
+  "path": "hiveLearning.ts",
+  "pid": "PID-HVE",
+  "rule": "PR-004",
+  "why": "Swarm, message transport and the mesh belong to The HIVE."
+ },
+ {
+  "is_test": false,
+  "lines": 331,
+  "path": "hiveNotifications.ts",
+  "pid": "PID-HVE",
+  "rule": "PR-004",
+  "why": "Swarm, message transport and the mesh belong to The HIVE."
+ },
+ {
+  "is_test": false,
+  "lines": 184,
+  "path": "hiveScanProgress.ts",
+  "pid": "PID-HVE",
+  "rule": "PR-004",
+  "why": "Swarm, message transport and the mesh belong to The HIVE."
+ },
+ {
+  "is_test": false,
+  "lines": 558,
+  "path": "hiveScanner.ts",
+  "pid": "PID-HVE",
+  "rule": "PR-004",
+  "why": "Swarm, message transport and the mesh belong to The HIVE."
+ },
+ {
+  "is_test": false,
+  "lines": 367,
+  "path": "hiveTagging.ts",
+  "pid": "PID-HVE",
+  "rule": "PR-004",
+  "why": "Swarm, message transport and the mesh belong to The HIVE."
+ },
+ {
+  "is_test": false,
+  "lines": 519,
+  "path": "huggingface.ts",
+  "pid": "PID-THB",
+  "rule": "PR-013",
+  "why": "Model access and playground belong to Turing's Hub."
+ },
+ {
+  "is_test": false,
+  "lines": 402,
+  "path": "infinityOAuth.ts",
+  "pid": "PID-INF",
+  "rule": "PR-002",
+  "why": "Identity, OAuth and permissions belong to Infinity (Infinity-One)."
+ },
+ {
+  "is_test": false,
+  "lines": 424,
+  "path": "infinityOneSync.ts",
+  "pid": "PID-INF",
+  "rule": "PR-002",
+  "why": "Identity, OAuth and permissions belong to Infinity (Infinity-One)."
+ },
+ {
+  "is_test": false,
+  "lines": 272,
+  "path": "integrationHealthMonitor.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 444,
+  "path": "knowledgeAbsorption.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 454,
+  "path": "knowledgeBaseService.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 218,
+  "path": "knowledgeSync.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 431,
+  "path": "learningSystem.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 533,
+  "path": "lighthouseCertificate.ts",
+  "pid": "PID-LTH",
+  "rule": "PR-001",
+  "why": "Certificate / identity material belongs to The Lighthouse."
+ },
+ {
+  "is_test": false,
+  "lines": 215,
+  "path": "linearImporter.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 504,
+  "path": "linearIntegration.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 179,
+  "path": "livingDocs.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 401,
+  "path": "livingDocumentation.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 345,
+  "path": "localLLM.ts",
+  "pid": "PID-THB",
+  "rule": "PR-013",
+  "why": "Model access and playground belong to Turing's Hub."
+ },
+ {
+  "is_test": false,
+  "lines": 283,
+  "path": "marketData.ts",
+  "pid": "PID-AEX",
+  "rule": "PR-009",
+  "why": "Trading and the Porter family work belong to the Arcadian Exchange."
+ },
+ {
+  "is_test": false,
+  "lines": 345,
+  "path": "mercuryIntegration.ts",
+  "pid": "PID-AEX",
+  "rule": "PR-009",
+  "why": "Trading and the Porter family work belong to the Arcadian Exchange."
+ },
+ {
+  "is_test": false,
+  "lines": 376,
+  "path": "mercuryTrading.ts",
+  "pid": "PID-AEX",
+  "rule": "PR-009",
+  "why": "Trading and the Porter family work belong to the Arcadian Exchange."
+ },
+ {
+  "is_test": false,
+  "lines": 498,
+  "path": "mergeProbability.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 203,
+  "path": "messageBus.ts",
+  "pid": "PID-HVE",
+  "rule": "PR-004",
+  "why": "Swarm, message transport and the mesh belong to The HIVE."
+ },
+ {
+  "is_test": false,
+  "lines": 594,
+  "path": "missingAIAgents.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 353,
+  "path": "mlOrchestration.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 381,
+  "path": "multiAIResearch.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 442,
+  "path": "nlGateParser.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 493,
+  "path": "normanDataCollection.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 526,
+  "path": "normanDocumentation.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 456,
+  "path": "normanLivingDocs.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 293,
+  "path": "notificationAnalytics.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 255,
+  "path": "notificationDelivery.ts",
+  "pid": "PID-ARC",
+  "rule": "PR-012",
+  "why": "Email and notifications delivered to users belong to Arcadia."
+ },
+ {
+  "is_test": false,
+  "lines": 176,
+  "path": "notionFetcher.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 376,
+  "path": "notionIntegration.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 464,
+  "path": "patternRecognition.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 153,
+  "path": "paymentNotifications.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 282,
+  "path": "performanceProfiler.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 309,
+  "path": "performanceTrends.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 442,
+  "path": "permissionsManager.ts",
+  "pid": "PID-INF",
+  "rule": "PR-002",
+  "why": "Identity, OAuth and permissions belong to Infinity (Infinity-One)."
+ },
+ {
+  "is_test": false,
+  "lines": 1457,
+  "path": "pipelineEngine.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 640,
+  "path": "plmStoryGenerator.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 202,
+  "path": "porterFamilyAlerts.ts",
+  "pid": "PID-AEX",
+  "rule": "PR-009",
+  "why": "Trading and the Porter family work belong to the Arcadian Exchange."
+ },
+ {
+  "is_test": false,
+  "lines": 459,
+  "path": "porterFamilyCrypto.ts",
+  "pid": "PID-AEX",
+  "rule": "PR-009",
+  "why": "Trading and the Porter family work belong to the Arcadian Exchange."
+ },
+ {
+  "is_test": false,
+  "lines": 246,
+  "path": "porterFamilyExport.ts",
+  "pid": "PID-AEX",
+  "rule": "PR-009",
+  "why": "Trading and the Porter family work belong to the Arcadian Exchange."
+ },
+ {
+  "is_test": false,
+  "lines": 239,
+  "path": "porterFamilyTrading.ts",
+  "pid": "PID-AEX",
+  "rule": "PR-009",
+  "why": "Trading and the Porter family work belong to the Arcadian Exchange."
+ },
+ {
+  "is_test": false,
+  "lines": 116,
+  "path": "productIdService.ts",
+  "pid": "PID-ART",
+  "rule": "PR-016",
+  "why": "Versioning and templates belong to The Artifactory."
+ },
+ {
+  "is_test": false,
+  "lines": 537,
+  "path": "professorAthena.ts",
+  "pid": null,
+  "rule": null,
+  "why": "no rule matches this name"
+ },
+ {
+  "is_test": false,
+  "lines": 369,
+  "path": "projectIntelligence.ts",
+  "pid": "PID-DEV",
+  "rule": "PR-005",
+  "why": "Pipelines, git and deployment automation belong to DevOcity (DevOps)."
+ },
+ {
+  "is_test": false,
+  "lines": 487,
+  "path": "reinforcementLearning.ts",
+  "pid": "PID-LUM",
+  "rule": "PR-014",
+  "why": "Core orchestration and learning belong to Luminous (Cornelius MacIntyre)."
+ },
+ {
+  "is_test": false,
+  "lines": 302,
+  "path": "repoDocGenerator.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 448,
+  "path": "reportExport.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 236,
+  "path": "reportScheduler.ts",
+  "pid": "PID-OBS",
+  "rule": "PR-010",
+  "why": "Monitoring, analytics, audit and reporting belong to The Observatory."
+ },
+ {
+  "is_test": false,
+  "lines": 378,
+  "path": "revenueTracking.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 337,
+  "path": "sampleDataService.ts",
+  "pid": null,
+  "rule": null,
+  "why": "no rule matches this name"
+ },
+ {
+  "is_test": false,
+  "lines": 35,
+  "path": "scheduledTypeCheck.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 369,
+  "path": "selfHealing.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 204,
+  "path": "smartTagging.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 367,
+  "path": "startupTemplates.ts",
+  "pid": "PID-ART",
+  "rule": "PR-016",
+  "why": "Versioning and templates belong to The Artifactory."
+ },
+ {
+  "is_test": false,
+  "lines": 489,
+  "path": "storyGenerator.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": true,
+  "lines": 147,
+  "path": "stripePayment.test.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 327,
+  "path": "stripePayment.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 294,
+  "path": "stripeService.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ },
+ {
+  "is_test": false,
+  "lines": 796,
+  "path": "theDr.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 353,
+  "path": "theDrCodeHealing.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 839,
+  "path": "theDrEnhanced.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 497,
+  "path": "theDrSelfHealing.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 623,
+  "path": "theHive.ts",
+  "pid": "PID-HVE",
+  "rule": "PR-004",
+  "why": "Swarm, message transport and the mesh belong to The HIVE."
+ },
+ {
+  "is_test": false,
+  "lines": 511,
+  "path": "trancendosEnforcement.ts",
+  "pid": "PID-TWH",
+  "rule": "PR-007",
+  "why": "Gates, governance and compliance enforcement belong to The Town Hall."
+ },
+ {
+  "is_test": false,
+  "lines": 219,
+  "path": "typeErrorMonitor.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 761,
+  "path": "unifiedNotifications.ts",
+  "pid": "PID-ARC",
+  "rule": "PR-012",
+  "why": "Email and notifications delivered to users belong to Arcadia."
+ },
+ {
+  "is_test": false,
+  "lines": 446,
+  "path": "universalTagging.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 463,
+  "path": "validationAgent.ts",
+  "pid": "PID-LAB",
+  "rule": "PR-006",
+  "why": "Code health, review and repair is The Dr's work in The Lab."
+ },
+ {
+  "is_test": false,
+  "lines": 350,
+  "path": "vectorDatabase.ts",
+  "pid": "PID-LIB",
+  "rule": "PR-011",
+  "why": "Knowledge, documentation and tagging belong to The Library (Knowledge pillar)."
+ },
+ {
+  "is_test": false,
+  "lines": 417,
+  "path": "versionComparisonService.ts",
+  "pid": "PID-ART",
+  "rule": "PR-016",
+  "why": "Versioning and templates belong to The Artifactory."
+ },
+ {
+  "is_test": false,
+  "lines": 261,
+  "path": "versioningSystem.ts",
+  "pid": "PID-ART",
+  "rule": "PR-016",
+  "why": "Versioning and templates belong to The Artifactory."
+ },
+ {
+  "is_test": false,
+  "lines": 13,
+  "path": "vitest.config.ts",
+  "pid": null,
+  "rule": null,
+  "why": "no rule matches this name"
+ },
+ {
+  "is_test": false,
+  "lines": 172,
+  "path": "websocket.ts",
+  "pid": "PID-NXS",
+  "rule": "PR-015",
+  "why": "Real-time gateway and cross-platform sync belong to The Nexus."
+ },
+ {
+  "is_test": false,
+  "lines": 521,
+  "path": "workshopAI.ts",
+  "pid": "PID-WRK",
+  "rule": "PR-017",
+  "why": "The Workshop's own AI."
+ },
+ {
+  "is_test": false,
+  "lines": 430,
+  "path": "zeroCostOptimization.ts",
+  "pid": "PID-RBA",
+  "rule": "PR-008",
+  "why": "Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine)."
+ }
+]

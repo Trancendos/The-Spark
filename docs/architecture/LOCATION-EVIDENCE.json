@@ -1,0 +1,1424 @@
+[
+ {
+  "code_files": 13,
+  "code_loc": 2148,
+  "compose": [
+   "infinity-ai"
+  ],
+  "compose_other": [
+   "infinity-ai"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 16,
+  "kind": "code",
+  "name": "Luminous",
+  "number": 1,
+  "own_tests": 2,
+  "paths": [
+   "workers/infinity-ai"
+  ],
+  "pid": "PID-LUM",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_health.py",
+   "tests/test_p0_metrics_mount.py",
+   "tests/test_worker_bridges.py",
+   "tests/test_worker_mesh_integration.py",
+   "tests/test_workers_p1.py"
+  ],
+  "shared": false,
+  "status": "\ud83d\udd27 Partial",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 408,
+  "compose": [
+   "queue-service"
+  ],
+  "compose_other": [
+   "queue-service"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "The HIVE",
+  "number": 2,
+  "own_tests": 0,
+  "paths": [
+   "workers/queue-service"
+  ],
+  "pid": "PID-HVE",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_estate_lint.py",
+   "tests/test_workers_p3.py"
+  ],
+  "shared": false,
+  "status": "\u2705 Deployed",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 562,
+  "compose": [
+   "infinity-ws"
+  ],
+  "compose_other": [
+   "infinity-ws"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "The Nexus",
+  "number": 3,
+  "own_tests": 0,
+  "paths": [
+   "workers/infinity-ws"
+  ],
+  "pid": "PID-NXS",
+  "repo_tests": [
+   "tests/test_action_backlog.py",
+   "tests/test_all_workers_health.py",
+   "tests/test_cmdb_health_sync.py",
+   "tests/test_estate_lint.py",
+   "tests/test_health.py",
+   "tests/test_health_metadata.py",
+   "tests/test_live_deploy_contract.py",
+   "tests/test_nexus_hub.py",
+   "tests/test_p0_health_syntax.py",
+   "tests/test_p0_metrics_mount.py",
+   "tests/test_workers_p0.py"
+  ],
+  "shared": false,
+  "status": "\ud83d\udd27 Self-hosted",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 15,
+  "code_loc": 3885,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": false,
+  "exists": true,
+  "files": 15,
+  "kind": "code",
+  "name": "The Town Hall",
+  "number": 4,
+  "own_tests": 0,
+  "paths": [
+   "src/townhall"
+  ],
+  "pid": "PID-TWH",
+  "repo_tests": [
+   "tests/test_ci_job_dependencies.py",
+   "tests/test_cir.py",
+   "tests/test_creative_routing.py",
+   "tests/test_safeguarding.py",
+   "tests/test_townhall.py",
+   "tests/test_townhall_itsm.py",
+   "tests/test_townhall_plm.py",
+   "tests/test_townhall_routing.py",
+   "tests/test_validation.py"
+  ],
+  "shared": false,
+  "status": "\u2705 Integrated",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": null,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 3,
+  "code_loc": 350,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": false,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "API Marketplace",
+  "number": 5,
+  "own_tests": 0,
+  "paths": [
+   "src/apimarket"
+  ],
+  "pid": "PID-APM",
+  "repo_tests": [
+   "tests/test_platform_routes.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": null,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 171,
+  "code_loc": 27013,
+  "compose": [],
+  "compose_other": [
+   "web"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 193,
+  "kind": "code",
+  "name": "Arcadia",
+  "number": 6,
+  "own_tests": 1,
+  "paths": [
+   "web"
+  ],
+  "pid": "PID-ARC",
+  "repo_tests": [],
+  "shared": true,
+  "status": "\ud83d\udd27 Partial",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": null,
+   "tests_exist": null
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 662,
+  "compose": [
+   "orders-service"
+  ],
+  "compose_other": [
+   "orders-service"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "Arcadian Exchange",
+  "number": 7,
+  "own_tests": 0,
+  "paths": [
+   "workers/orders-service"
+  ],
+  "pid": "PID-AEX",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_p0_metrics_mount.py",
+   "tests/test_production_readiness_stack.py",
+   "tests/test_workers_p2.py"
+  ],
+  "shared": false,
+  "status": "\u2705 Deployed",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 457,
+  "compose": [
+   "payments-service"
+  ],
+  "compose_other": [
+   "payments-service"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "Royal Bank of Arcadia",
+  "number": 8,
+  "own_tests": 0,
+  "paths": [
+   "workers/payments-service"
+  ],
+  "pid": "PID-RBA",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_backup_service.py",
+   "tests/test_p0_metrics_mount.py",
+   "tests/test_production_readiness_stack.py",
+   "tests/test_workers_p2.py"
+  ],
+  "shared": false,
+  "status": "\u2705 Deployed",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 386,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "The Artifactory",
+  "number": 9,
+  "own_tests": 0,
+  "paths": [
+   "workers/artifactory-service"
+  ],
+  "pid": "PID-ART",
+  "repo_tests": [],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.0
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 444,
+  "compose": [],
+  "compose_other": [
+   "warp-radio"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "Warp Radio",
+  "number": 10,
+  "own_tests": 0,
+  "paths": [
+   "workers/warp-radio"
+  ],
+  "pid": "PID-WRA",
+  "repo_tests": [
+   "tests/test_backup_path_containment.py",
+   "tests/test_cmdb.py",
+   "tests/test_creative_route_deployment.py",
+   "tests/test_vulnerability_census_history.py",
+   "tests/test_warp_radio.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 315,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "Fabulousa",
+  "number": 11,
+  "own_tests": 0,
+  "paths": [
+   "workers/fabulousa-service"
+  ],
+  "pid": "PID-FAB",
+  "repo_tests": [],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.0
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 617,
+  "compose": [],
+  "compose_other": [
+   "imaginarium"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "Imaginarium",
+  "number": 12,
+  "own_tests": 0,
+  "paths": [
+   "workers/imaginarium"
+  ],
+  "pid": "PID-IMG",
+  "repo_tests": [
+   "tests/test_creative_route_deployment.py",
+   "tests/test_flow_wiring.py",
+   "tests/test_imaginarium_fanout.py",
+   "tests/test_shared_resource_routers_auth.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 700,
+  "compose": [],
+  "compose_other": [
+   "sashas-photo-studio"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "Sashas Photo Studio",
+  "number": 13,
+  "own_tests": 0,
+  "paths": [
+   "workers/sashas-photo-studio"
+  ],
+  "pid": "PID-SPS",
+  "repo_tests": [
+   "tests/test_creative_route_deployment.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 1169,
+  "compose": [],
+  "compose_other": [
+   "tateking"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "TateKing",
+  "number": 14,
+  "own_tests": 0,
+  "paths": [
+   "workers/tateking"
+  ],
+  "pid": "PID-TKG",
+  "repo_tests": [
+   "tests/test_creative_route_deployment.py",
+   "tests/test_dvms_dispatch.py",
+   "tests/test_imaginarium_fanout.py",
+   "tests/test_tateking_media_containment.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 524,
+  "compose": [],
+  "compose_other": [
+   "the-studio"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "The Studio",
+  "number": 15,
+  "own_tests": 0,
+  "paths": [
+   "workers/the-studio"
+  ],
+  "pid": "PID-STD",
+  "repo_tests": [
+   "tests/test_creative_route_deployment.py",
+   "tests/test_dvms_dispatch.py",
+   "tests/test_imaginarium_fanout.py",
+   "tests/test_surface_owner.py",
+   "tests/test_vulnerability_census_history.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 7,
+  "code_loc": 1216,
+  "compose": [
+   "tranceflow"
+  ],
+  "compose_other": [
+   "tranceflow"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 9,
+  "kind": "code",
+  "name": "TranceFlow",
+  "number": 16,
+  "own_tests": 0,
+  "paths": [
+   "workers/tranceflow"
+  ],
+  "pid": "PID-TFL",
+  "repo_tests": [
+   "tests/test_creative_route_deployment.py",
+   "tests/test_imaginarium_fanout.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 889,
+  "compose": [
+   "cron-service"
+  ],
+  "compose_other": [
+   "cron-service"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "ChronosSphere",
+  "number": 17,
+  "own_tests": 0,
+  "paths": [
+   "workers/cron-service"
+  ],
+  "pid": "PID-CHR",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_ci_register.py",
+   "tests/test_flow_wiring.py",
+   "tests/test_workers_p3.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 505,
+  "compose": [],
+  "compose_other": [
+   "devocity"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "DevOcity",
+  "number": 18,
+  "own_tests": 0,
+  "paths": [
+   "workers/devocity"
+  ],
+  "pid": "PID-DEV",
+  "repo_tests": [
+   "tests/test_devocity.py",
+   "tests/test_devocity_auth.py",
+   "tests/test_id_registry_alignment.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 504,
+  "compose": [],
+  "compose_other": [
+   "the-dutchy"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "Section 7",
+  "number": 19,
+  "own_tests": 0,
+  "paths": [
+   "workers/the-dutchy"
+  ],
+  "pid": "PID-DUT",
+  "repo_tests": [
+   "tests/test_id_registry_alignment.py",
+   "tests/test_nexus_hub.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 70,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": false,
+  "exists": true,
+  "files": 73,
+  "kind": "code",
+  "name": "The Citadel",
+  "number": 20,
+  "own_tests": 0,
+  "paths": [
+   "deploy"
+  ],
+  "pid": "PID-CTL",
+  "repo_tests": [],
+  "shared": true,
+  "status": "\u2705 Self-hosted",
+  "suggest": {
+   "code_exists": 0.5,
+   "deployed": null,
+   "tests_exist": null
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 5,
+  "code_loc": 678,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": false,
+  "exists": true,
+  "files": 5,
+  "kind": "code",
+  "name": "Think Tank",
+  "number": 21,
+  "own_tests": 0,
+  "paths": [
+   "src/quantum"
+  ],
+  "pid": "PID-TNK",
+  "repo_tests": [
+   "tests/test_basement.py",
+   "tests/test_dependencies.py",
+   "tests/test_full_suite.py",
+   "tests/test_gbrain_pipeline.py",
+   "tests/test_main_enhanced_initialize.py",
+   "tests/test_thinktank_routes.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": null,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 9,
+  "code_loc": 1384,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": false,
+  "exists": true,
+  "files": 59,
+  "kind": "code",
+  "name": "Turing's Hub",
+  "number": 22,
+  "own_tests": 0,
+  "paths": [
+   "src/personality"
+  ],
+  "pid": "PID-THB",
+  "repo_tests": [
+   "tests/test_api.py",
+   "tests/test_dependencies.py",
+   "tests/test_master_unified.py",
+   "tests/test_personality.py",
+   "tests/test_personality_lnn.py",
+   "tests/test_personality_role_resolution.py",
+   "tests/test_relations_personality.py",
+   "tests/test_security_remediation.py",
+   "tests/test_snn_qat.py",
+   "tests/test_spawner_output_containment.py",
+   "tests/test_tranc3_ml.py",
+   "tests/test_turingshub_routes.py",
+   "tests/test_worker_bridges.py"
+  ],
+  "shared": false,
+  "status": "\ud83d\udd27 Partial",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": null,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 3,
+  "code_loc": 848,
+  "compose": [],
+  "compose_other": [
+   "chaos-party"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 5,
+  "kind": "code",
+  "name": "The Chaos Party",
+  "number": 23,
+  "own_tests": 0,
+  "paths": [
+   "workers/chaos-party"
+  ],
+  "pid": "PID-TCP",
+  "repo_tests": [
+   "tests/test_solution_packs.py"
+  ],
+  "shared": false,
+  "status": "\ud83d\udd27 Partial",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 7,
+  "code_loc": 1194,
+  "compose": [
+   "the-grid"
+  ],
+  "compose_other": [
+   "the-grid"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 9,
+  "kind": "code",
+  "name": "The Digital Grid",
+  "number": 24,
+  "own_tests": 0,
+  "paths": [
+   "workers/the-grid"
+  ],
+  "pid": "PID-DGR",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_health.py",
+   "tests/test_platform_routes.py",
+   "tests/test_workers_p2.py",
+   "tests/test_workers_p3.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 1007,
+  "compose": [],
+  "compose_other": [
+   "the-lab"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "The Lab",
+  "number": 25,
+  "own_tests": 0,
+  "paths": [
+   "workers/the-lab"
+  ],
+  "pid": "PID-LAB",
+  "repo_tests": [
+   "tests/test_backup_path_containment.py",
+   "tests/test_ci_register.py",
+   "tests/test_dvms_dependency_graph.py",
+   "tests/test_dvms_dispatch.py",
+   "tests/test_lab_languages.py",
+   "tests/test_surface_owner.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 0,
+  "code_loc": 0,
+  "compose": [],
+  "compose_other": [
+   "forgejo"
+  ],
+  "dockerfile": false,
+  "exists": true,
+  "files": 13,
+  "kind": "config-only",
+  "name": "The Workshop",
+  "number": 26,
+  "own_tests": 0,
+  "paths": [
+   "deploy/forgejo"
+  ],
+  "pid": "PID-WRK",
+  "repo_tests": [],
+  "shared": true,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 0.5,
+   "deployed": null,
+   "tests_exist": null
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 799,
+  "compose": [
+   "files-service"
+  ],
+  "compose_other": [
+   "files-service"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "DocUtari",
+  "number": 27,
+  "own_tests": 0,
+  "paths": [
+   "workers/files-service"
+  ],
+  "pid": "PID-DOC",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_import_time_filesystem.py",
+   "tests/test_workers_p2.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 712,
+  "compose": [],
+  "compose_other": [
+   "the-academy"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "The Academy",
+  "number": 28,
+  "own_tests": 0,
+  "paths": [
+   "workers/the-academy"
+  ],
+  "pid": "PID-ACA",
+  "repo_tests": [
+   "tests/test_academy_badges.py",
+   "tests/test_vulnerability_census_history.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 433,
+  "compose": [],
+  "compose_other": [
+   "the-basement"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "The Basement",
+  "number": 29,
+  "own_tests": 0,
+  "paths": [
+   "workers/basement"
+  ],
+  "pid": "PID-BSM",
+  "repo_tests": [
+   "tests/test_basement.py",
+   "tests/test_basement_promote_route.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 6,
+  "code_loc": 948,
+  "compose": [
+   "library-service"
+  ],
+  "compose_other": [],
+  "dockerfile": true,
+  "exists": true,
+  "files": 8,
+  "kind": "code",
+  "name": "The Library",
+  "number": 30,
+  "own_tests": 0,
+  "paths": [
+   "workers/library-service"
+  ],
+  "pid": "PID-LIB",
+  "repo_tests": [
+   "tests/test_library.py",
+   "tests/test_library_pipeline.py",
+   "tests/test_library_references.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 895,
+  "compose": [
+   "monitoring"
+  ],
+  "compose_other": [
+   "monitoring-service"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "The Observatory",
+  "number": 31,
+  "own_tests": 0,
+  "paths": [
+   "workers/monitoring"
+  ],
+  "pid": "PID-OBS",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_estate_lint.py",
+   "tests/test_live_deploy_contract.py",
+   "tests/test_p0_metrics_mount.py",
+   "tests/test_three_bridges.py",
+   "tests/test_worker_mesh_integration.py",
+   "tests/test_workers_p1.py"
+  ],
+  "shared": false,
+  "status": "\u2705 Self-hosted",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 10,
+  "code_loc": 6065,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": false,
+  "exists": true,
+  "files": 11,
+  "kind": "code",
+  "name": "The Spark",
+  "number": 32,
+  "own_tests": 0,
+  "paths": [
+   "src/mcp"
+  ],
+  "pid": "PID-SPK",
+  "repo_tests": [
+   "tests/test_chaos.py",
+   "tests/test_compatibility.py",
+   "tests/test_compliance.py",
+   "tests/test_gbrain_tools.py",
+   "tests/test_main_enhanced_initialize.py",
+   "tests/test_main_enhanced_think.py",
+   "tests/test_mcp_payload_scanner.py",
+   "tests/test_mcp_rpc_injection_guard.py",
+   "tests/test_penetration.py",
+   "tests/test_phase4_ml_mcp_workflow.py",
+   "tests/test_phase5_agent_orchestration.py",
+   "tests/test_platform_routes.py",
+   "tests/test_sec021_premise_checker.py",
+   "tests/test_shared_client_ip.py",
+   "tests/test_smoke.py",
+   "tests/test_spark_grid_integration.py",
+   "tests/test_uat.py",
+   "tests/test_validation.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": null,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 7,
+  "code_loc": 1081,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": true,
+  "exists": true,
+  "files": 9,
+  "kind": "code",
+  "name": "Cryptex",
+  "number": 33,
+  "own_tests": 0,
+  "paths": [
+   "workers/cryptex"
+  ],
+  "pid": "PID-CRX",
+  "repo_tests": [
+   "tests/test_cryptex.py",
+   "tests/test_cryptex_auth.py",
+   "tests/test_dvms_dispatch.py",
+   "tests/test_id_registry_alignment.py",
+   "tests/test_section7.py",
+   "tests/test_vulnerability_census_history.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 12,
+  "code_loc": 1958,
+  "compose": [
+   "infinity-auth"
+  ],
+  "compose_other": [
+   "infinity-auth"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 14,
+  "kind": "code",
+  "name": "Infinity",
+  "number": 34,
+  "own_tests": 3,
+  "paths": [
+   "workers/infinity-auth"
+  ],
+  "pid": "PID-INF",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_backup_path_containment.py",
+   "tests/test_backup_service.py",
+   "tests/test_health.py",
+   "tests/test_live_deploy_contract.py",
+   "tests/test_p0_health_syntax.py",
+   "tests/test_p0_metrics_mount.py",
+   "tests/test_production_readiness_stack.py",
+   "tests/test_sec020_premise_checker.py",
+   "tests/test_worker_bridges.py",
+   "tests/test_worker_mesh_integration.py",
+   "tests/test_workers_p0.py",
+   "tests/test_workers_p3.py",
+   "tests/test_zero_trust_mfa_header.py"
+  ],
+  "shared": false,
+  "status": "\u2705 Self-hosted",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 247,
+  "compose": [],
+  "compose_other": [],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "The Ice Box",
+  "number": 35,
+  "own_tests": 0,
+  "paths": [
+   "workers/ice-box-service"
+  ],
+  "pid": "PID-ICB",
+  "repo_tests": [
+   "tests/test_ice_box.py",
+   "tests/test_workers_p5.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 0.5,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 337,
+  "compose": [
+   "identity-service"
+  ],
+  "compose_other": [
+   "identity-service"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "The Lighthouse",
+  "number": 36,
+  "own_tests": 0,
+  "paths": [
+   "workers/identity-service"
+  ],
+  "pid": "PID-LTH",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_cmdb_identity.py",
+   "tests/test_workers_p2.py",
+   "tests/test_workers_p3.py"
+  ],
+  "shared": false,
+  "status": "\u2705 Deployed",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 1,
+  "code_loc": 583,
+  "compose": [
+   "infinity-void"
+  ],
+  "compose_other": [
+   "infinity-void"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 3,
+  "kind": "code",
+  "name": "The Void",
+  "number": 37,
+  "own_tests": 0,
+  "paths": [
+   "workers/infinity-void"
+  ],
+  "pid": "PID-VOI",
+  "repo_tests": [
+   "tests/test_all_workers_health.py",
+   "tests/test_id_registry_alignment.py",
+   "tests/test_p0_health_syntax.py",
+   "tests/test_p0_metrics_mount.py",
+   "tests/test_workers_p5.py"
+  ],
+  "shared": false,
+  "status": "\ud83d\udd27 Migrating",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 417,
+  "compose": [],
+  "compose_other": [
+   "warp-tunnel"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "The Warp Tunnel",
+  "number": 38,
+  "own_tests": 0,
+  "paths": [
+   "workers/warp-tunnel"
+  ],
+  "pid": "PID-WTP",
+  "repo_tests": [],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.0
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 709,
+  "compose": [],
+  "compose_other": [
+   "imind"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "I-Mind",
+  "number": 39,
+  "own_tests": 0,
+  "paths": [
+   "workers/imind"
+  ],
+  "pid": "PID-IMD",
+  "repo_tests": [
+   "tests/test_imind.py",
+   "tests/test_safeguarding.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 683,
+  "compose": [],
+  "compose_other": [
+   "resonate"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "Resonate",
+  "number": 40,
+  "own_tests": 0,
+  "paths": [
+   "workers/resonate"
+  ],
+  "pid": "PID-RES",
+  "repo_tests": [
+   "tests/test_resonate_escalation.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 456,
+  "compose": [],
+  "compose_other": [
+   "tranquility"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "Tranquility",
+  "number": 41,
+  "own_tests": 0,
+  "paths": [
+   "workers/tranquility"
+  ],
+  "pid": "PID-TRQ",
+  "repo_tests": [
+   "tests/test_tranquility_taimra_auth.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 7,
+  "code_loc": 1415,
+  "compose": [
+   "vrar3d"
+  ],
+  "compose_other": [
+   "vrar3d"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 10,
+  "kind": "code",
+  "name": "VRAR3D",
+  "number": 42,
+  "own_tests": 0,
+  "paths": [
+   "workers/vrar3d"
+  ],
+  "pid": "PID-VR3",
+  "repo_tests": [
+   "tests/test_otel_lockstep.py",
+   "tests/test_vrar3d_viewer.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.5,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ },
+ {
+  "code_files": 2,
+  "code_loc": 477,
+  "compose": [],
+  "compose_other": [
+   "taimra"
+  ],
+  "dockerfile": true,
+  "exists": true,
+  "files": 4,
+  "kind": "code",
+  "name": "tAimra",
+  "number": 43,
+  "own_tests": 0,
+  "paths": [
+   "workers/taimra"
+  ],
+  "pid": "PID-TMR",
+  "repo_tests": [
+   "tests/test_tranquility_taimra_auth.py"
+  ],
+  "shared": false,
+  "status": "\u2705 In repo",
+  "suggest": {
+   "code_exists": 1.0,
+   "deployed": 0.0,
+   "tests_exist": 0.5
+  },
+  "unreadable": 0
+ }
+]
