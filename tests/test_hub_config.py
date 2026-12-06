@@ -80,3 +80,13 @@ def _write(tmp_path, text):
 def test_invalid_hub_config_raises_typed_error(tmp_path, body):
     with _pytest.raises(_Err):
         _load(_write(tmp_path, body))
+
+
+def test_blueprint_built_in_code_rejects_unknown_autonomy_and_policy():
+    from spark.services.turings_hub import AIIdentityBlueprint
+
+    with pytest.raises(ValueError, match="autonomy"):
+        AIIdentityBlueprint(id="a", display_name="A", role="r", autonomy="root")
+    with pytest.raises(ValueError, match="provider_policy"):
+        AIIdentityBlueprint(id="a", display_name="A", role="r", provider_policy="anything")
+    assert AIIdentityBlueprint(id="a", display_name="A", role="r", autonomy="observe").autonomy == "observe"

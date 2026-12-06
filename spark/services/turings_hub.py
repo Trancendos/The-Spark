@@ -47,6 +47,10 @@ class ProviderSpec:
     aliases: tuple[str, ...] = ()
 
 
+AUTONOMY_LEVELS = ("observe", "propose", "constrained_execute", "approved_execute")  # names from config/governance.yaml
+PROVIDER_POLICIES = ("local_first", "local_only", "cloud_allowed")
+
+
 @dataclass(frozen=True)
 class AIIdentityBlueprint:
     id: str
@@ -59,6 +63,14 @@ class AIIdentityBlueprint:
     provider_policy: str = "local_first"
     memory_scope: str = "profile"
     traits: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # Validated here, not only in the config loader, so an identity built in code cannot carry a level or policy
+        # that governance does not define.
+        if self.autonomy not in AUTONOMY_LEVELS:
+            raise ValueError(f"autonomy must be one of {AUTONOMY_LEVELS}")
+        if self.provider_policy not in PROVIDER_POLICIES:
+            raise ValueError(f"provider_policy must be one of {PROVIDER_POLICIES}")
 
     @property
     def fingerprint(self) -> str:

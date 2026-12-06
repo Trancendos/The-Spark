@@ -12,14 +12,12 @@ from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any
 
-from spark.services.turings_hub import AIIdentityBlueprint, CapabilityProfile
+from spark.services.turings_hub import AUTONOMY_LEVELS, PROVIDER_POLICIES, AIIdentityBlueprint, CapabilityProfile
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL_PATH = ROOT / "config" / "turings-hub.yaml"
 EXAMPLE_PATH = ROOT / "config" / "turings-hub.example.yaml"
 
-AUTONOMY_LEVELS = ("observe", "propose", "constrained_execute", "approved_execute")
-PROVIDER_POLICIES = ("local_first", "local_only", "cloud_allowed")
 KNOWN_CAPABILITIES = {f.name for f in fields(CapabilityProfile)}
 _IDENTITY_FIELDS = {f.name for f in fields(AIIdentityBlueprint)}
 _TUPLE_FIELDS = ("domains", "preferred_capabilities")
