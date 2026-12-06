@@ -104,3 +104,11 @@ def test_the_shipped_claims_file_is_valid():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     claims = vs.load_claims(os.path.join(here, "config/scan-claims.json"))
     assert len(claims) >= 15
+
+
+def test_a_path_the_os_refuses_to_stat_is_skipped_not_passed(tmp_path, monkeypatch):
+    def boom(_):
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(vs.os.path, "exists", boom)
+    assert run(tmp_path, {"type": "path_exists", "path": "anything"}).status == "SKIP"

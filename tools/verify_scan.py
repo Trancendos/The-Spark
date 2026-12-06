@@ -50,6 +50,14 @@ def _read(path: str) -> str | None:
         return None
 
 
+def _exists(path: str) -> bool:
+    """True if the path exists; an unreadable path is reported as absent (the claim then SKIPs, never passes)."""
+    try:
+        return os.path.exists(path)
+    except OSError:
+        return False
+
+
 def _resolve(claim: dict, key: str, base: str, spark: str) -> str:
     raw = claim[key]
     return os.path.join(spark, raw[len("spark:"):]) if raw.startswith("spark:") else os.path.join(base, raw)
@@ -82,7 +90,7 @@ def run_claim(claim: dict, base: str, spark: str) -> Result:
             return Result(cid, "SKIP", f"git unavailable: {type(exc).__name__}")
         return Result(cid, "PASS" if proc.returncode == 0 else "FAIL", "applies cleanly" if proc.returncode == 0 else proc.stderr.strip()[:120])
     path = _resolve(claim, "path", base, spark)
-    if not os.path.exists(path):
+    if not _exists(path):
         return Result(cid, "SKIP", f"not checked out: {claim['path']}")
     if kind == "path_exists":
         return Result(cid, "PASS", "present")
