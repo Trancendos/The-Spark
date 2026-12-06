@@ -1,6 +1,6 @@
-name: Impfy
+name: Imfy
 format: GGUF
-path: models/impfy.gguf
+path: models/imfy.gguf
 runtime: llama.cpp
 endpoint: http://127.0.0.1:8080/v1
 policy:

@@ -159,7 +159,7 @@
         "next_step": "Owner has not yet given an amount, unit or which benefit is used. Until then no figure is recorded. Google Cloud itself must be zero cost (no billed Google Cloud resources); the subscription is replaced by local/offline capability as the platform matures.",
         "options": [
           "If storage is the driver: keep estate documents as git-tracked markdown (Forgejo or GitHub free), copying rather than deleting, and shrink Drive to the free allowance.",
-          "If the AI features are the driver: use the local, offline Impfy/llama.cpp path already in this repo for estate work.",
+          "If the AI features are the driver: use the local, offline Imfy/llama.cpp path already in this repo for estate work.",
           "Downgrading or cancelling the subscription is an owner action in the Google account; the assistant cannot do it."
         ],
         "owner_statement": "2026-12-05: if this means Google Cloud, it must be zero cost. If it means the Google AI subscription, the owner expects this platform, once complete, to deliver the saving. No amount or unit has been given."

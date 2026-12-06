@@ -10,7 +10,7 @@ from spark import __version__
 from spark.core.config import settings
 from spark.core.db import get_db
 from spark.models.entities import Repository, Finding, WorkItem, ImmunityRule, AvatarAsset, EmbodiedSession
-from spark.ai.impfy import ImpfyClient
+from spark.ai.imfy import ImfyClient
 from spark.services.immunity import build_immunity_rule
 from spark.ai.runtime import GGUFLocalRuntime
 from spark.scanners.builtin import capabilities
@@ -25,7 +25,7 @@ from spark.services.workspace import WorkspaceManager
 router = APIRouter()
 
 
-class ImpfyRequest(BaseModel):
+class ImfyRequest(BaseModel):
     prompt: str
     context: str = ""
 
@@ -50,7 +50,7 @@ class ValidateRequest(BaseModel):
 
 @router.get("/health")
 def health():
-    return {"service": "The Spark", "ai": "Impfy", "status": "ok", "version": __version__}
+    return {"service": "The Spark", "ai": "Imfy", "status": "ok", "version": __version__}
 
 
 @router.get("/estate")
@@ -125,11 +125,13 @@ def prepare_workspace(req: WorkspaceRequest, db: Session = Depends(get_db)):
     repo = db.query(Repository).filter(Repository.full_name == req.full_name).one_or_none()
     if not repo or not repo.clone_url:
         raise HTTPException(404, "Repository not found or clone URL unavailable")
+    full_name, clone_url, default_branch = repo.full_name, repo.clone_url, repo.default_branch
+    db.rollback()  # end the read transaction: BEGIN IMMEDIATE holds the SQLite write lock until then, and Git can be slow
     try:
         manager = WorkspaceManager()
-        ws = manager.clone_or_refresh(repo.full_name, repo.clone_url, repo.default_branch)
+        ws = manager.clone_or_refresh(full_name, clone_url, default_branch)
         result = {
-            "repository": repo.full_name,
+            "repository": full_name,
             "workspace": str(ws.path),
             "ecosystems": detect_ecosystems(ws.path),
             "validation_plan": validation_plan(ws.path),
@@ -176,12 +178,12 @@ def kanban(db: Session = Depends(get_db)):
     return board
 
 
-@router.post("/impfy/chat")
-async def impfy_chat(req: ImpfyRequest):
+@router.post("/imfy/chat")
+async def imfy_chat(req: ImfyRequest):
     try:
-        answer = await ImpfyClient().chat(req.prompt, req.context)
+        answer = await ImfyClient().chat(req.prompt, req.context)
     except Exception as exc:
-        raise HTTPException(503, f"Impfy runtime unavailable: {exc}")
+        raise HTTPException(503, f"Imfy runtime unavailable: {exc}")
     return {"answer": answer}
 
 
@@ -198,8 +200,8 @@ def create_immunity(req: ImmunityRequest, db: Session = Depends(get_db)):
     return {"id": rule.id, "fingerprint": rule.fingerprint, "existing": False}
 
 
-@router.get("/impfy/status")
-def impfy_status():
+@router.get("/imfy/status")
+def imfy_status():
     return GGUFLocalRuntime().status()
 
 

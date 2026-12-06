@@ -20,12 +20,12 @@ def _sha256(path: Path) -> str | None:
 
 
 def generate_ai_bom(model_path: str | None = None, skills: list[dict] | None = None) -> dict:
-    path = Path(model_path or getattr(settings, "impfy_gguf_path", "./models/impfy.gguf"))
+    path = Path(model_path or getattr(settings, "imfy_gguf_path", "./models/imfy.gguf"))
     model_hash = _sha256(path)
     components = [{
         "type": "machine-learning-model",
-        "bom-ref": "impfy:gguf",
-        "name": "Impfy",
+        "bom-ref": "imfy:gguf",
+        "name": "Imfy",
         "version": "local",
         "hashes": ([{"alg": "SHA-256", "content": model_hash}] if model_hash else []),
         "properties": [
@@ -35,18 +35,18 @@ def generate_ai_bom(model_path: str | None = None, skills: list[dict] | None = N
         ],
     }, {
         "type": "application",
-        "bom-ref": "impfy:runtime",
+        "bom-ref": "imfy:runtime",
         "name": "llama.cpp compatible runtime",
         "version": "external-local-runtime",
     }]
     for skill in skills or []:
         components.append({
-            "type": "application", "bom-ref": f"impfy:skill:{skill.get('id', skill.get('name','unknown'))}",
+            "type": "application", "bom-ref": f"imfy:skill:{skill.get('id', skill.get('name','unknown'))}",
             "name": skill.get("name", skill.get("id", "Unnamed skill")), "version": str(skill.get("version", "1")),
             "properties": [{"name": "spark:ai:skill-permissions", "value": ",".join(skill.get("permissions", []))}],
         })
     return {
         "bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
-        "metadata": {"timestamp": datetime.now(UTC).isoformat(), "component": {"type": "application", "name": "The Spark / Impfy"}},
+        "metadata": {"timestamp": datetime.now(UTC).isoformat(), "component": {"type": "application", "name": "The Spark / Imfy"}},
         "components": components,
     }

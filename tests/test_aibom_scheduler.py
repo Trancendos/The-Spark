@@ -7,7 +7,7 @@ from spark.services.scheduler import enqueue, claim_next
 
 def test_ai_bom_marks_missing_model_without_inventing_provenance(tmp_path):
     doc = generate_ai_bom(str(tmp_path / "missing.gguf"), skills=[{"id": "repair", "permissions": ["workspace:write"]}])
-    model = next(x for x in doc["components"] if x["bom-ref"] == "impfy:gguf")
+    model = next(x for x in doc["components"] if x["bom-ref"] == "imfy:gguf")
     props = {x["name"]: x["value"] for x in model["properties"]}
     assert props["spark:ai:present"] == "false"
     assert model["hashes"] == []

@@ -10,7 +10,7 @@ run_migrations(engine)  # adds columns/unique indexes that create_all cannot add
 
 app = FastAPI(
     title="The Spark",
-    description="Autonomous Engineering Intelligence, Turing's Hub multi-AI fabric, Repair & Assurance Centre powered by Impfy",
+    description="Autonomous Engineering Intelligence, Turing's Hub multi-AI fabric, Repair & Assurance Centre powered by Imfy",
     version="0.6.0",
 )
 app.include_router(router, prefix="/api")

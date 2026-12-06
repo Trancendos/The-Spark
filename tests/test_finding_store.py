@@ -299,3 +299,43 @@ def test_seen_count_is_incremented_in_the_database(db):
     store_findings(db, 1, parse_sarif(_doc(_result(line=10))))
     store_findings(db, 1, parse_sarif(_doc(_result(line=10))))
     assert db.query(Finding).one().seen_count == 3
+
+
+def test_prepare_workspace_releases_the_database_transaction_before_git_work(tmp_path, monkeypatch):
+    """BEGIN IMMEDIATE holds SQLite's write lock for the whole transaction, so the read must end before a slow clone."""
+    from fastapi.testclient import TestClient
+    from sqlalchemy.pool import StaticPool
+
+    from spark.api import routes
+    from spark.core.db import get_db
+    from spark.main import app
+
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    run_migrations(engine)
+    maker = sessionmaker(bind=engine)
+    with maker() as s:
+        s.add(Repository(full_name="o/r", clone_url="https://example.com/o/r.git"))
+        s.commit()
+    seen = {}
+    session = maker()
+
+    def override():
+        yield session
+
+    class FakeManager:
+        def clone_or_refresh(self, full_name, clone_url, branch):
+            seen["in_transaction"] = session.in_transaction()
+            seen["args"] = (full_name, clone_url, branch)
+            return type("WS", (), {"path": tmp_path})()
+
+    monkeypatch.setattr(routes, "WorkspaceManager", FakeManager)
+    app.dependency_overrides[get_db] = override
+    try:
+        r = TestClient(app).post("/api/workspaces", json={"full_name": "o/r"})
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        session.close()
+    assert r.status_code == 200, r.text
+    assert seen["in_transaction"] is False
+    assert seen["args"] == ("o/r", "https://example.com/o/r.git", "main")

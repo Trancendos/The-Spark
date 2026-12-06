@@ -110,3 +110,15 @@ def test_report_marks_handlers_that_no_test_ran(tmp_path):
     cov.write_text(json.dumps({"files": {str(src): {"executed_lines": [1, 2, 3, 5]}}}), encoding="utf-8")
     out = subprocess.run([sys.executable, "-I", "tools/io_site_report.py", "--coverage", str(cov), str(src)], capture_output=True, text=True)
     assert "| yes |" in out.stdout
+
+
+def test_subprocess_run_guarded_by_timeout_expired_is_covered(tmp_path):
+    rc, out = _run(tmp_path, """
+        import subprocess
+        def f():
+            try:
+                subprocess.run(["true"], timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
+    """)
+    assert rc == 0 and ": 1 I/O sites" in out

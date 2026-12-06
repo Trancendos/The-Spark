@@ -29,7 +29,7 @@ flowchart LR
 
 **Identity is not a model.** An identity is a portable definition containing role, behavioural contract, domain focus, avatar, memory policy, skills and autonomy. A provider/model is only a runtime selected for a task.
 
-This means Cornelius, Impfy, and the planned 40+ identities can move between local GGUF, Tranc3-native models, Claude, Gemini, Grok, DeepSeek, Qwen, OpenAI, OpenRouter or future providers without rewriting the identity.
+This means Cornelius, Imfy, and the planned 40+ identities can move between local GGUF, Tranc3-native models, Claude, Gemini, Grok, DeepSeek, Qwen, OpenAI, OpenRouter or future providers without rewriting the identity.
 
 ## Portability contract
 

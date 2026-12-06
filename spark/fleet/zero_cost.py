@@ -45,8 +45,13 @@ def _read_json(path: Path, what: str):
 
 def load_inventory(path: Path | str | None = None) -> dict:
     doc = _read_json(path or DEFAULT_INVENTORY, "inventory")
-    if not isinstance(doc, dict) or not isinstance(doc.get("solutions"), list) or not isinstance(doc.get("policy"), dict):
-        raise ZeroCostConfigError("inventory needs 'policy' and 'solutions'")
+    if (
+        not isinstance(doc, dict)
+        or not isinstance(doc.get("solutions"), list)
+        or not all(isinstance(x, dict) for x in doc["solutions"])
+        or not isinstance(doc.get("policy"), dict)
+    ):
+        raise ZeroCostConfigError("inventory needs 'policy' and 'solutions' (a list of objects)")
     return doc
 
 

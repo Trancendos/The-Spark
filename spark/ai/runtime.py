@@ -7,7 +7,7 @@ from pathlib import Path
 
 class GGUFLocalRuntime:
     def __init__(self, model_path: str | None = None, port: int = 8080):
-        self.model_path = Path(model_path or os.getenv("IMPFY_GGUF_PATH", "models/impfy.gguf"))
+        self.model_path = Path(model_path or os.getenv("IMFY_GGUF_PATH", "models/imfy.gguf"))
         self.port = port
         self.process: subprocess.Popen | None = None
 

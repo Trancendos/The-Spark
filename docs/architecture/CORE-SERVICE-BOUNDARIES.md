@@ -18,7 +18,7 @@ in the test suite and can be called from a local git hook.
 ## Domains
 
 `core` (config, db, models) ← `scanners` ← `analysis` (scanning, risk, ingestion, patterns, scheduler …);
-`ai` (Impfy); `hub` (Turing's Hub, model router, providers, portable envelope); `embodiment` (avatar pipeline,
+`ai` (Imfy); `hub` (Turing's Hub, model router, providers, portable envelope); `embodiment` (avatar pipeline,
 embodied AI); `fleet`, `governance` (stdlib-only, import nothing from Spark); `api*`; `web`.
 
 ## Honest assessment of the starting point

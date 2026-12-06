@@ -178,3 +178,19 @@ def test_io_check_tool_reports_unreadable_files_and_exit_codes(tmp_path):
     wrapped.write_text("def f(p):\n    try:\n        return open(p).read()\n    except OSError:\n        return ''\n", encoding="utf-8")
     ok = subprocess.run([sys.executable, "-I", str(tool), str(wrapped)], capture_output=True, text=True)
     assert ok.returncode == 0 and "0 uncovered" in ok.stdout
+
+
+def test_tracker_with_a_non_object_entry_raises_the_typed_error(tmp_path):
+    p = tmp_path / "t.json"
+    p.write_text(json.dumps({"policy": {}, "entries": ["not-an-object"]}), encoding="utf-8")
+    with pytest.raises(dt_mod.TrackerError, match="list of objects"):
+        dt_mod._load_json(p)
+
+
+def test_null_required_field_and_null_verified_on_are_reported_not_crashes():
+    d = copy.deepcopy(DOC)
+    entry(d, "httpx")["fallback"] = None
+    entry(d, "httpx")["verified_on"] = None
+    errors, _ = run(d)
+    assert any("httpx" in e and "missing 'fallback'" in e for e in errors)
+    assert any("httpx" in e and "verified_on is not an ISO date" in e for e in errors)

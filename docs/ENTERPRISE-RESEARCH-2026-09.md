@@ -54,7 +54,7 @@ AI discovery directories such as There's An AI For That and Oceans of AI are use
 - Add policy-as-code authorization for autonomous actions.
 - Add forge-specific PR/MR writers for GitHub, GitLab and Bitbucket.
 - Add event-independent scheduler/worker so scanning does not depend on GitHub Actions.
-- Add an Impfy research/tool-evaluation skill that can nominate new OSS integrations but cannot self-authorize them.
+- Add an Imfy research/tool-evaluation skill that can nominate new OSS integrations but cannot self-authorize them.
 
 ## Additional enterprise and open-source findings
 
@@ -82,6 +82,6 @@ Scorecard provides open-source repository-health checks and supports GitLab as w
 2. **Root-Cause Clusters** — map many findings to one upstream remediation choke point.
 3. **AI Bill of Materials** — inventory GGUF models, inference runtimes, prompts/skills, MCP servers, agent tools and their provenance.
 4. **Software Factory Posture** — assess repository configuration, branch protections, CI/CD trust, release signing, dependency automation and secret controls separately from code vulnerabilities.
-5. **Trusted Catalog** — approve dependencies/tools/models against licence, provenance, maintenance, privacy, security and cost policy before Impfy may use them.
+5. **Trusted Catalog** — approve dependencies/tools/models against licence, provenance, maintenance, privacy, security and cost policy before Imfy may use them.
 6. **Continuous SBOM Re-evaluation** — advisory changes re-score stored SBOMs without rerunning repository builds.
 7. **Evidence provenance** — scanner/tool version, timestamp, commit SHA, freshness and completeness attached to every finding and score.

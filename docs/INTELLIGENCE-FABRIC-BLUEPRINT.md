@@ -24,7 +24,7 @@ flowchart LR
   P --> PF[Probability Factors]
   PF --> L[Logic Cores]
   L --> FM[Foresight Mainframe]
-  FM --> I[Impfy Skill Orchestrator]
+  FM --> I[Imfy Skill Orchestrator]
   I --> W[Isolated Repair Worktree]
   W --> V[Deterministic Validation]
   V --> G[Governance / Kanban]

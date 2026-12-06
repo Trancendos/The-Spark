@@ -12,7 +12,7 @@ flowchart LR
   C --> D[Blender cleanup + Rigify]
   D --> E[VRM/GLB + blendshapes]
   MIC[Microphone] --> STT[whisper.cpp]
-  STT --> LLM[Impfy / llama.cpp GGUF]
+  STT --> LLM[Imfy / llama.cpp GGUF]
   LLM --> TTS[Kokoro / authorised OpenVoice]
   TTS --> FACE[Audio2Face-3D / viseme fallback]
   FACE --> E

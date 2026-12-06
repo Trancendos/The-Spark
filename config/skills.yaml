@@ -1,54 +1,54 @@
 skills:
   - id: estate.discovery
-    agent: Impfy Scout
+    agent: Imfy Scout
     autonomy: observe
     purpose: Inventory repositories, languages, build systems and dependency managers.
   - id: security.triage
-    agent: Impfy Security Analyst
+    agent: Imfy Security Analyst
     autonomy: propose
     purpose: Correlate scanner findings and remove duplicate noise.
   - id: dependency.plan
-    agent: Impfy Dependency Analyst
+    agent: Imfy Dependency Analyst
     autonomy: propose
     purpose: Determine minimum-risk dependency upgrade paths.
   - id: repair.plan
-    agent: Impfy Repair Planner
+    agent: Imfy Repair Planner
     autonomy: propose
     purpose: Produce evidence-based candidate repair plans.
   - id: repair.validate
-    agent: Impfy Validation Agent
+    agent: Imfy Validation Agent
     autonomy: constrained_execute
     purpose: Validate candidate repairs with deterministic gates.
   - id: immunity.generate
-    agent: Impfy Immunity Builder
+    agent: Imfy Immunity Builder
     autonomy: propose
     purpose: Turn resolved root causes into reusable preventative controls.
   - id: proactive.trends
-    agent: Impfy Trend Analyst
+    agent: Imfy Trend Analyst
     autonomy: observe
     purpose: Build historical trend vectors, drift signals and systemic recurrence indicators across the estate.
   - id: probability.assess
-    agent: Impfy Probability Analyst
+    agent: Imfy Probability Analyst
     autonomy: constrained_execute
     purpose: Calculate likelihood from reachability, EPSS, KEV, runtime exposure, criticality and recurrence without conflating likelihood with impact.
   - id: logic.validate
-    agent: Impfy Logic Core
+    agent: Imfy Logic Core
     autonomy: constrained_execute
     purpose: Corroborate evidence, expose caveats and issue an accuracy rating before intelligence can enter foresight decisions.
   - id: foresight.project
-    agent: Impfy Foresight Analyst
+    agent: Imfy Foresight Analyst
     autonomy: propose
     purpose: Combine validated probability, impact, trends and horizon into auditable forecasts and prevention targets.
   - id: supplychain.sbom
-    agent: Impfy Supply Chain Analyst
+    agent: Imfy Supply Chain Analyst
     autonomy: constrained_execute
     purpose: Normalize CycloneDX inventories and enable advisory re-evaluation without repeated repository cloning.
   - id: ai.aibom
-    agent: Impfy AI Governance Analyst
+    agent: Imfy AI Governance Analyst
     autonomy: constrained_execute
     purpose: Inventory GGUF models, runtimes and skills using CycloneDX-compatible AI/ML BOM structures.
   - id: scheduler.orchestrate
-    agent: Impfy Operations Controller
+    agent: Imfy Operations Controller
     autonomy: constrained_execute
     purpose: Queue estate sync, scanning, advisory, foresight, repair and validation jobs independently of forge CI systems.
   - id: avatar.identity.capture
@@ -70,7 +70,7 @@ skills:
   - id: avatar.embodied.orchestrate
     agent: Cornelius Embodiment Controller
     autonomy: constrained_execute
-    purpose: Coordinate STT, Impfy reasoning, TTS, animation and allowlisted Spark tools with observable state transitions.
+    purpose: Coordinate STT, Imfy reasoning, TTS, animation and allowlisted Spark tools with observable state transitions.
   - id: hub.identity.define
     agent: Turing Identity Architect
     autonomy: propose
@@ -97,10 +97,10 @@ skills:
     purpose: Generate and validate reusable manifests for the planned 40+ AI identities from the common skills and governance matrix.
 
   - id: fleet.cmdb-audit
-    agent: Impfy CMDB Auditor
+    agent: Imfy CMDB Auditor
     autonomy: observe
     purpose: Audit the Tranc3 EA workbook for CMDB integrity (SKILL skills/fleet/tranc3-cmdb-audit).
   - id: fleet.flag-remediation
-    agent: Impfy Remediation Planner
+    agent: Imfy Remediation Planner
     autonomy: propose
     purpose: Correlate error spikes with recent flag changes and propose a rollback (SKILL skills/fleet/tranc3-auto-remediate).

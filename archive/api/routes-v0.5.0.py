@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from spark.core.db import get_db
 from spark.models.entities import Repository, Finding, WorkItem, ImmunityRule, AvatarAsset, EmbodiedSession
-from spark.ai.impfy import ImpfyClient
+from spark.ai.imfy import ImfyClient
 from spark.services.immunity import build_immunity_rule
 from spark.ai.runtime import GGUFLocalRuntime
 from spark.scanners.builtin import capabilities
@@ -22,7 +22,7 @@ from spark.services.workspace import WorkspaceManager
 router = APIRouter()
 
 
-class ImpfyRequest(BaseModel):
+class ImfyRequest(BaseModel):
     prompt: str
     context: str = ""
 
@@ -47,7 +47,7 @@ class ValidateRequest(BaseModel):
 
 @router.get("/health")
 def health():
-    return {"service": "The Spark", "ai": "Impfy", "status": "ok", "version": "0.5.0"}
+    return {"service": "The Spark", "ai": "Imfy", "status": "ok", "version": "0.5.0"}
 
 
 @router.get("/estate")
@@ -170,12 +170,12 @@ def kanban(db: Session = Depends(get_db)):
     return board
 
 
-@router.post("/impfy/chat")
-async def impfy_chat(req: ImpfyRequest):
+@router.post("/imfy/chat")
+async def imfy_chat(req: ImfyRequest):
     try:
-        answer = await ImpfyClient().chat(req.prompt, req.context)
+        answer = await ImfyClient().chat(req.prompt, req.context)
     except Exception as exc:
-        raise HTTPException(503, f"Impfy runtime unavailable: {exc}")
+        raise HTTPException(503, f"Imfy runtime unavailable: {exc}")
     return {"answer": answer}
 
 
@@ -192,8 +192,8 @@ def create_immunity(req: ImmunityRequest, db: Session = Depends(get_db)):
     return {"id": rule.id, "fingerprint": rule.fingerprint, "existing": False}
 
 
-@router.get("/impfy/status")
-def impfy_status():
+@router.get("/imfy/status")
+def imfy_status():
     return GGUFLocalRuntime().status()
 
 

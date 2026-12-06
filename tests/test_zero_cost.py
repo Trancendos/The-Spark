@@ -162,3 +162,10 @@ def test_owner_stated_free_is_accepted_with_a_warning():
 def test_strict_mode_fails_while_any_paid_item_or_unverified_plan_remains():
     assert zc.main([]) == 0
     assert zc.main(["--strict"]) == 1
+
+
+def test_inventory_with_a_non_object_solution_raises_the_typed_error(tmp_path):
+    p = tmp_path / "inv.json"
+    p.write_text(json.dumps({"policy": {}, "solutions": ["not-an-object"]}), encoding="utf-8")
+    with pytest.raises(zc.ZeroCostConfigError, match="list of objects"):
+        zc.load_inventory(p)

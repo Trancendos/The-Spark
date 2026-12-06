@@ -39,8 +39,13 @@ def _load_json(path: Path) -> dict:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         raise TrackerError(f"cannot read tracker {path.name}: {type(exc).__name__}") from None
-    if not isinstance(doc, dict) or not isinstance(doc.get("entries"), list) or not isinstance(doc.get("policy"), dict):
-        raise TrackerError(f"tracker {path.name} needs 'policy' and 'entries'")
+    if (
+        not isinstance(doc, dict)
+        or not isinstance(doc.get("entries"), list)
+        or not all(isinstance(x, dict) for x in doc["entries"])
+        or not isinstance(doc.get("policy"), dict)
+    ):
+        raise TrackerError(f"tracker {path.name} needs 'policy' and 'entries' (a list of objects)")
     return doc
 
 
@@ -80,7 +85,7 @@ def validate(doc: dict, declared: set[str], today: dt.date) -> tuple[list[str], 
     for e in entries:
         who = f"{e.get('id', '?')} {e.get('name', '?')}"
         for field in REQUIRED:
-            if not str(e.get(field, "")).strip() and not (field == "licence_spdx" and e.get("status") == "rejected"):
+            if not (isinstance(e.get(field), str) and e[field].strip()) and not (field == "licence_spdx" and e.get("status") == "rejected"):
                 errors.append(f"{who}: missing '{field}'")
         status = e.get("status")
         if status not in STATUSES:
@@ -100,7 +105,7 @@ def validate(doc: dict, declared: set[str], today: dt.date) -> tuple[list[str], 
             errors.append(f"{who}: licence '{lic}' is not on the allowed list")
         try:
             age = (today - dt.date.fromisoformat(e.get("verified_on", ""))).days
-        except ValueError:
+        except (TypeError, ValueError):
             errors.append(f"{who}: verified_on is not an ISO date")
         else:
             if age > max_age:

@@ -39,7 +39,7 @@ def plan_turn(session_id: str, input_mode: str = "voice", allow_tools: bool = Fa
         states.append(EmbodiedState.LISTENING.value)
         ops.append({"op": "stt", "engine": "whisper.cpp", "requires": ["microphone_consent"]})
     states.append(EmbodiedState.THINKING.value)
-    ops.append({"op": "reason", "engine": "Impfy/llama.cpp", "tool_access": "allowlisted" if allow_tools else "none"})
+    ops.append({"op": "reason", "engine": "Imfy/llama.cpp", "tool_access": "allowlisted" if allow_tools else "none"})
     ops.append({"op": "tts", "engine": "kokoro", "stream": True})
     ops.append({"op": "animate", "engine": "audio2face-3d-or-viseme-fallback", "stream": True})
     states.append(EmbodiedState.SPEAKING.value)

@@ -12,8 +12,8 @@ identities:
     avatar_id: cornelius
     autonomy: constrained_execute
     preferred_capabilities: [text, tools, structured_output, audio_in, audio_out]
-  - id: impfy
-    display_name: Impfy
+  - id: imfy
+    display_name: Imfy
     role: engineering intelligence orchestrator
     autonomy: constrained_execute
     preferred_capabilities: [text, tools, structured_output, long_context]

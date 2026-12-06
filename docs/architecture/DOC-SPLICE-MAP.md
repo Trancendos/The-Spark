@@ -13,7 +13,7 @@ file `canEdit: false`, so documents cannot be moved or edited from here. This ma
 | `03-REPO-SPLIT-MAP.md` (Drive 1_d0Ni8xboIVJBXDTwpE3z1LNBW6nFL5q) | Generated per-Location view of the same map | Drive `_Documentation` | Generated from the file above (header says so); do not hand-edit. |
 | `tranc3-repo-split.md` (Drive 1CWr1GCn6nNPPZ4tmLrAaMruummfYSymd) | Agent-memory pointer | Memory only | Not documentation. |
 | `MONOLITH-EXTRACTION-FINDINGS.md` (Tranc3) | What can move and when (in-process callers) | Tranc3 governance | Constrains every `later` row. |
-| `PLATFORM_ENTITIES.md` (Tranc3) | 43 Locations, ID taxonomy (PID/AID/SID/NID) | → Infinity-Core (`src/entities/`) | Spelling "Imfy" is canonical over this repo's "Impfy". |
+| `PLATFORM_ENTITIES.md` (Tranc3) | 43 Locations, ID taxonomy (PID/AID/SID/NID) | → Infinity-Core (`src/entities/`) | Spelling "Imfy" is canonical over this repo's "Imfy". |
 | EA workbook CSVs (Tranc3 `docs/architecture/ea-workbook/`) | CMDB: services, deployments | Tranc3 (stays) | Audited by `spark.fleet.cmdb_audit`: 0 errors, 15 warnings (placeholder owners). |
 | Spark `docs/*.md` (4 files) | Cornelius R&D, enterprise research, fabric blueprint, Turing's Hub | Split by topic below | |
 

@@ -16,10 +16,10 @@ class Settings(BaseSettings):
     bitbucket_username: str | None = None
     bitbucket_app_password: str | None = None
 
-    impfy_base_url: str = "http://127.0.0.1:8080/v1"
-    impfy_model: str = "Impfy"
-    impfy_timeout: int = 120
-    impfy_gguf_path: str = "./models/impfy.gguf"
+    imfy_base_url: str = "http://127.0.0.1:8080/v1"
+    imfy_model: str = "Imfy"
+    imfy_timeout: int = 120
+    imfy_gguf_path: str = "./models/imfy.gguf"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

@@ -58,7 +58,7 @@ def catalog() -> list[ToolOption]:
         ToolOption("liveportrait", "facial_animation", "Portrait animation and expression retargeting", "project-specific", True, True, "fallback"),
         ToolOption("three-vrm", "rendering", "WebGL/Three.js VRM rendering", "MIT", True, True, "preferred"),
         ToolOption("talkinghead", "rendering", "Three.js full-body avatar + real-time lip-sync reference runtime", "open_source", True, True, "reference"),
-        ToolOption("llama.cpp", "reasoning", "Local GGUF inference for Cornelius/Impfy cognition", "MIT", True, True, "preferred"),
+        ToolOption("llama.cpp", "reasoning", "Local GGUF inference for Cornelius/Imfy cognition", "MIT", True, True, "preferred"),
     ]
 
 

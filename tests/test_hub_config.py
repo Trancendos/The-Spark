@@ -7,7 +7,7 @@ from spark.services.hub_config import HubConfigError, load_hub_config
 
 def test_example_config_loads_real_identities():
     cfg = load_hub_config()
-    assert {"cornelius", "impfy"} <= {i.id for i in cfg.identities}
+    assert {"cornelius", "imfy"} <= {i.id for i in cfg.identities}
     assert cfg.policy.require_zero_cost is True and cfg.policy.allow_cloud is False
 
 

@@ -74,7 +74,7 @@ def provider_catalog() -> list[ProviderSpec]:
     """
     openai_compat = CapabilityProfile(text=True, vision=True, tools=True, structured_output=True, streaming=True, long_context=True)
     return [
-        ProviderSpec("local-llamacpp", "llama.cpp / GGUF", SurfaceKind.LOCAL_RUNTIME, "openai-chat", "http://127.0.0.1:8080/v1", True, True, False, openai_compat, "Primary zero-cost local path", ("impfy", "gguf", "llama.cpp")),
+        ProviderSpec("local-llamacpp", "llama.cpp / GGUF", SurfaceKind.LOCAL_RUNTIME, "openai-chat", "http://127.0.0.1:8080/v1", True, True, False, openai_compat, "Primary zero-cost local path", ("imfy", "gguf", "llama.cpp")),
         ProviderSpec("ollama", "Ollama", SurfaceKind.LOCAL_RUNTIME, "openai-chat", "http://127.0.0.1:11434/v1", True, True, False, openai_compat, "Optional local model manager", ("ollama-local",)),
         ProviderSpec("lmstudio", "LM Studio", SurfaceKind.LOCAL_RUNTIME, "openai-chat", "http://127.0.0.1:1234/v1", True, True, False, openai_compat, "Optional desktop local endpoint", ("lm-studio",)),
         ProviderSpec("openai", "OpenAI", SurfaceKind.MODEL, "openai-responses", "https://api.openai.com/v1", False, False, True, CapabilityProfile(text=True, vision=True, audio_in=True, audio_out=True, image_generation=True, tools=True, structured_output=True, streaming=True, long_context=True), aliases=("chatgpt", "gpt")),

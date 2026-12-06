@@ -8,7 +8,7 @@ TOOL_CATALOG = [
     {"id": "gitleaks", "class": "scanner", "cost": "oss", "trust": "approved", "use": "secret discovery"},
     {"id": "semgrep-community", "class": "scanner", "cost": "oss", "trust": "approved", "use": "code/policy rules"},
     {"id": "renovate", "class": "dependency", "cost": "oss", "trust": "approved", "use": "dependency discovery and upgrade proposals"},
-    {"id": "llama.cpp", "class": "inference", "cost": "oss", "trust": "approved", "use": "local GGUF Impfy runtime"},
+    {"id": "llama.cpp", "class": "inference", "cost": "oss", "trust": "approved", "use": "local GGUF Imfy runtime"},
     {"id": "syft", "class": "sbom", "cost": "oss", "trust": "candidate", "use": "CycloneDX/SPDX generation"},
     {"id": "grype", "class": "scanner", "cost": "oss", "trust": "candidate", "use": "SBOM/container vulnerability validation"},
     {"id": "ossf-scorecard", "class": "posture", "cost": "oss", "trust": "candidate", "use": "repository software-supply-chain security health signals"},
