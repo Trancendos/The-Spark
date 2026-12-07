@@ -1,0 +1,97 @@
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+import name_registry as nr  # noqa: E402
+
+TABLE = """# x
+## Full Entity Table
+| PID | Name | Pillar | Lead | Primes | Agent1 | Agent2 | B1 | B2 | B3 | B4 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PID-AAA | Alpha | Sec | Ann (AID-AAA-01) | The Guardian | Ag1 (SID-AAA-01) | Ag2 (SID-AAA-02) | B1 (NID-AAA-01) | B2 (NID-AAA-02) | B3 (NID-AAA-03) | B4 (NID-AAA-04) |
+| PID-BBB | Beta | Fin | Bob (AID-BBB-01) | Dorris Fontaine | Ag3 (SID-BBB-01) | Ag4 (SID-BBB-02) | B5 (NID-BBB-01) | B6 (NID-BBB-02) | B7 (NID-BBB-03) | B8 (NID-BBB-04) |
+
+---
+"""
+
+
+def test_parse_and_validate_clean():
+    locs = nr.parse_entity_table(TABLE)
+    assert [l["pid"] for l in locs] == ["PID-AAA", "PID-BBB"]
+    assert sum(len(l["entities"]) for l in locs) == 14
+    assert nr.validate(locs) == []
+
+
+def test_validate_flags_duplicate_and_wrong_code():
+    bad = TABLE.replace("B8 (NID-BBB-04)", "B8 (NID-AAA-01)")
+    probs = nr.validate(nr.parse_entity_table(bad))
+    assert any("duplicate ID NID-AAA-01" in p for p in probs)
+    assert any("sits under PID-BBB but carries code AAA" in p for p in probs)
+
+
+def test_missing_id_is_a_problem_not_a_crash():
+    bad = TABLE.replace("B3 (NID-AAA-03)", "B3")
+    assert any("no valid ID" in p for p in nr.validate(nr.parse_entity_table(bad)))
+
+
+def test_missing_table_raises():
+    try:
+        nr.parse_entity_table("# nothing")
+    except nr.RegistryError:
+        return
+    raise AssertionError("expected RegistryError")
+
+
+def test_duplicate_names_across_locations():
+    dup = TABLE.replace("B5 (NID-BBB-01)", "B1 (NID-BBB-01)")
+    assert nr.duplicate_names(nr.parse_entity_table(dup))
+
+
+def test_inventory_reconcile():
+    locs = nr.parse_entity_table(TABLE)
+    inv = "ServiceID,ServiceName,PID,Tier3AI,Owner\nS1,a,PID-AAA,Ann,x\nS2,b,,Unmapped,x\nS3,c,PID-ZZZ,Ann,x\nS4,d,PID-BBB,Zed,x\n"
+    r = nr.reconcile_inventory(locs, inv)
+    assert r["no_pid"] == ["S2"] and r["unknown_pid"] == [("S3", "PID-ZZZ")]
+    assert [x[0] for x in r["lead_mismatch"]] == ["S4"]
+
+
+def test_inventory_without_pid_column_is_error():
+    try:
+        nr.reconcile_inventory(nr.parse_entity_table(TABLE), "ServiceID\nS1\n")
+    except nr.RegistryError:
+        return
+    raise AssertionError("expected RegistryError")
+
+
+def test_audit_counts_variants_and_history(tmp_path):
+    (tmp_path / "a.md").write_text("Dorris Fontayne and Dorris Fontayne", encoding="utf-8")
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs" / "h.md").write_text("Dorris Fontayne", encoding="utf-8")
+    aliases = nr.load_aliases(str(os.path.join(os.path.dirname(__file__), "..", "config", "name-aliases.json")))
+    hits = nr.audit(str(tmp_path), aliases, allow=("logs",))
+    h = next(x for x in hits if x["variant"] == "Dorris Fontayne")
+    assert h["count"] == 2 and h["allowed"] == 1
+
+
+def test_audit_missing_dir_and_bad_aliases(tmp_path):
+    try:
+        nr.audit(str(tmp_path / "nope"), [])
+    except nr.RegistryError:
+        pass
+    else:
+        raise AssertionError
+    p = tmp_path / "al.json"
+    p.write_text(json.dumps({"aliases": [{"canonical": "A", "variants": ["A"]}]}), encoding="utf-8")
+    try:
+        nr.load_aliases(str(p))
+    except nr.RegistryError:
+        return
+    raise AssertionError
+
+
+def test_cli_build_exit_codes(tmp_path, capsys):
+    e = tmp_path / "e.md"
+    e.write_text(TABLE, encoding="utf-8")
+    assert nr.main(["build", "--entities", str(e)]) == 0
+    assert nr.main(["build", "--entities", str(tmp_path / "missing.md")]) == 2

@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "id": "CFG-NAMEALIASES-001",
+    "version": "0.1.0",
+    "status": "PROPOSED - canonical spellings follow PLATFORM_ENTITIES.md (the stated identity authority). The owner decides; change 'canonical' to flip a choice. Nothing is renamed automatically.",
+    "history_prefixes_note": "Append-only history (logs/) is counted separately and is never rewritten."
+  },
+  "aliases": [
+    {"canonical": "Dorris Fontaine", "variants": ["Dorris Fontayne"]},
+    {"canonical": "Cornelius MacIntyre", "variants": ["Cornelius Macintyre"]},
+    {"canonical": "tAimra", "variants": ["tAImra"]},
+    {"canonical": "The Doctor", "variants": ["The Dr."]}
+  ]
+}
