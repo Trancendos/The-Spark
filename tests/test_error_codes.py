@@ -147,3 +147,28 @@ def test_categories_that_share_a_truncated_prefix_still_get_different_codes():
     long_a, long_b = "VERYLONGCATEGORYNAMEA", "VERYLONGCATEGORYNAMEB"
     assert ec.error_code(long_a, "x").rsplit("-", 1)[0] == ec.error_code(long_b, "x").rsplit("-", 1)[0]
     assert ec.error_code(long_a, "x") != ec.error_code(long_b, "x")
+
+
+def test_ssrf_guard_messages_select_the_target_blocked_playbook():
+    import json as _json
+    from spark.fleet.error_codes import parse_playbooks, plan
+    books, _ = parse_playbooks(_json.load(open("config/error-playbooks.json", encoding="utf-8")))
+    for reason in ("unspecified", "private", "reserved", "multicast", "loopback"):
+        assert plan(books, "SECURITY", f"blocked-address:{reason}").playbook_id == "target-blocked"
+
+
+def test_playbook_id_cannot_collide_with_the_index_file():
+    from spark.fleet.error_codes import ErrorCodeError, parse_playbooks
+    book = {"id": "README", "category": "X", "match": "x", "title": "t", "summary": "s", "example": "x", "tiers": {"L1": [{"action": "a"}]}}
+    try:
+        parse_playbooks({"meta": {}, "playbooks": [book]})
+    except ErrorCodeError:
+        return
+    raise AssertionError("README id was accepted")
+
+
+def test_non_alphabetic_category_is_treated_the_same_in_parse_and_plan():
+    from spark.fleet.error_codes import parse_playbooks, plan
+    book = {"id": "num", "category": "123", "match": "boom", "title": "t", "summary": "s", "example": "boom", "tiers": {"L1": [{"action": "a"}]}}
+    books, _ = parse_playbooks({"meta": {}, "playbooks": [book]})
+    assert plan(books, "123", "boom").playbook_id == "num"

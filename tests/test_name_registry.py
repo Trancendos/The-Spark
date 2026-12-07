@@ -95,3 +95,42 @@ def test_cli_build_exit_codes(tmp_path, capsys):
     e.write_text(TABLE, encoding="utf-8")
     assert nr.main(["build", "--entities", str(e)]) == 0
     assert nr.main(["build", "--entities", str(tmp_path / "missing.md")]) == 2
+
+
+def test_lead_cell_must_hold_an_AID():
+    bad = TABLE.replace("Ann (AID-AAA-01)", "Ann (SID-AAA-09)")
+    assert any("expects AID" in p for p in nr.validate(nr.parse_entity_table(bad)))
+
+
+def test_short_location_row_is_reported_not_dropped():
+    short = TABLE.replace(" B8 (NID-BBB-04) |", "")
+    probs = nr.validate(nr.parse_entity_table(short))
+    assert any("PID-BBB" in p and "cells" in p for p in probs)
+
+
+def test_overlapping_lead_names_are_not_the_same_identity():
+    locs = nr.parse_entity_table(TABLE)
+    inv = "ServiceID,ServiceName,PID,Tier3AI,Owner\nS1,a,PID-AAA,Annette,x\n"
+    assert [x[0] for x in nr.reconcile_inventory(locs, inv)["lead_mismatch"]] == ["S1"]
+
+
+def test_audit_skips_the_aliases_file_and_reports_unreadable_content(tmp_path):
+    al = tmp_path / "al.json"
+    al.write_text(json.dumps({"aliases": [{"canonical": "Ann", "variants": ["Anne"]}]}), encoding="utf-8")
+    aliases = nr.load_aliases(str(al))
+    problems = []
+    assert nr.audit(str(tmp_path), aliases, skip=(str(al),), problems=problems) == [] and problems == []
+    (tmp_path / "x.md").write_bytes(b"Anne")
+    os.chmod(tmp_path / "x.md", 0)
+    if os.geteuid() != 0:
+        nr.audit(str(tmp_path), aliases, skip=(str(al),), problems=problems)
+        assert problems
+
+
+def test_build_without_md_prints_the_reconciliation(tmp_path, capsys):
+    e = tmp_path / "e.md"
+    e.write_text(TABLE, encoding="utf-8")
+    inv = tmp_path / "i.csv"
+    inv.write_text("ServiceID,ServiceName,PID,Tier3AI,Owner\nS1,a,PID-ZZZ,Ann,x\n", encoding="utf-8")
+    nr.main(["build", "--entities", str(e), "--inventory", str(inv)])
+    assert "PID-ZZZ" in capsys.readouterr().out

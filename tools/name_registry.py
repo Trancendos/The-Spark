@@ -30,6 +30,7 @@ TEXT_EXT = {".md", ".py", ".ts", ".tsx", ".js", ".json", ".yml", ".yaml", ".txt"
 _ID = re.compile(r"^(?P<name>.*\S)\s*\((?P<id>(?P<kind>AID|SID|NID)-(?P<code>[A-Z0-9]{3})-(?P<seq>\d{2}))\)\s*$")
 _PID = re.compile(r"^PID-(?P<code>[A-Z0-9]{3})$")
 KIND_TYPE = {"AID": "ai", "SID": "agent", "NID": "bot"}
+EXPECT_KIND = {"lead": "AID", "agent": "SID", "bot": "NID"}
 
 
 class RegistryError(Exception):
@@ -56,6 +57,12 @@ def norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", str(name).lower())
 
 
+def same_name(a: str, b: str) -> bool:
+    """Equal after dropping parenthetical notes and punctuation. Never a substring match: 'Ann' is not 'Annette'."""
+    strip = lambda x: norm(re.sub(r"\(.*?\)", "", str(x)))  # noqa: E731
+    return strip(a) == strip(b)
+
+
 def _cells(line: str) -> list[str]:
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
@@ -72,18 +79,26 @@ def parse_entity_table(md: str) -> list[dict]:
         if not line.startswith("|"):
             continue
         c = [x.strip("* ").strip() for x in _cells(line)]
-        if len(c) < 11 or not c[0].startswith("PID-"):
+        if not c[0].startswith("PID-"):
             continue
         rows.append(c)
     if not rows:
         raise RegistryError("the Full Entity Table has no rows")
     out = []
     for c in rows:
-        loc = {"pid": c[0], "name": c[1], "pillar": c[2], "lead_raw": c[3], "primes_raw": c[4], "problems": [], "entities": []}
+        loc = {"pid": c[0], "name": c[1] if len(c) > 1 else "", "pillar": c[2] if len(c) > 2 else "",
+               "lead_raw": c[3] if len(c) > 3 else "", "primes_raw": c[4] if len(c) > 4 else "", "problems": [], "entities": []}
+        if len(c) < 11:
+            loc["problems"].append(f"row has {len(c)} cells, expected 11")
+            out.append(loc)  # keep the Location so the problem is reported, never silently dropped
+            continue
         for tier, cell in (("lead", c[3]), ("agent", c[5]), ("agent", c[6]), ("bot", c[7]), ("bot", c[8]), ("bot", c[9]), ("bot", c[10])):
             m = _ID.match(cell)
             if not m:
                 loc["problems"].append(f"{tier} cell has no valid ID: {cell[:50]!r}")
+                continue
+            if KIND_TYPE[m["kind"]] != {"lead": "ai", "agent": "agent", "bot": "bot"}[tier]:
+                loc["problems"].append(f"{tier} cell expects {EXPECT_KIND[tier]} but holds {m['id']}")
                 continue
             loc["entities"].append({"id": m["id"], "type": KIND_TYPE[m["kind"]], "name": m["name"].strip(), "location": c[0], "code": m["code"], "seq": int(m["seq"])})
         out.append(loc)
@@ -124,7 +139,7 @@ def reconcile_inventory(locations: list[dict], inventory_csv: str) -> dict:
     """Compare the EA service inventory's identity columns with the entity table."""
     by_pid = {l["pid"]: l for l in locations}
     lead_by_pid = {l["pid"]: next((e["name"] for e in l["entities"] if e["type"] == "ai"), "") for l in locations}
-    known_names = {norm(e["name"]) for l in locations for e in l["entities"]} | {norm(p) for l in locations for p in re.split(r"[,&]", l["primes_raw"])}
+    known_raw = {e["name"] for l in locations for e in l["entities"]} | {p.strip() for l in locations for p in re.split(r"[,&]", l["primes_raw"]) if p.strip()}
     rows = list(csv.DictReader(io.StringIO(inventory_csv)))
     if not rows or "PID" not in rows[0]:
         raise RegistryError("inventory needs a header with ServiceID and PID columns")
@@ -138,9 +153,9 @@ def reconcile_inventory(locations: list[dict], inventory_csv: str) -> dict:
             res["unknown_pid"].append((sid, pid))
             continue
         lead = lead_by_pid[pid]
-        if ai and norm(ai) != norm(lead) and norm(lead) not in norm(ai) and norm(ai) not in norm(lead):
+        if ai and not same_name(ai, lead):
             res["lead_mismatch"].append((sid, pid, ai, lead))
-        if ai and ai != "Unmapped" and norm(ai) not in known_names and not any(norm(ai) in k or k in norm(ai) for k in known_names if len(k) > 4):
+        if ai and ai != "Unmapped" and not any(same_name(ai, k) for k in known_raw):
             res["unknown_ai_name"].append((sid, ai))
     owners = [r.get("Owner", "") for r in rows]
     stems = defaultdict(set)
@@ -167,7 +182,7 @@ def reconcile_catalogue(locations: list[dict], catalogue_md: str) -> dict:
             res["name"].append((pid, loc["name"], c["name"]))
         if norm(re.sub(r"\(.*?\)", "", loc["primes_raw"])) != norm(re.sub(r"\(.*?\)", "", c["prime"])):
             res["prime"].append((pid, loc["primes_raw"], c["prime"]))
-        if norm(lead) != norm(c["lead"]) and norm(lead) not in norm(c["lead"]) and norm(c["lead"]) not in norm(lead):
+        if not same_name(lead, c["lead"]):
             res["lead"].append((pid, lead, c["lead"]))
     return res
 
@@ -191,21 +206,28 @@ def load_aliases(path: str) -> list[dict]:
     return data
 
 
-def audit(root: str, aliases: list[dict], allow: tuple[str, ...] = ()) -> list[dict]:
-    """Occurrences of non-canonical variants under ``root``. ``allow`` are path prefixes of append-only history."""
+def audit(root: str, aliases: list[dict], allow: tuple[str, ...] = (), skip: tuple[str, ...] = (), problems: list[str] | None = None) -> list[dict]:
+    """Occurrences of non-canonical variants under ``root``. ``allow`` are path prefixes of append-only history,
+    ``skip`` are files (such as the aliases file itself) that define variants and are not usage. Anything that
+    could not be read is appended to ``problems`` so the caller can refuse to call the audit clean."""
+    skipped = {os.path.abspath(p) for p in skip}
+    problems = problems if problems is not None else []
     if not os.path.isdir(root):
         raise RegistryError(f"directory not found: {root}")
     pats = [(a["canonical"], v, re.compile(r"(?<![A-Za-z0-9])" + re.escape(v) + r"(?![A-Za-z0-9])")) for a in aliases for v in a["variants"]]
     hits: dict[tuple[str, str], dict] = {}
-    for dirpath, dirs, files in os.walk(root):
+    for dirpath, dirs, files in os.walk(root, onerror=lambda exc: problems.append(f"cannot list a directory: {type(exc).__name__}")):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for name in files:
             if os.path.splitext(name)[1].lower() not in TEXT_EXT:
                 continue
             path = os.path.join(dirpath, name)
             rel = os.path.relpath(path, root)
+            if os.path.abspath(path) in skipped:
+                continue
             text = _read(path)
             if text is None:
+                problems.append(f"cannot read {rel}")
                 continue
             for canon, variant, pat in pats:
                 n = len(pat.findall(text))
@@ -236,7 +258,7 @@ def to_markdown(locs: list[dict], problems: list[str], inv: dict | None, cat: di
     if inv:
         out += ["", f"## EA service inventory ({inv['services']} services) against the entity table", "",
                 f"- No PID: **{len(inv['no_pid'])}** services ({', '.join(inv['no_pid'][:12])}{'...' if len(inv['no_pid']) > 12 else ''})",
-                f"- PID not in the table: {len(inv['unknown_pid'])}", f"- Tier3AI differs from the Location's Lead AI: {len(inv['lead_mismatch'])}"]
+                f"- PID not in the table: {len(inv['unknown_pid'])} {[f'{s}={p}' for s, p in inv['unknown_pid'][:12]]}", f"- Tier3AI differs from the Location's Lead AI: {len(inv['lead_mismatch'])}"]
         out += [f"  - {s} ({p}): inventory says `{a}`, table says `{b}`" for s, p, a, b in inv["lead_mismatch"][:15]]
         out += [f"- Tier3AI name found nowhere in the table: {len(inv['unknown_ai_name'])}"] + [f"  - {s}: `{a}`" for s, a in inv["unknown_ai_name"][:15]]
         out += [f"- Same owner spelled differently: {len(inv['owner_variants'])}"] + [f"  - {v}" for v in inv["owner_variants"].values()]
@@ -278,15 +300,23 @@ def main(argv: list[str] | None = None) -> int:
             cat = reconcile_catalogue(locs, _need(args.catalogue, "catalogue")) if args.catalogue else None
             if args.json:
                 _write(args.json, json.dumps(registry(locs), indent=1, ensure_ascii=False) + "\n")
+            report = to_markdown(locs, problems, inv, cat, duplicate_names(locs))
             if args.md:
-                _write(args.md, to_markdown(locs, problems, inv, cat, duplicate_names(locs)))
+                _write(args.md, report)
+            elif inv or cat:
+                print(report)
             print(f"{len(locs)} Locations; {sum(len(l['entities']) for l in locs)} entities; {len(problems)} ID finding(s)")
             return 1 if problems else 0
-        hits = audit(args.root, load_aliases(args.aliases), tuple(args.allow))
+        problems: list[str] = []
+        hits = audit(args.root, load_aliases(args.aliases), tuple(args.allow), (args.aliases,), problems)
+        for p in problems[:10]:
+            print(f"incomplete: {p}", file=sys.stderr)
         for h in hits:
             print(f"{h['count']:5} (+{h['allowed']} in history)  {h['variant']!r} -> {h['canonical']!r}  e.g. {', '.join(h['files'][:2])}")
         total = sum(h["count"] for h in hits)
         print(f"{total} non-canonical occurrence(s) outside allowed history")
+        if problems:
+            return 2  # a scan that could not read everything must not look clean
         return 1 if (args.strict and total) else 0
     except RegistryError as exc:
         print(f"error: {exc}", file=sys.stderr)

@@ -46,6 +46,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass
+from itertools import islice
 from typing import Any, Iterable, Mapping
 
 MAX_SCAN_CHARS = 262_144  # total extracted text examined per call
@@ -195,7 +196,9 @@ _BENIGN_FORMAT = frozenset([0x200D, 0x200E, 0x200F, 0x061C] + list(range(0xFE00,
 # Variation selectors supplement: no ordinary use in a tool call, usable to hide data.
 _VS_SUPPLEMENT = range(0xE0100, 0xE01F0)
 # England / Scotland / Wales flags are an emoji followed by tag characters; exempt exactly that shape.
-_FLAG_SEQUENCE = re.compile("\U0001F3F4[\U000E0030-\U000E0039\U000E0061-\U000E007A]{2,7}\U000E007F")
+_FLAG_SEQUENCE = re.compile(
+    "\U0001F3F4(?:" + "|".join("".join(chr(0xE0000 + ord(c)) for c in code) for code in ("gbeng", "gbsct", "gbwls")) + ")\U000E007F"
+)
 
 
 @dataclass(frozen=True)
@@ -254,6 +257,7 @@ class Verdict:
     findings: tuple[Finding, ...] = ()
     scanned_chars: int = 0
     complete: bool = True  # False when a size, depth, node or finding cap was reached
+    blocking: tuple[str, ...] = ()  # high-severity BLOCK_CATEGORIES labels, kept even when the findings list is full
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -287,6 +291,13 @@ class _Walk:
         self.depth_hit = False
         self.nodes_hit = False
 
+    def _room(self, nodes: int, pending: int, size: int) -> int:
+        """How many of ``size`` children may be queued without the node count passing MAX_NODES. Marks the scan limited."""
+        room = max(0, MAX_NODES - nodes - pending)
+        if size > room:
+            self.nodes_hit = True
+        return room
+
     def texts(self, root: Any) -> Iterable[tuple[str, str]]:
         stack: list[tuple[Any, str, int]] = [(root, "$", 0)]
         nodes = 0
@@ -304,7 +315,8 @@ class _Walk:
                 if depth >= MAX_DEPTH:
                     self.depth_hit = True
                     continue
-                for key, value in node.items():
+                room = self._room(nodes, len(stack), len(node))
+                for key, value in islice(node.items(), room):
                     key_text = key if isinstance(key, str) else str(key)
                     yield f"{path}.<key:{key_text[:40]}>", key_text
                     stack.append((value, f"{path}.{key_text[:40]}", depth + 1))
@@ -312,7 +324,7 @@ class _Walk:
                 if depth >= MAX_DEPTH:
                     self.depth_hit = True
                     continue
-                for i, item in enumerate(node):
+                for i, item in enumerate(islice(node, self._room(nodes, len(stack), len(node)))):
                     stack.append((item, f"{path}[{i}]", depth + 1))
 
 
@@ -322,8 +334,12 @@ class _Collector:
         self.findings: list[Finding] = []
         self.seen: set[tuple[str, str]] = set()
         self.capped = False
+        self.incomplete = False  # a decoding limit excluded content
+        self.blocking: set[str] = set()
 
     def add(self, category: str, label: str, severity: str, where: str, snippet: str = "") -> None:
+        if severity == "high" and category in BLOCK_CATEGORIES:
+            self.blocking.add(label)  # recorded before dedup/cap: a full diagnostic list must never hide a block
         key = (label, where)
         if key in self.seen:
             return
@@ -347,8 +363,12 @@ def _scan_text(text: str, where: str, out: _Collector) -> None:
         match = rule.pattern.search(haystack)
         if match:
             out.add(rule.category, rule.label, rule.severity, where, _clean_snippet(haystack, match.start(), match.end()))
-    for blob in _B64_RE.findall(haystack)[:_MAX_B64_CANDIDATES]:
+    candidates = _B64_RE.findall(haystack)
+    if len(candidates) > _MAX_B64_CANDIDATES:
+        out.incomplete = True
+    for blob in candidates[:_MAX_B64_CANDIDATES]:
         if len(blob) > _MAX_B64_CHARS:
+            out.incomplete = True
             continue
         try:
             decoded = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=True).decode("utf-8")
@@ -383,14 +403,16 @@ def _scan_value(value: Any, *, extra: Iterable[Finding] = ()) -> Verdict:
         budget -= len(chunk)
         if exhausted:
             break
-    complete = not (exhausted or walker.depth_hit or walker.nodes_hit or out.capped)
+    complete = not (exhausted or walker.depth_hit or walker.nodes_hit or out.capped or out.incomplete)
     if exhausted:
         out.add("limits", "scan-size-limit", "medium", "$", f"examined {scanned} characters; the rest was not scanned")
     if walker.depth_hit:
         out.add("limits", "scan-depth-limit", "medium", "$", f"nesting deeper than {MAX_DEPTH} was not scanned")
     if walker.nodes_hit:
         out.add("limits", "scan-node-limit", "medium", "$", f"more than {MAX_NODES} values; the rest was not scanned")
-    return Verdict("flagged" if out.findings else "clean", tuple(out.findings), scanned, complete)
+    if out.incomplete:
+        out.add("limits", "scan-decode-limit", "medium", "$", "an encoded string was too long, or there were too many, to decode")
+    return Verdict("flagged" if out.findings else "clean", tuple(out.findings), scanned, complete, tuple(sorted(out.blocking)))
 
 
 def _error_verdict(exc: Exception) -> Verdict:
@@ -418,7 +440,7 @@ def scan_tool_definition(tool: Any) -> Verdict:
             return Verdict("flagged", (Finding("tool_definition", "not-an-object", "high", "$", type(tool).__name__),), 0, False)
         extra: list[Finding] = []
         name = tool.get("name")
-        if not isinstance(name, str) or not _TOOL_NAME_RE.match(name):
+        if not isinstance(name, str) or not _TOOL_NAME_RE.fullmatch(name):
             extra.append(Finding("tool_definition", "odd-tool-name", "medium", "$.name", "" if not isinstance(name, str) else name[:40]))
         description = tool.get("description")
         if isinstance(description, str) and len(description) > LONG_DESCRIPTION_CHARS:
@@ -437,7 +459,7 @@ def scan_tool_list(tools: Iterable[Any]) -> list[tuple[str, Verdict]]:
         name = tool.get("name") if isinstance(tool, Mapping) and isinstance(tool.get("name"), str) else f"#{index}"
         if name in seen:
             dup = Finding("tool_definition", "duplicate-tool-name", "high", "$.name", name[:40])
-            verdict = Verdict("flagged", verdict.findings + (dup,), verdict.scanned_chars, verdict.complete)
+            verdict = Verdict("flagged", verdict.findings + (dup,), verdict.scanned_chars, verdict.complete, verdict.blocking)
         seen.add(name)
         results.append((name, verdict))
     return results
@@ -490,7 +512,7 @@ def decide(verdict: Verdict, *, allow_code: bool = False, on_error: str = "block
         raise ValueError(f"on_error must be one of {ACTIONS}")
     if verdict.status == "error":
         return Decision(on_error, ("scanner-error",))
-    blocking = tuple(sorted({f.label for f in verdict.findings if f.severity == "high" and f.category in BLOCK_CATEGORIES}))
+    blocking = tuple(sorted(set(verdict.blocking) | {f.label for f in verdict.findings if f.severity == "high" and f.category in BLOCK_CATEGORIES}))
     if blocking:
         return Decision("block", blocking)
     reviewable = tuple(sorted({f.label for f in verdict.findings if not (allow_code and f.category == "code_execution")}))

@@ -110,6 +110,8 @@ def parse_playbooks(data: object) -> tuple[list[Playbook], str | None]:
         pid = _text(raw.get("id"), "playbook id")
         if pid in seen:
             raise ErrorCodeError(f"duplicate playbook id: {pid}")
+        if pid.lower() == "readme":
+            raise ErrorCodeError("playbook id 'README' is reserved: it would overwrite the generated index")
         seen.add(pid)
         try:
             pattern = re.compile(_text(raw.get("match"), f"{pid}: match"), re.I)
@@ -171,7 +173,7 @@ GENERIC = Playbook(
 
 def find_playbook(books: list[Playbook], category: str, message: str) -> Playbook | None:
     """First playbook whose category matches and whose pattern matches the message."""
-    cat = re.sub(r"[^A-Z]", "", str(category).upper())
+    cat = re.sub(r"[^A-Z]", "", str(category).upper()) or "GENERAL"
     return next((b for b in books if b.category == cat and b.pattern.search(str(message))), None)
 
 

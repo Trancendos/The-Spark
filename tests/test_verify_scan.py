@@ -112,3 +112,11 @@ def test_a_path_the_os_refuses_to_stat_is_skipped_not_passed(tmp_path, monkeypat
 
     monkeypatch.setattr(vs.os.path, "exists", boom)
     assert run(tmp_path, {"type": "path_exists", "path": "anything"}).status == "SKIP"
+
+
+def test_unreadable_or_truncated_input_is_skip_not_pass(tmp_path, monkeypatch):
+    import tools.verify_scan as vs
+    (tmp_path / "f.txt").write_text("SECRET", encoding="utf-8")
+    monkeypatch.setattr(vs, "_READ_LIMIT", 3)
+    r = vs.run_claim({"id": "c", "type": "text_absent", "path": "f.txt", "patterns": ["SECRET"]}, str(tmp_path), str(tmp_path))
+    assert r.status == "SKIP"

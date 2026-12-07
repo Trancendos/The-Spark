@@ -15,17 +15,21 @@ Disagreements below are facts for the owner to decide; nothing was renamed.
 ## EA service inventory (92 services) against the entity table
 
 - No PID: **15** services (SRV-TOPOLOGY-001, SRV-GBRAIN-001, SRV-MODELROUTER-001, SRV-DEEPAGENTS-001, SRV-LANGCHAIN-001, SRV-LLAMAINDEX-001, SRV-HAYSTACK-001, SRV-DSPY-001, SRV-LITELLM-001, SRV-SENTINEL-001, SRV-SWARM-001, SRV-DIMNEXUS-001...)
-- PID not in the table: 0
-- Tier3AI differs from the Location's Lead AI: 4
+- PID not in the table: 0 []
+- Tier3AI differs from the Location's Lead AI: 10
+  - SRV-INF-001 (PID-INF): inventory says `The Guardian (Marcus Magnolia)`, table says `The Guardian (Marcus Magnolia) & The Orb of Orisis`
+  - SRV-PORTAL-001 (PID-INF): inventory says `The Guardian (Marcus Magnolia)`, table says `The Guardian (Marcus Magnolia) & The Orb of Orisis`
+  - SRV-ONE-001 (PID-INF): inventory says `The Guardian (Marcus Magnolia)`, table says `The Guardian (Marcus Magnolia) & The Orb of Orisis`
+  - SRV-ADMIN-001 (PID-INF): inventory says `The Guardian (Marcus Magnolia)`, table says `The Guardian (Marcus Magnolia) & The Orb of Orisis`
+  - SRV-SHARDS-001 (PID-INF): inventory says `The Guardian (Marcus Magnolia)`, table says `The Guardian (Marcus Magnolia) & The Orb of Orisis`
+  - SRV-BRIDGE-001 (PID-INF): inventory says `The Guardian (Marcus Magnolia)`, table says `The Guardian (Marcus Magnolia) & The Orb of Orisis`
+  - SRV-USERS-001 (PID-INF): inventory says `The Guardian (Marcus Magnolia)`, table says `The Guardian (Marcus Magnolia) & The Orb of Orisis`
   - SRV-PRODUCTS-001 (PID-AEX): inventory says `The Porter Family`, table says `Clarence, Ann, George, Edward & James Porter`
   - SRV-ORDERS-001 (PID-AEX): inventory says `The Porter Family`, table says `Clarence, Ann, George, Edward & James Porter`
-  - SRV-LAB-001 (PID-LAB): inventory says `The Dr. & Slime`, table says `The Dr. (Nikolai O'denhime) & Slime`
-  - SRV-LABSVC-001 (PID-LAB): inventory says `The Dr. & Slime`, table says `The Dr. (Nikolai O'denhime) & Slime`
-- Tier3AI name found nowhere in the table: 4
+  - SRV-APIGW-001 (PID-INF): inventory says `The Guardian (Marcus Magnolia)`, table says `The Guardian (Marcus Magnolia) & The Orb of Orisis`
+- Tier3AI name found nowhere in the table: 2
   - SRV-PRODUCTS-001: `The Porter Family`
   - SRV-ORDERS-001: `The Porter Family`
-  - SRV-LAB-001: `The Dr. & Slime`
-  - SRV-LABSVC-001: `The Dr. & Slime`
 - Same owner spelled differently: 0
 
 ## Location catalogue against the entity table

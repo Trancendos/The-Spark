@@ -29,6 +29,7 @@ import sys
 from dataclasses import dataclass
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__"}
+_READ_LIMIT = 4_000_000
 
 
 class VerifyError(Exception):
@@ -45,7 +46,10 @@ class Result:
 def _read(path: str) -> str | None:
     try:
         with open(path, "rb") as fh:
-            return fh.read(4_000_000).decode("utf-8", "replace")
+            data = fh.read(_READ_LIMIT + 1)
+        if len(data) > _READ_LIMIT:
+            return None  # truncated: absence in a prefix proves nothing, so callers must SKIP, never PASS
+        return data.decode("utf-8", "replace")
     except OSError:
         return None
 
@@ -71,8 +75,8 @@ def _count_cmp(claim: dict, n: int) -> tuple[bool, str]:
     raise VerifyError(f"claim {claim.get('id')} needs equals or at_least")
 
 
-def _walk_files(root: str):
-    for dirpath, dirs, names in os.walk(root):
+def _walk_files(root: str, errors: list[str]):
+    for dirpath, dirs, names in os.walk(root, onerror=lambda exc: errors.append(type(exc).__name__)):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for n in names:
             yield os.path.join(dirpath, n)
@@ -103,7 +107,12 @@ def run_claim(claim: dict, base: str, spark: str) -> Result:
         ok, detail = _count_cmp(claim, n)
         return Result(cid, "PASS" if ok else "FAIL", detail)
     if kind == "tree_count":
-        ok, detail = _count_cmp(claim, sum(1 for _ in _walk_files(path)))
+        _count_cmp(claim, 0)  # a claim with no comparator is a claims-file error, whatever the tree holds
+        errors: list[str] = []
+        n = sum(1 for _ in _walk_files(path, errors))
+        if errors:
+            return Result(cid, "SKIP", f"incomplete scan: {errors[0]}")
+        ok, detail = _count_cmp(claim, n)
         return Result(cid, "PASS" if ok else "FAIL", detail)
     if kind == "empty_repo":
         try:
@@ -113,7 +122,10 @@ def run_claim(claim: dict, base: str, spark: str) -> Result:
         return Result(cid, "PASS" if not extra else "FAIL", "only .git" if not extra else f"has {extra[:3]}")
     if kind == "absent_names":
         names = set(claim["names"])
-        hits = [p for p in _walk_files(path) if os.path.basename(p) in names or p.endswith((".pem", ".key"))]
+        errors = []
+        hits = [p for p in _walk_files(path, errors) if os.path.basename(p) in names or p.endswith((".pem", ".key"))]
+        if errors:
+            return Result(cid, "SKIP", f"incomplete scan: {errors[0]}")
         return Result(cid, "PASS" if not hits else "FAIL", "none found" if not hits else f"{len(hits)} found, first: {os.path.relpath(hits[0], path)}")
     if kind in ("text_absent", "text_present"):
         text = _read(path)

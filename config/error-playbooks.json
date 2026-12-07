@@ -120,7 +120,7 @@
     {
       "id": "target-blocked",
       "category": "SECURITY",
-      "match": "blocked address|loopback|link-local|metadata|target rejected",
+      "match": "blocked-address:|blocked address|loopback|link-local|metadata|target rejected",
       "title": "The address was blocked for safety",
       "summary": "The platform refused to contact that address because it points at something internal or sensitive. This is a protection, not a fault.",
       "tiers": {

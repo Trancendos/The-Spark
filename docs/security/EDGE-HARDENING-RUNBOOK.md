@@ -59,6 +59,10 @@ scope each rule to hosts and paths that browsers use, and deploy it out of hours
 3. Login routes: `ip.src.asnum in {...}` plus path match, action **Managed Challenge** only. Do not block. A
    Managed Challenge cannot render inside an AJAX/fetch login request, so scope it to the browser page navigation
    (for example the login page `GET`) rather than the JSON login endpoint, or use a pre-clearance flow.
+   **A rule on the page alone does not protect the endpoint:** an attacker can `POST` straight to the JSON login
+   endpoint and never load the page. Give that endpoint its own control that works for API calls (a rate-limit rule
+   keyed on the path, plus CrowdSec/AppSec on the router, plus pre-clearance if you use a challenge), and test it with
+   a direct `POST` from outside.
 4. Method allowlist only on hosts whose API does not need PUT/PATCH/DELETE.
 5. Spare slot for whatever Security Events shows in the first week. Skip the empty-User-Agent rule by default.
 
@@ -79,9 +83,15 @@ scope each rule to hosts and paths that browsers use, and deploy it out of hours
 ## 6. Extra protection worth adding (all free)
 
 - Origin reachable **only** through the tunnel: do not publish Traefik's ports at all (remove `ports:` for 80/443 in
-  Compose). Docker's own packet rules can bypass host firewalls such as UFW, so denying 80/443 in UFW alone may not
+  Compose). **First check how `cloudflared` reaches Traefik** (its configured origin address). If it connects through
+  a host-published port, removing the mapping breaks the tunnel (requests return 502): either keep a mapping bound to
+  127.0.0.1, or put `cloudflared` and Traefik on a shared Docker network and point the tunnel at the service name,
+  and only then remove the public mapping. Docker's own packet rules can bypass host firewalls such as UFW, so denying 80/443 in UFW alone may not
   close a Docker-published port. If a port must stay published, bind it to 127.0.0.1 or use Docker-aware filtering
-  (the `DOCKER-USER` chain), and **verify from outside the host** that the origin does not answer.
+  (the `DOCKER-USER` chain), and **verify from outside the host** that the origin does not answer. Docker's port
+  publishing documentation (cited by the reviewer; confirm against your version) says releases before 28.0.0 can leave
+  loopback-published ports reachable from hosts on the same layer-2 segment, so on an older Docker either upgrade or
+  filter in `DOCKER-USER`, and **also test from another machine on the same local network**, not only from the internet.
 - Never mount the Docker socket into Traefik directly; use a read-only socket proxy.
 - Traefik `rateLimit` and security-headers middlewares as an origin-side fallback if the Cloudflare rate-limit slot is unavailable.
 - CrowdSec's Cloudflare remediation component to push bans to the edge (check its current requirements and API-token scope first).
