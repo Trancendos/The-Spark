@@ -134,3 +134,27 @@ def test_build_without_md_prints_the_reconciliation(tmp_path, capsys):
     inv.write_text("ServiceID,ServiceName,PID,Tier3AI,Owner\nS1,a,PID-ZZZ,Ann,x\n", encoding="utf-8")
     nr.main(["build", "--entities", str(e), "--inventory", str(inv)])
     assert "PID-ZZZ" in capsys.readouterr().out
+
+
+def test_unlistable_directory_is_reported_as_a_problem(tmp_path, monkeypatch):
+    def failing_walk(root, onerror=None, **kw):
+        onerror(PermissionError("denied"))
+        return iter(())
+
+    monkeypatch.setattr(nr.os, "walk", failing_walk)
+    problems = []
+    assert nr.audit(str(tmp_path), [], problems=problems) == []
+    assert problems and "cannot list a directory" in problems[0]
+
+
+def test_audit_cli_exits_2_when_the_scan_was_incomplete(tmp_path, monkeypatch, capsys):
+    al = tmp_path / "al.json"
+    al.write_text(json.dumps({"aliases": [{"canonical": "Ann", "variants": ["Anne"]}]}), encoding="utf-8")
+
+    def failing_walk(root, onerror=None, **kw):
+        onerror(PermissionError("denied"))
+        return iter(())
+
+    monkeypatch.setattr(nr.os, "walk", failing_walk)
+    assert nr.main(["audit", "--aliases", str(al), "--root", str(tmp_path), "--strict"]) == 2
+    assert "incomplete" in capsys.readouterr().err

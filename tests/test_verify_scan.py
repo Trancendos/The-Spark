@@ -120,3 +120,19 @@ def test_unreadable_or_truncated_input_is_skip_not_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(vs, "_READ_LIMIT", 3)
     r = vs.run_claim({"id": "c", "type": "text_absent", "path": "f.txt", "patterns": ["SECRET"]}, str(tmp_path), str(tmp_path))
     assert r.status == "SKIP"
+
+
+def test_unlistable_directory_makes_tree_and_absent_claims_skip(tmp_path, monkeypatch):
+    import tools.verify_scan as vs
+
+    (tmp_path / "d").mkdir()
+
+    def failing_walk(root, onerror=None, **kw):
+        onerror(PermissionError("denied"))
+        return iter(())
+
+    monkeypatch.setattr(vs.os, "walk", failing_walk)
+    base = str(tmp_path)
+    for claim in ({"id": "t", "type": "tree_count", "path": "d", "equals": 0}, {"id": "a", "type": "absent_names", "path": "d", "names": [".env"]}):
+        r = vs.run_claim(claim, base, base)
+        assert r.status == "SKIP" and "incomplete scan" in r.detail
