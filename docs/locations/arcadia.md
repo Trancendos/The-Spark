@@ -18,9 +18,17 @@ Post-Login User Frontend, Forum & Email Hub
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Post-Login User Frontend, Forum & Email Hub
+- Lead AI: Lilli SC
+- Placement rules that assign work to this Location: PR-012 Email and notifications delivered to users belong to Arcadia.
+- Owned by neighbouring Locations in the Commercial / Financial pillar - do not duplicate:
+  - API Marketplace: Central Integration Hub (APIs, Webhooks, OAuth)
+  - Royal Bank of Arcadia: Financial & Operations Management
+  - Arcadian Exchange: Procurement & Resource Trading
+  - Warp Radio: Music & Audio Streaming Integration
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

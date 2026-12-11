@@ -18,9 +18,18 @@ Centralized Auth, Edge Auth (OAuth 2.0) & User Transfer
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Centralized Auth, Edge Auth (OAuth 2.0) & User Transfer
+- Lead AI: The Guardian (Anchor: Orb of Orisis)
+- Placement rules that assign work to this Location: PR-002 Identity, OAuth and permissions belong to Infinity (Infinity-One).
+- Owned by neighbouring Locations in the Security pillar - do not duplicate:
+  - The Void: Secrets Vault, Password Store & Sensitive Data Store
+  - The Lighthouse: Cryptographic Token Applicator
+  - The Warp Tunnel: Cryptographic Scanner & Automated Quarantine Transport
+  - Cryptex: Cyber Defense (Threat Intelligence, DDoS, CVE Scanning)
+  - The Ice Box: Inception-Layered Sandbox Threat Isolation & Quarantine Centre
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

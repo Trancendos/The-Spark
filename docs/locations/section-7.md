@@ -18,9 +18,18 @@ Intelligence (Predictive lore, market intelligence)
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Intelligence (Predictive lore, market intelligence)
+- Lead AI: The Dutchy
+- Placement rules that assign work to this Location: none recorded
+- Owned by neighbouring Locations in the Knowledge pillar - do not duplicate:
+  - The Observatory: Audit Log & Monitoring Platform
+  - The Library: Knowledge Base & Wiki
+  - The Academy: Education & Skill Training
+  - DocUtari: Document Management Hub
+  - The Basement: Archived Information Store
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

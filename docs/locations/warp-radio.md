@@ -18,9 +18,17 @@ Music & Audio Streaming Integration
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Music & Audio Streaming Integration
+- Lead AI: Rocking Ricki (also leads: The Lighthouse, The Warp Tunnel)
+- Placement rules that assign work to this Location: none recorded
+- Owned by neighbouring Locations in the Commercial / Financial pillar - do not duplicate:
+  - Arcadia: Post-Login User Frontend, Forum & Email Hub
+  - API Marketplace: Central Integration Hub (APIs, Webhooks, OAuth)
+  - Royal Bank of Arcadia: Financial & Operations Management
+  - Arcadian Exchange: Procurement & Resource Trading
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

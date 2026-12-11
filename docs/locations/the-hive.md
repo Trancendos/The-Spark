@@ -18,9 +18,16 @@ Data Transport Hub
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Data Transport Hub
+- Lead AI: The Queen
+- Placement rules that assign work to this Location: PR-004 Swarm, message transport and the mesh belong to The HIVE.
+- Owned by neighbouring Locations in the Architectural pillar - do not duplicate:
+  - The Nexus: AI Communication Gateway & AI, Agent, and Bot / Worker Transfer Hub
+  - Luminous: Core Platform Brain & Orchestration Engine
+  - The Town Hall: Governance & Compliance Center
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

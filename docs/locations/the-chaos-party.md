@@ -18,9 +18,17 @@ Central Testing Platform (Wonderland Theme)
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Central Testing Platform (Wonderland Theme)
+- Lead AI: The Mad Hatter & Alice Dream
+- Placement rules that assign work to this Location: none recorded
+- Owned by neighbouring Locations in the Development (Code) pillar - do not duplicate:
+  - The Lab: Code Creation Platform
+  - The Workshop: Repository Storage (Forgejo)
+  - The Artifactory: Central Artifact Repository Library (JFrog style)
+  - The Spark: The MCP Skills Matrix
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

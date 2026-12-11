@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 PLACEHOLDER = "TO CONFIRM"
+PLACEHOLDERS = ("TO CONFIRM", "UNCONFIRMED")
 STOP = set("the a an and or of to in for with on by is are it its that this as at from into be their his her "
            "between across all any each per via over under using use used uses own new".split())
 
@@ -101,6 +102,69 @@ def render(loc, ev, std):
     return "\n\n".join(parts) + "\n"
 
 
+def write_report(path, text):
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as out:
+            out.write(text if text.endswith("\n") else text + "\n")
+        os.replace(tmp, path)
+    except OSError:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def boundary_block(loc, locs, rules, pid_by_name):
+    """Draft LDS-03 text from the Master Framework and placement rules only. Always marked UNCONFIRMED."""
+    name = loc["Location / Environment"]
+    pillar, lead = loc.get("Pillar / Category"), (loc.get("Lead AI (Tier 3)") or "").strip()
+    also = [o["Location / Environment"] for o in locs
+            if o is not loc and lead and (o.get("Lead AI (Tier 3)") or "").strip() == lead]
+    near = ["%s: %s" % (o["Location / Environment"], (o.get("Primary Function") or "").strip())
+            for o in locs if o is not loc and o.get("Pillar / Category") == pillar]
+    mine = [r for r in rules if pid_by_name.get(norm(name)) and r.get("pid") == pid_by_name[norm(name)]]
+    out = ["UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.",
+           "", "- Owns: %s" % ((loc.get("Primary Function") or "").strip() or PLACEHOLDER),
+           "- Lead AI: %s%s" % (lead or PLACEHOLDER, " (also leads: %s)" % ", ".join(also) if also else "")]
+    out.append("- Placement rules that assign work to this Location: %s" %
+               ("; ".join("%s %s" % (r["id"], r["why"]) for r in mine) or "none recorded"))
+    out.append("- Owned by neighbouring Locations in the %s pillar - do not duplicate:" % pillar)
+    out += ["  - " + n for n in near] or ["  - none"]
+    out.append("- Starts (inputs it receives) and ends (outputs it hands on): %s" % PLACEHOLDER)
+    return "\n".join(out)
+
+
+def replace_section(path, sid, body):
+    """Replace one LDS section's body in an existing profile; returns the old body. Atomic."""
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    lines, out, old, cur = text.split("\n"), [], [], None
+    for line in lines:
+        m = re.match(r"## (LDS-\d\d)\b", line)
+        if m:
+            if cur == sid:
+                out += ["", body, ""]
+            cur = m.group(1)
+            out.append(line)
+            continue
+        if cur == sid:
+            old.append(line)
+        else:
+            out.append(line)
+    if cur == sid:
+        out += ["", body, ""]
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(out).rstrip("\n") + "\n")
+        os.replace(tmp, path)
+    except OSError:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+    return "\n".join(old).strip()
+
+
 def sections_of(text):
     out, cur = {}, None
     for line in text.splitlines():
@@ -118,7 +182,7 @@ def audit_doc(text, std):
     res = {}
     for s in std["sections"]:
         body = secs.get(s["id"])
-        res[s["id"]] = "missing" if body is None else "placeholder" if std["meta"]["placeholder"] in body \
+        res[s["id"]] = "missing" if body is None else "placeholder" if any(m in body for m in PLACEHOLDERS) \
             else "empty" if not body.strip() else "complete"
     return res
 
@@ -151,12 +215,15 @@ def overlaps(locs, evidence, threshold):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["generate", "audit", "overlap"])
+    ap.add_argument("cmd", choices=["generate", "audit", "overlap", "boundaries"])
     ap.add_argument("--master", default="config/master-framework-locations.json")
     ap.add_argument("--evidence", default="docs/architecture/LOCATION-EVIDENCE.json")
     ap.add_argument("--standard", default="config/location-doc-standard.json")
     ap.add_argument("--docs", default="docs/locations")
     ap.add_argument("--threshold", type=float, default=0.30)
+    ap.add_argument("--rules", default="config/placement-rules.json")
+    ap.add_argument("--archive", default="archive/docs-replaced/LDS-03-placeholders.md")
+    ap.add_argument("--report", default="docs/architecture/LOCATION-BOUNDARIES.md")
     a = ap.parse_args(argv)
     try:
         locs = load(a.master)["locations"]
@@ -167,6 +234,31 @@ def main(argv=None):
             made = sum(write_new(os.path.join(a.docs, slug(l["Location / Environment"]) + ".md"),
                                  render(l, ev.get(norm(l["Location / Environment"])), std)) for l in locs)
             print("wrote %d new profile(s); %d already existed" % (made, len(locs) - made))
+            return 0
+        if a.cmd == "boundaries":
+            rules = load(a.rules)["rules"]
+            pid_by_name = {norm(e["name"]): e["pid"] for e in evidence}
+            blocks = [(l, boundary_block(l, locs, rules, pid_by_name)) for l in locs]
+            applied = 0
+            for l, b in blocks:
+                p = os.path.join(a.docs, slug(l["Location / Environment"]) + ".md")
+                if not os.path.exists(p):
+                    continue
+                with open(p, encoding="utf-8") as fh:
+                    cur = sections_of(fh.read()).get("LDS-03", "")
+                if "TO CONFIRM" in cur and "UNCONFIRMED" not in cur:
+                    old = replace_section(p, "LDS-03", b)
+                    os.makedirs(os.path.dirname(a.archive) or ".", exist_ok=True)
+                    with open(a.archive, "a", encoding="utf-8") as fh:
+                        fh.write("## %s LDS-03 (replaced)\n\n%s\n\n" % (l["Location / Environment"], old))
+                    applied += 1
+            rep = ["# Location boundaries (ARCH-BOUNDS-001, DRAFT, all UNCONFIRMED)", "",
+                   "Generated by `tools/location_docs.py boundaries` from the Master Framework copy and `config/placement-rules.json`.",
+                   "Nothing here is owner-confirmed. Each block is also written into the Location's profile (LDS-03).", ""]
+            for l, b in blocks:
+                rep += ["## %s" % l["Location / Environment"], "", b, ""]
+            write_report(a.report, "\n".join(rep))
+            print("drafted %d boundary block(s); applied to %d profile(s)" % (len(blocks), applied))
             return 0
         if a.cmd == "overlap":
             for x, y, why, _ in overlaps(locs, evidence, a.threshold):

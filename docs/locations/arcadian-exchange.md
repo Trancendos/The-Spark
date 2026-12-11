@@ -18,9 +18,17 @@ Procurement & Resource Trading
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Procurement & Resource Trading
+- Lead AI: The Porter Family
+- Placement rules that assign work to this Location: PR-009 Trading and the Porter family work belong to the Arcadian Exchange.
+- Owned by neighbouring Locations in the Commercial / Financial pillar - do not duplicate:
+  - Arcadia: Post-Login User Frontend, Forum & Email Hub
+  - API Marketplace: Central Integration Hub (APIs, Webhooks, OAuth)
+  - Royal Bank of Arcadia: Financial & Operations Management
+  - Warp Radio: Music & Audio Streaming Integration
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

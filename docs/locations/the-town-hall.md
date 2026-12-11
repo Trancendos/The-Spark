@@ -18,9 +18,16 @@ Governance & Compliance Center
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Governance & Compliance Center
+- Lead AI: Tristuran
+- Placement rules that assign work to this Location: PR-007 Gates, governance and compliance enforcement belong to The Town Hall.
+- Owned by neighbouring Locations in the Architectural pillar - do not duplicate:
+  - The Nexus: AI Communication Gateway & AI, Agent, and Bot / Worker Transfer Hub
+  - The HIVE: Data Transport Hub
+  - Luminous: Core Platform Brain & Orchestration Engine
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

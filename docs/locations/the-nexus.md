@@ -18,9 +18,16 @@ AI Communication Gateway & AI, Agent, and Bot / Worker Transfer Hub
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: AI Communication Gateway & AI, Agent, and Bot / Worker Transfer Hub
+- Lead AI: The Nexus
+- Placement rules that assign work to this Location: PR-015 Real-time gateway and cross-platform sync belong to The Nexus.
+- Owned by neighbouring Locations in the Architectural pillar - do not duplicate:
+  - The HIVE: Data Transport Hub
+  - Luminous: Core Platform Brain & Orchestration Engine
+  - The Town Hall: Governance & Compliance Center
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

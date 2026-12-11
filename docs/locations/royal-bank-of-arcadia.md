@@ -18,9 +18,17 @@ Financial & Operations Management
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Financial & Operations Management
+- Lead AI: Dorris Fontaine
+- Placement rules that assign work to this Location: PR-008 Finance, cost, revenue and payments belong to the Royal Bank of Arcadia (Dorris Fontaine).
+- Owned by neighbouring Locations in the Commercial / Financial pillar - do not duplicate:
+  - Arcadia: Post-Login User Frontend, Forum & Email Hub
+  - API Marketplace: Central Integration Hub (APIs, Webhooks, OAuth)
+  - Arcadian Exchange: Procurement & Resource Trading
+  - Warp Radio: Music & Audio Streaming Integration
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

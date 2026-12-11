@@ -18,9 +18,18 @@ Cryptographic Scanner & Automated Quarantine Transport
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Cryptographic Scanner & Automated Quarantine Transport
+- Lead AI: Rocking Ricki (also leads: The Lighthouse, Warp Radio)
+- Placement rules that assign work to this Location: none recorded
+- Owned by neighbouring Locations in the Security pillar - do not duplicate:
+  - Infinity: Centralized Auth, Edge Auth (OAuth 2.0) & User Transfer
+  - The Void: Secrets Vault, Password Store & Sensitive Data Store
+  - The Lighthouse: Cryptographic Token Applicator
+  - Cryptex: Cyber Defense (Threat Intelligence, DDoS, CVE Scanning)
+  - The Ice Box: Inception-Layered Sandbox Threat Isolation & Quarantine Centre
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

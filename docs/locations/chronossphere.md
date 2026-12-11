@@ -18,9 +18,18 @@ Task, Time and Scheduling Management
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Task, Time and Scheduling Management
+- Lead AI: Chronos (also leads: ArcStream)
+- Placement rules that assign work to this Location: none recorded
+- Owned by neighbouring Locations in the DevOps pillar - do not duplicate:
+  - The Citadel: Strategic Ops (Main fortress for Think Tank/R&D/Temporal nodes)
+  - Think Tank: R&D Centre
+  - Turing's Hub: Central Creation Forge (3D Avatar & AI Entity Generation)
+  - ArcStream: Task, Time and Scheduling Management
+  - DevOcity: Development Operations
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

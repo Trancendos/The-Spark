@@ -18,9 +18,18 @@ Central Creation Forge (3D Avatar & AI Entity Generation)
 
 ## LDS-03 Scope and boundaries
 
-TO CONFIRM
+UNCONFIRMED draft from the Master Framework and placement rules. The owner confirms or corrects this, then removes the marker.
 
-_Needs: What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)_
+- Owns: Central Creation Forge (3D Avatar & AI Entity Generation)
+- Lead AI: Samantha Turing
+- Placement rules that assign work to this Location: PR-013 Model access and playground belong to Turing's Hub.
+- Owned by neighbouring Locations in the DevOps pillar - do not duplicate:
+  - The Citadel: Strategic Ops (Main fortress for Think Tank/R&D/Temporal nodes)
+  - Think Tank: R&D Centre
+  - ChronosSphere: Task, Time and Scheduling Management
+  - ArcStream: Task, Time and Scheduling Management
+  - DevOcity: Development Operations
+- Starts (inputs it receives) and ends (outputs it hands on): TO CONFIRM
 
 ## LDS-04 Abilities
 

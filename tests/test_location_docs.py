@@ -49,3 +49,53 @@ def test_cli_exit_codes(tmp_path):
     assert ld.main(["generate"] + base) == 0
     assert ld.main(["audit"] + base) == 1          # placeholders remain -> gaps
     assert ld.main(["audit", "--master", str(tmp_path / "none.json")]) == 2
+
+
+def _rules_file(tmp_path):
+    p = tmp_path / "r.json"
+    p.write_text(json.dumps({"rules": [{"id": "PR-9", "pid": "PID-THB", "pattern": "x", "why": "Routing belongs here."}]}),
+                 encoding="utf-8")
+    return p
+
+
+def test_boundary_block_marked_unconfirmed_and_lists_neighbours():
+    other = dict(LOC, **{"Location / Environment": "Citadel", "Primary Function": "Deploys things"})
+    txt = ld.boundary_block(LOC, [LOC, other], _rules_for(), {ld.norm("Turing's Hub"): "PID-THB"})
+    assert "UNCONFIRMED" in txt and "Citadel: Deploys things" in txt and "PR-9" in txt
+    assert "also leads: Citadel" in txt  # same Lead AI "Sam"
+
+
+def _rules_for():
+    return [{"id": "PR-9", "pid": "PID-THB", "why": "Routing belongs here."}]
+
+
+def test_unconfirmed_counts_as_incomplete_and_apply_is_idempotent(tmp_path):
+    for n, v in (("m", {"locations": [LOC]}), ("e", [EV]), ("s", STD)):
+        (tmp_path / (n + ".json")).write_text(json.dumps(v), encoding="utf-8")
+    base = ["--master", str(tmp_path / "m.json"), "--evidence", str(tmp_path / "e.json"),
+            "--standard", str(tmp_path / "s.json"), "--docs", str(tmp_path / "d"),
+            "--rules", str(_rules_file(tmp_path)), "--archive", str(tmp_path / "arch" / "a.md"),
+            "--report", str(tmp_path / "rep.md")]
+    assert ld.main(["generate"] + base) == 0
+    assert ld.main(["boundaries"] + base) == 0
+    doc = (tmp_path / "d" / "turings-hub.md").read_text(encoding="utf-8")
+    assert "UNCONFIRMED" in doc
+    assert ld.audit_doc(doc, STD)["LDS-03"] == "placeholder"      # a draft is not "complete"
+    assert "LDS-03 (replaced)" in (tmp_path / "arch" / "a.md").read_text(encoding="utf-8")  # replaced text archived
+    first = (tmp_path / "d" / "turings-hub.md").read_text(encoding="utf-8")
+    assert ld.main(["boundaries"] + base) == 0
+    assert (tmp_path / "d" / "turings-hub.md").read_text(encoding="utf-8") == first   # not re-applied
+
+
+def test_confirmed_section_is_never_overwritten(tmp_path):
+    for n, v in (("m", {"locations": [LOC]}), ("e", [EV]), ("s", STD)):
+        (tmp_path / (n + ".json")).write_text(json.dumps(v), encoding="utf-8")
+    base = ["--master", str(tmp_path / "m.json"), "--evidence", str(tmp_path / "e.json"),
+            "--standard", str(tmp_path / "s.json"), "--docs", str(tmp_path / "d"),
+            "--rules", str(_rules_file(tmp_path)), "--archive", str(tmp_path / "a.md"), "--report", str(tmp_path / "r.md")]
+    assert ld.main(["generate"] + base) == 0
+    p = tmp_path / "d" / "turings-hub.md"
+    ld.replace_section(str(p), "LDS-03", "Owner-written boundary text.")
+    assert ld.main(["boundaries"] + base) == 0
+    assert "Owner-written boundary text." in p.read_text(encoding="utf-8")
+    assert "UNCONFIRMED" not in ld.sections_of(p.read_text(encoding="utf-8"))["LDS-03"]
