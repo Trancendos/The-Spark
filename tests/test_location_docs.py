@@ -99,3 +99,15 @@ def test_confirmed_section_is_never_overwritten(tmp_path):
     assert ld.main(["boundaries"] + base) == 0
     assert "Owner-written boundary text." in p.read_text(encoding="utf-8")
     assert "UNCONFIRMED" not in ld.sections_of(p.read_text(encoding="utf-8"))["LDS-03"]
+
+
+def test_unreadable_profile_exits_2_not_a_traceback(tmp_path):
+    for n, v in (("m", {"locations": [LOC]}), ("e", [EV]), ("s", STD)):
+        (tmp_path / (n + ".json")).write_text(json.dumps(v), encoding="utf-8")
+    (tmp_path / "d" / "turings-hub.md").mkdir(parents=True)   # a directory where the profile file should be
+    base = ["--master", str(tmp_path / "m.json"), "--evidence", str(tmp_path / "e.json"),
+            "--standard", str(tmp_path / "s.json"), "--docs", str(tmp_path / "d"),
+            "--rules", str(_rules_file(tmp_path)), "--archive", str(tmp_path / "a.md"), "--report", str(tmp_path / "r.md")]
+    assert ld.main(["boundaries"] + base) == 2
+    assert ld.main(["audit"] + base) == 2
+    assert not (tmp_path / "r.md").exists()
