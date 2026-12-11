@@ -6,9 +6,33 @@
     "history_prefixes_note": "Append-only history (logs/) is counted separately and is never rewritten."
   },
   "aliases": [
-    {"canonical": "Dorris Fontaine", "variants": ["Dorris Fontayne"]},
-    {"canonical": "Cornelius MacIntyre", "variants": ["Cornelius Macintyre"]},
-    {"canonical": "tAimra", "variants": ["tAImra"]},
-    {"canonical": "The Doctor", "variants": ["The Dr."]}
+    {
+      "canonical": "Dorris Fontaine",
+      "variants": [
+        "Dorris Fontayne"
+      ]
+    },
+    {
+      "canonical": "Cornelius MacIntyre",
+      "variants": [
+        "Cornelius Macintyre"
+      ]
+    },
+    {
+      "canonical": "The Doctor",
+      "variants": [
+        "The Dr."
+      ]
+    }
+  ],
+  "archived_aliases": [
+    {
+      "canonical": "tAimra",
+      "variants": [
+        "tAImra"
+      ],
+      "archived": "2026-12-11",
+      "reason": "Wrong: the Drive Master Framework (27 Nov) states the casing is deliberate - Location 'tAimra', Lead AI 'tAImra'. Kept here for human review, not applied."
+    }
   ]
 }
