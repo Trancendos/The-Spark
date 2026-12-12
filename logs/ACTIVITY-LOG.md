@@ -93,4 +93,4 @@
 - TOOL-DRIVEPLAN-001 added (tools/drive_upload_plan.py, 4 tests): guarded replacement for the unguarded inline scratch script that mapped 36 profiles to Drive folders. Output verified identical to the scratch plan (36 planned, 8 skipped with reasons). Read-only against Drive; nothing uploaded.
 
 ## 2026-12-12 merge
-- PR #1 squash-merged into main at c1e293f (head 0942421, 214 files) on the owner's explicit go-ahead. No Drive uploads made: owner approved the merge only.
+- PR #1 squash-merged into main at c1e293f (head 0942421, 214 files) on the owner's explicit go-ahead. No Drive uploads were made as part of this merge (the owner approved the merge only). Earlier Drive items created in this review are recorded above and are unchanged.
