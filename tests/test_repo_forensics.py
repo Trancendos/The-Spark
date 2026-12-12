@@ -88,3 +88,52 @@ def test_unreadable_readme_does_not_abort_scan(tmp_path, monkeypatch):
     rep = rf.scan(str(repo))
     assert rep["readme_head"] is None
     assert rep["code_lines"] == EXPECTED_PY_LINES
+
+
+def test_symlinks_are_never_followed(tmp_path):
+    repo = _repo(tmp_path / "repo")
+    secret = tmp_path / "secret.txt"
+    secret.write_text("TOP SECRET\n", encoding="utf-8")
+    (repo / "README.md").unlink()
+    (repo / "README.md").symlink_to(secret)
+    (repo / "loop.py").symlink_to("/dev/zero")
+    rep = rf.scan(str(repo))
+    assert rep["readme_head"] is None
+    assert rep["symlinks_skipped"] == 2
+    assert rep["code_lines"] == EXPECTED_PY_LINES
+
+
+def test_licence_ci_and_compose_are_classified_precisely(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "third_party").mkdir(parents=True)
+    (repo / "third_party" / "LICENSE").write_text("dep\n", encoding="utf-8")
+    (repo / ".github").mkdir()
+    (repo / ".github" / "CODEOWNERS").write_text("* @x\n", encoding="utf-8")
+    (repo / "docker-compose.yml").write_text("services: {}\n", encoding="utf-8")
+    rep = rf.scan(str(repo))
+    assert rep["licence"] is None and rep["nested_licences"] == [str(__import__("pathlib").Path("third_party") / "LICENSE")]
+    assert rep["ci_files"] == 0 and rep["dockerfiles"] == 0 and rep["compose_files"] == 1
+
+
+def test_oversized_source_is_reported_not_silent(tmp_path, monkeypatch):
+    repo = _repo(tmp_path / "repo")
+    monkeypatch.setattr(rf, "MAX_BYTES", 5)
+    rep = rf.scan(str(repo))
+    assert rep["oversized_files_not_counted"] and rep["totals_complete"] is False
+
+
+def test_vendor_is_skipped_and_c_is_counted(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "vendor").mkdir(parents=True)
+    (repo / "vendor" / "v.py").write_text("x\n" * IGNORED_JS_LINES, encoding="utf-8")
+    (repo / "main.c").write_text("int main(){}\n", encoding="utf-8")
+    rep = rf.scan(str(repo))
+    assert rep["lines_by_language"] == {"C": 1}
+
+
+def test_out_inside_root_is_rejected_and_nothing_overwritten(tmp_path):
+    repo = _repo(tmp_path / "repo")
+    target = repo / "package.json"
+    before = target.read_text(encoding="utf-8")
+    assert rf.main(["--root", str(repo), "--out", str(target)]) == 2
+    assert target.read_text(encoding="utf-8") == before

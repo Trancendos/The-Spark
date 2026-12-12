@@ -59,6 +59,8 @@ First new batch (three private repos, shallow clones, measured with `tools/repo_
 
 Correction (review finding on PR #3): per-directory figures now count code languages only; the first draft also counted Markdown, JSON, YAML and TOML.
 
+Licence note (review finding on PR #3): A and B have no root licence file. The only licences found are nested copies under `.grok/skills`, which belong to those bundled skills, so neither A nor B should be treated as licensed for reuse until the owner confirms. C has none either. The tool now reports root and nested licences separately, skips symlinks and `vendor`, counts only workflow files as CI, and flags oversized files and incomplete totals.
+
 Method limits: shallow clones, no history; line counts are not quality; paid-service counts are text mentions, not proof of use.
 Findings that matter: (1) A and B are one codebase twice, so one should be the base and the other a branch or merged; (2) committed build
 output inflates size and ties them to a paid host; (3) C is a template, so it is a candidate for the UX/UI template work rather than a Location.

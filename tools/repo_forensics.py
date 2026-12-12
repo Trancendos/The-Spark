@@ -16,14 +16,14 @@ import sys
 import tempfile
 from collections import Counter
 
-SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "venv", "target", ".next"}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "venv", "target", ".next", "vendor"}
 LANG = {".py": "Python", ".ts": "TypeScript", ".tsx": "TypeScript", ".js": "JavaScript", ".jsx": "JavaScript",
         ".mjs": "JavaScript", ".go": "Go", ".rs": "Rust", ".java": "Java", ".kt": "Kotlin", ".cs": "C#",
-        ".rb": "Ruby", ".php": "PHP", ".dart": "Dart", ".swift": "Swift", ".sh": "Shell", ".sql": "SQL",
+        ".rb": "Ruby", ".c": "C", ".h": "C", ".cc": "C++", ".cpp": "C++", ".hpp": "C++", ".php": "PHP", ".dart": "Dart", ".swift": "Swift", ".sh": "Shell", ".sql": "SQL",
         ".html": "HTML", ".css": "CSS", ".md": "Markdown", ".json": "JSON", ".yml": "YAML", ".yaml": "YAML",
         ".toml": "TOML"}
 CODE_LANGS = {"Python", "TypeScript", "JavaScript", "Go", "Rust", "Java", "Kotlin", "C#", "Ruby", "PHP", "Dart",
-              "Swift", "Shell", "SQL"}
+              "Swift", "Shell", "SQL", "C", "C++"}
 MANIFESTS = {"package.json", "pyproject.toml", "requirements.txt", "go.mod", "Cargo.toml", "pom.xml",
              "build.gradle", "Gemfile", "composer.json", "pubspec.yaml"}
 PAID = re.compile(r"\b(openai|anthropic|stripe|twilio|sendgrid|datadog|sentry|auth0|supabase|firebase|"
@@ -32,9 +32,7 @@ MAX_BYTES = 1_500_000
 
 
 def count_lines(path):
-    """Return the number of lines in a text file, or 0 for files larger than MAX_BYTES. Raises OSError."""
-    if os.path.getsize(path) > MAX_BYTES:
-        return 0
+    """Return the number of lines in a regular text file. Callers check size and type first. Raises OSError."""
     with open(path, "rb") as fh:
         return sum(1 for _ in fh)
 
@@ -46,7 +44,10 @@ def scan(root):
     files = Counter()
     lines = Counter()
     top = Counter()
-    found = {"tests": 0, "dockerfiles": 0, "ci_files": 0, "manifests": [], "licence": None}
+    found = {"tests": 0, "dockerfiles": 0, "compose_files": 0, "ci_files": 0, "manifests": [], "licence": None,
+             "nested_licences": []}
+    oversized = []
+    symlinks = 0
     mentions = Counter()
     skipped = 0
     for dirpath, dirs, names in os.walk(root, onerror=_raise):
@@ -55,10 +56,17 @@ def scan(root):
         head = "." if rel == "." else rel.split(os.sep)[0]
         for n in names:
             p = os.path.join(dirpath, n)
+            if os.path.islink(p):
+                symlinks += 1  # never follow: a link can point outside the repo or at a device
+                continue
             ext = os.path.splitext(n)[1].lower()
             lang = LANG.get(ext)
             try:
-                nl = count_lines(p) if lang else 0
+                if lang and os.path.getsize(p) > MAX_BYTES:
+                    oversized.append(os.path.relpath(p, root))
+                    nl = 0
+                else:
+                    nl = count_lines(p) if lang else 0
             except OSError:
                 skipped += 1
                 continue
@@ -68,19 +76,26 @@ def scan(root):
                 if lang in CODE_LANGS:
                     top[head] += nl
             low = n.lower()
-            if re.search(r"(^test_|_test\.|\.test\.|\.spec\.)", low):
+            if re.search(r"(^test_|_test\.|\.test\.|\.spec\.|tests?\.(java|cs)$)", low):
                 found["tests"] += 1
-            if low.startswith("dockerfile") or low == "docker-compose.yml":
+            if low.startswith("dockerfile"):
                 found["dockerfiles"] += 1
-            if ".github" in rel.split(os.sep) or ".forgejo" in rel.split(os.sep) or low == ".gitlab-ci.yml":
+            if low in ("docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"):
+                found["compose_files"] += 1
+            parts = rel.split(os.sep)
+            if ("workflows" in parts and any(x in parts for x in (".github", ".forgejo", ".gitea"))) \
+                    or low == ".gitlab-ci.yml":
                 found["ci_files"] += 1
             if n in MANIFESTS:
                 found["manifests"].append(os.path.relpath(p, root))
             if low.startswith("license") or low.startswith("licence"):
-                found["licence"] = n
+                if rel == ".":
+                    found["licence"] = n
+                else:
+                    found["nested_licences"].append(os.path.relpath(p, root))
             if lang in ("Markdown", "JSON", "YAML", "TOML") or n in MANIFESTS:
                 try:
-                    if os.path.getsize(p) < MAX_BYTES:
+                    if os.path.getsize(p) <= MAX_BYTES:
                         with open(p, encoding="utf-8", errors="ignore") as fh:
                             for m in PAID.findall(fh.read()):
                                 mentions[m.lower()] += 1
@@ -90,7 +105,8 @@ def scan(root):
     return {"files_by_language": dict(files), "lines_by_language": dict(lines), "code_lines": code_lines,
             "top_level_code_lines": dict(top.most_common(15)), **found,
             "paid_service_mentions": dict(mentions.most_common(10)), "unreadable_files_skipped": skipped,
-            "readme_head": readme_head(root)}
+            "oversized_files_not_counted": oversized, "symlinks_skipped": symlinks,
+            "totals_complete": not oversized and not skipped, "readme_head": readme_head(root)}
 
 
 def _raise(err):
@@ -98,9 +114,15 @@ def _raise(err):
 
 
 def readme_head(root):
-    """First 500 chars of the README, or None if absent or unreadable (never aborts the scan)."""
-    for n in ("README.md", "readme.md", "README"):
+    """First 500 chars of a root-level README (any extension), or None if absent, a symlink, or unreadable."""
+    try:
+        names = sorted(os.listdir(root))
+    except OSError:
+        return None
+    for n in names:
         p = os.path.join(root, n)
+        if not re.fullmatch(r"readme(\.\w+)?", n, re.I) or os.path.islink(p):
+            continue
         try:
             if os.path.isfile(p):
                 with open(p, encoding="utf-8", errors="ignore") as fh:
@@ -115,6 +137,11 @@ def main(argv=None):
     ap.add_argument("--root", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    root_real = os.path.realpath(args.root)
+    out_real = os.path.realpath(args.out)
+    if out_real == root_real or out_real.startswith(root_real + os.sep):
+        print("error: --out must be outside --root (the scan is read-only)", file=sys.stderr)
+        return 2
     try:
         rep = scan(args.root)
         rep["root"] = os.path.basename(os.path.abspath(args.root))
