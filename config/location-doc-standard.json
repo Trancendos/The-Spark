@@ -1,0 +1,21 @@
+{
+  "meta": {"id": "CFG-LOCDOCSTD-001", "version": "0.1.0", "status": "DRAFT for owner review",
+           "placeholder": "TO CONFIRM",
+           "rule": "A section counts as complete only when it exists AND contains no TO CONFIRM placeholder. Sections marked source=master or source=evidence are filled by tools/location_docs.py from measured sources; the rest need the owner or a Location lead."},
+  "sections": [
+    {"id": "LDS-01", "title": "Identity", "source": "master+evidence", "needs": "Location name, slug, pillar, Lead AI (Tier 3), Prime (Tier 2), PID, document ID and version"},
+    {"id": "LDS-02", "title": "Purpose", "source": "master", "needs": "One-paragraph primary function"},
+    {"id": "LDS-03", "title": "Scope and boundaries", "source": "owner", "needs": "What the Location owns, what it must NOT do, and what belongs to another Location instead (the no-overlap statement)"},
+    {"id": "LDS-04", "title": "Abilities", "source": "master", "needs": "Key power-ups"},
+    {"id": "LDS-05", "title": "Modes", "source": "master", "needs": "Web (online), Local Online, Offline - what differs in each"},
+    {"id": "LDS-06", "title": "Roster", "source": "master", "needs": "Lead AI, 2 Agents, 4 Bots with one-line duties; at most 1 Agent and 3 Bot types per AI is checked separately by tier_ceiling"},
+    {"id": "LDS-07", "title": "Interfaces", "source": "owner", "needs": "Which other Locations it calls or serves, through which API or event, and who owns the contract"},
+    {"id": "LDS-08", "title": "Data and storage", "source": "owner", "needs": "Data it owns, where it is stored, retention"},
+    {"id": "LDS-09", "title": "Zero-cost dependencies", "source": "owner", "needs": "Each dependency, its licence, its free alternative, validation-tracker entry"},
+    {"id": "LDS-10", "title": "Security and compliance", "source": "owner", "needs": "Threat notes, CVE handling, legal and legislative duties"},
+    {"id": "LDS-11", "title": "Code and deployment evidence", "source": "evidence", "needs": "Repo path, code lines, own tests, Dockerfile, compose service - measured, with the measurement date"},
+    {"id": "LDS-12", "title": "Status", "source": "evidence", "needs": "Designed / Developed / Ready with the measured basis; Ready needs a passing test run and a verified deployment"},
+    {"id": "LDS-13", "title": "UX and accessibility", "source": "owner", "needs": "UI notes, ARIA support, light and dark modes, low-code layout options"},
+    {"id": "LDS-14", "title": "Roadmap and changelog", "source": "owner", "needs": "Next steps with task IDs; dated changes"}
+  ]
+}

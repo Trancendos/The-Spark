@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "id": "CFG-BOUNDARIES-001",
+    "version": "0.1.0",
+    "rule": "A module may import only from its own domain, from domains listed in may_import, or from the standard library / third parties. The composition root is the single place allowed to wire domains together."
+  },
+  "composition_root": [
+    "spark.main",
+    "spark.api.routes"
+  ],
+  "domains": {
+    "core": {
+      "modules": [
+        "spark.core",
+        "spark.models"
+      ],
+      "may_import": []
+    },
+    "scanners": {
+      "modules": [
+        "spark.scanners"
+      ],
+      "may_import": [
+        "core"
+      ]
+    },
+    "analysis": {
+      "modules": [
+        "spark.services.aibom",
+        "spark.services.dependency_policy",
+        "spark.services.ecosystems",
+        "spark.services.finding_store",
+        "spark.services.foresight",
+        "spark.services.github",
+        "spark.services.immunity",
+        "spark.services.ingestion",
+        "spark.services.logic_cores",
+        "spark.services.patterns",
+        "spark.services.probability",
+        "spark.services.risk",
+        "spark.services.scheduler",
+        "spark.services.tool_catalog",
+        "spark.services.tool_governance",
+        "spark.services.validation",
+        "spark.services.workspace"
+      ],
+      "may_import": [
+        "core",
+        "scanners"
+      ]
+    },
+    "ai": {
+      "modules": [
+        "spark.ai"
+      ],
+      "may_import": [
+        "core"
+      ]
+    },
+    "hub": {
+      "modules": [
+        "spark.services.turings_hub",
+        "spark.services.model_router",
+        "spark.services.providers",
+        "spark.services.portable_envelope",
+        "spark.services.hub_config"
+      ],
+      "may_import": [
+        "core"
+      ]
+    },
+    "embodiment": {
+      "modules": [
+        "spark.services.avatar_pipeline",
+        "spark.services.embodied_ai"
+      ],
+      "may_import": [
+        "core"
+      ]
+    },
+    "fleet": {
+      "modules": [
+        "spark.fleet"
+      ],
+      "may_import": []
+    },
+    "governance": {
+      "modules": [
+        "spark.governance"
+      ],
+      "may_import": []
+    },
+    "api": {
+      "modules": [
+        "spark.api.fleet"
+      ],
+      "may_import": [
+        "fleet",
+        "governance"
+      ]
+    },
+    "web": {
+      "modules": [
+        "spark.web"
+      ],
+      "may_import": []
+    },
+    "api_avatar": {
+      "modules": [
+        "spark.api.avatar"
+      ],
+      "may_import": [
+        "core",
+        "embodiment"
+      ]
+    },
+    "api_hub": {
+      "modules": [
+        "spark.api.hub"
+      ],
+      "may_import": [
+        "hub"
+      ]
+    }
+  },
+  "known_exceptions": []
+}

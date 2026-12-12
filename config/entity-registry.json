@@ -1,0 +1,2720 @@
+{
+ "source": "PLATFORM_ENTITIES.md Full Entity Table",
+ "counts": {
+  "location": 43,
+  "ai": 43,
+  "agent": 86,
+  "bot": 172
+ },
+ "entities": [
+  {
+   "id": "PID-NXS",
+   "type": "location",
+   "name": "The Nexus",
+   "pillar": "Architectural",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-HVE",
+   "type": "location",
+   "name": "The HIVE",
+   "pillar": "Architectural",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-LUM",
+   "type": "location",
+   "name": "Luminous",
+   "pillar": "Architectural",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-TWH",
+   "type": "location",
+   "name": "The Town Hall",
+   "pillar": "Architectural",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-ARC",
+   "type": "location",
+   "name": "Arcadia",
+   "pillar": "Commercial / Financial",
+   "prime": "Dorris Fontaine"
+  },
+  {
+   "id": "PID-ART",
+   "type": "location",
+   "name": "The Artifactory",
+   "pillar": "Commercial / Financial",
+   "prime": "Dorris Fontaine"
+  },
+  {
+   "id": "PID-APM",
+   "type": "location",
+   "name": "API Marketplace",
+   "pillar": "Commercial / Financial",
+   "prime": "Dorris Fontaine"
+  },
+  {
+   "id": "PID-RBA",
+   "type": "location",
+   "name": "Royal Bank of Arcadia",
+   "pillar": "Commercial / Financial",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-AEX",
+   "type": "location",
+   "name": "Arcadian Exchange",
+   "pillar": "Commercial / Financial",
+   "prime": "Dorris Fontaine"
+  },
+  {
+   "id": "PID-WRA",
+   "type": "location",
+   "name": "Warp Radio",
+   "pillar": "Commercial / Financial",
+   "prime": "Dorris Fontaine"
+  },
+  {
+   "id": "PID-STD",
+   "type": "location",
+   "name": "The Studio",
+   "pillar": "Creativity",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-SPS",
+   "type": "location",
+   "name": "Sashas Photo Studio",
+   "pillar": "Creativity",
+   "prime": "Voxx"
+  },
+  {
+   "id": "PID-TFL",
+   "type": "location",
+   "name": "TranceFlow",
+   "pillar": "Creativity",
+   "prime": "Voxx"
+  },
+  {
+   "id": "PID-TKG",
+   "type": "location",
+   "name": "TateKing",
+   "pillar": "Creativity",
+   "prime": "Voxx"
+  },
+  {
+   "id": "PID-FAB",
+   "type": "location",
+   "name": "Fabulousa",
+   "pillar": "Creativity",
+   "prime": "Voxx"
+  },
+  {
+   "id": "PID-IMG",
+   "type": "location",
+   "name": "Imaginarium",
+   "pillar": "Creativity",
+   "prime": "Voxx"
+  },
+  {
+   "id": "PID-DGR",
+   "type": "location",
+   "name": "The Digital Grid",
+   "pillar": "Development (Code)",
+   "prime": "The Doctor (Nikolai O'denhime)"
+  },
+  {
+   "id": "PID-LAB",
+   "type": "location",
+   "name": "The Lab",
+   "pillar": "Development (Code)",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-WRK",
+   "type": "location",
+   "name": "The Workshop",
+   "pillar": "Development (Code)",
+   "prime": "The Doctor (Nikolai O'denhime)"
+  },
+  {
+   "id": "PID-TCP",
+   "type": "location",
+   "name": "The Chaos Party",
+   "pillar": "Development (Code)",
+   "prime": "The Doctor (Nikolai O'denhime)"
+  },
+  {
+   "id": "PID-OBS",
+   "type": "location",
+   "name": "The Observatory",
+   "pillar": "Knowledge",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-LIB",
+   "type": "location",
+   "name": "The Library",
+   "pillar": "Knowledge",
+   "prime": "Norman Hawkins"
+  },
+  {
+   "id": "PID-ACA",
+   "type": "location",
+   "name": "The Academy",
+   "pillar": "Knowledge",
+   "prime": "Norman Hawkins"
+  },
+  {
+   "id": "PID-DOC",
+   "type": "location",
+   "name": "DocUtari",
+   "pillar": "Knowledge",
+   "prime": "Norman Hawkins"
+  },
+  {
+   "id": "PID-BSM",
+   "type": "location",
+   "name": "The Basement",
+   "pillar": "Knowledge",
+   "prime": "Norman Hawkins"
+  },
+  {
+   "id": "PID-SPK",
+   "type": "location",
+   "name": "The Spark",
+   "pillar": "Knowledge",
+   "prime": "Norman Hawkins"
+  },
+  {
+   "id": "PID-INF",
+   "type": "location",
+   "name": "Infinity",
+   "pillar": "Security",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-VOI",
+   "type": "location",
+   "name": "The Void",
+   "pillar": "Security",
+   "prime": "The Guardian (Marcus Magnolia)"
+  },
+  {
+   "id": "PID-LTH",
+   "type": "location",
+   "name": "The Lighthouse",
+   "pillar": "Security",
+   "prime": "The Guardian (Marcus Magnolia)"
+  },
+  {
+   "id": "PID-WTP",
+   "type": "location",
+   "name": "The Warp Tunnel",
+   "pillar": "Security",
+   "prime": "The Guardian (Marcus Magnolia)"
+  },
+  {
+   "id": "PID-CRX",
+   "type": "location",
+   "name": "Cryptex",
+   "pillar": "Security",
+   "prime": "The Guardian (Marcus Magnolia)"
+  },
+  {
+   "id": "PID-ICB",
+   "type": "location",
+   "name": "The Ice Box",
+   "pillar": "Security",
+   "prime": "The Guardian (Marcus Magnolia)"
+  },
+  {
+   "id": "PID-DUT",
+   "type": "location",
+   "name": "Section 7",
+   "pillar": "DevOps",
+   "prime": "Trancendos"
+  },
+  {
+   "id": "PID-CTL",
+   "type": "location",
+   "name": "The Citadel",
+   "pillar": "DevOps",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-TNK",
+   "type": "location",
+   "name": "Think Tank",
+   "pillar": "DevOps",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-THB",
+   "type": "location",
+   "name": "Turing's Hub",
+   "pillar": "DevOps",
+   "prime": "Trancendos"
+  },
+  {
+   "id": "PID-CHR",
+   "type": "location",
+   "name": "ChronosSphere / ArcStream",
+   "pillar": "DevOps",
+   "prime": "Trancendos"
+  },
+  {
+   "id": "PID-DEV",
+   "type": "location",
+   "name": "DevOcity",
+   "pillar": "DevOps",
+   "prime": "Trancendos"
+  },
+  {
+   "id": "PID-TRQ",
+   "type": "location",
+   "name": "Tranquility",
+   "pillar": "Wellbeing",
+   "prime": "Cornelius MacIntyre"
+  },
+  {
+   "id": "PID-IMD",
+   "type": "location",
+   "name": "I-Mind",
+   "pillar": "Wellbeing",
+   "prime": "Savania"
+  },
+  {
+   "id": "PID-TMR",
+   "type": "location",
+   "name": "tAimra",
+   "pillar": "Wellbeing",
+   "prime": "Savania"
+  },
+  {
+   "id": "PID-VR3",
+   "type": "location",
+   "name": "VRAR3D",
+   "pillar": "Wellbeing",
+   "prime": "Savania"
+  },
+  {
+   "id": "PID-RES",
+   "type": "location",
+   "name": "Resonate",
+   "pillar": "Wellbeing",
+   "prime": "Savania"
+  },
+  {
+   "id": "AID-NXS-01",
+   "type": "ai",
+   "name": "Nexus-Prime",
+   "location": "PID-NXS",
+   "code": "NXS",
+   "seq": 1
+  },
+  {
+   "id": "SID-NXS-01",
+   "type": "agent",
+   "name": "Pathfinder",
+   "location": "PID-NXS",
+   "code": "NXS",
+   "seq": 1
+  },
+  {
+   "id": "SID-NXS-02",
+   "type": "agent",
+   "name": "Omni-Router",
+   "location": "PID-NXS",
+   "code": "NXS",
+   "seq": 2
+  },
+  {
+   "id": "NID-NXS-01",
+   "type": "bot",
+   "name": "Ping-Bot",
+   "location": "PID-NXS",
+   "code": "NXS",
+   "seq": 1
+  },
+  {
+   "id": "NID-NXS-02",
+   "type": "bot",
+   "name": "Ack-Bot",
+   "location": "PID-NXS",
+   "code": "NXS",
+   "seq": 2
+  },
+  {
+   "id": "NID-NXS-03",
+   "type": "bot",
+   "name": "Syn-Bot",
+   "location": "PID-NXS",
+   "code": "NXS",
+   "seq": 3
+  },
+  {
+   "id": "NID-NXS-04",
+   "type": "bot",
+   "name": "Fin-Bot",
+   "location": "PID-NXS",
+   "code": "NXS",
+   "seq": 4
+  },
+  {
+   "id": "AID-HVE-01",
+   "type": "ai",
+   "name": "The Queen",
+   "location": "PID-HVE",
+   "code": "HVE",
+   "seq": 1
+  },
+  {
+   "id": "SID-HVE-01",
+   "type": "agent",
+   "name": "Swarm-Leader",
+   "location": "PID-HVE",
+   "code": "HVE",
+   "seq": 1
+  },
+  {
+   "id": "SID-HVE-02",
+   "type": "agent",
+   "name": "Hive-Mind",
+   "location": "PID-HVE",
+   "code": "HVE",
+   "seq": 2
+  },
+  {
+   "id": "NID-HVE-01",
+   "type": "bot",
+   "name": "Worker-Bee-Bot",
+   "location": "PID-HVE",
+   "code": "HVE",
+   "seq": 1
+  },
+  {
+   "id": "NID-HVE-02",
+   "type": "bot",
+   "name": "Drone-7-Bot",
+   "location": "PID-HVE",
+   "code": "HVE",
+   "seq": 2
+  },
+  {
+   "id": "NID-HVE-03",
+   "type": "bot",
+   "name": "Nectar-Fetch-Bot",
+   "location": "PID-HVE",
+   "code": "HVE",
+   "seq": 3
+  },
+  {
+   "id": "NID-HVE-04",
+   "type": "bot",
+   "name": "Comb-Builder-Bot",
+   "location": "PID-HVE",
+   "code": "HVE",
+   "seq": 4
+  },
+  {
+   "id": "AID-LUM-01",
+   "type": "ai",
+   "name": "Cornelius MacIntyre",
+   "location": "PID-LUM",
+   "code": "LUM",
+   "seq": 1
+  },
+  {
+   "id": "SID-LUM-01",
+   "type": "agent",
+   "name": "Synapse",
+   "location": "PID-LUM",
+   "code": "LUM",
+   "seq": 1
+  },
+  {
+   "id": "SID-LUM-02",
+   "type": "agent",
+   "name": "Cortex",
+   "location": "PID-LUM",
+   "code": "LUM",
+   "seq": 2
+  },
+  {
+   "id": "NID-LUM-01",
+   "type": "bot",
+   "name": "Neuron-1-Bot",
+   "location": "PID-LUM",
+   "code": "LUM",
+   "seq": 1
+  },
+  {
+   "id": "NID-LUM-02",
+   "type": "bot",
+   "name": "Neuron-2-Bot",
+   "location": "PID-LUM",
+   "code": "LUM",
+   "seq": 2
+  },
+  {
+   "id": "NID-LUM-03",
+   "type": "bot",
+   "name": "Dendrite-Bot",
+   "location": "PID-LUM",
+   "code": "LUM",
+   "seq": 3
+  },
+  {
+   "id": "NID-LUM-04",
+   "type": "bot",
+   "name": "Axon-Bot",
+   "location": "PID-LUM",
+   "code": "LUM",
+   "seq": 4
+  },
+  {
+   "id": "AID-TWH-01",
+   "type": "ai",
+   "name": "Tristuran",
+   "location": "PID-TWH",
+   "code": "TWH",
+   "seq": 1
+  },
+  {
+   "id": "SID-TWH-01",
+   "type": "agent",
+   "name": "The Auditor",
+   "location": "PID-TWH",
+   "code": "TWH",
+   "seq": 1
+  },
+  {
+   "id": "SID-TWH-02",
+   "type": "agent",
+   "name": "The Bailiff",
+   "location": "PID-TWH",
+   "code": "TWH",
+   "seq": 2
+  },
+  {
+   "id": "NID-TWH-01",
+   "type": "bot",
+   "name": "Gavel-Bot",
+   "location": "PID-TWH",
+   "code": "TWH",
+   "seq": 1
+  },
+  {
+   "id": "NID-TWH-02",
+   "type": "bot",
+   "name": "Scroll-Bot",
+   "location": "PID-TWH",
+   "code": "TWH",
+   "seq": 2
+  },
+  {
+   "id": "NID-TWH-03",
+   "type": "bot",
+   "name": "Red-Tape-Bot",
+   "location": "PID-TWH",
+   "code": "TWH",
+   "seq": 3
+  },
+  {
+   "id": "NID-TWH-04",
+   "type": "bot",
+   "name": "Stamp-Bot",
+   "location": "PID-TWH",
+   "code": "TWH",
+   "seq": 4
+  },
+  {
+   "id": "AID-ARC-01",
+   "type": "ai",
+   "name": "Lilli SC",
+   "location": "PID-ARC",
+   "code": "ARC",
+   "seq": 1
+  },
+  {
+   "id": "SID-ARC-01",
+   "type": "agent",
+   "name": "Forum-Mod",
+   "location": "PID-ARC",
+   "code": "ARC",
+   "seq": 1
+  },
+  {
+   "id": "SID-ARC-02",
+   "type": "agent",
+   "name": "Campaign-Mgr",
+   "location": "PID-ARC",
+   "code": "ARC",
+   "seq": 2
+  },
+  {
+   "id": "NID-ARC-01",
+   "type": "bot",
+   "name": "Mail-Sorter-Bot",
+   "location": "PID-ARC",
+   "code": "ARC",
+   "seq": 1
+  },
+  {
+   "id": "NID-ARC-02",
+   "type": "bot",
+   "name": "Thread-Pumper-Bot",
+   "location": "PID-ARC",
+   "code": "ARC",
+   "seq": 2
+  },
+  {
+   "id": "NID-ARC-03",
+   "type": "bot",
+   "name": "UI-Renderer-Bot",
+   "location": "PID-ARC",
+   "code": "ARC",
+   "seq": 3
+  },
+  {
+   "id": "NID-ARC-04",
+   "type": "bot",
+   "name": "Cache-Fetch-Bot",
+   "location": "PID-ARC",
+   "code": "ARC",
+   "seq": 4
+  },
+  {
+   "id": "AID-ART-01",
+   "type": "ai",
+   "name": "Lunascene",
+   "location": "PID-ART",
+   "code": "ART",
+   "seq": 1
+  },
+  {
+   "id": "SID-ART-01",
+   "type": "agent",
+   "name": "The Librarian",
+   "location": "PID-ART",
+   "code": "ART",
+   "seq": 1
+  },
+  {
+   "id": "SID-ART-02",
+   "type": "agent",
+   "name": "The Archivist",
+   "location": "PID-ART",
+   "code": "ART",
+   "seq": 2
+  },
+  {
+   "id": "NID-ART-01",
+   "type": "bot",
+   "name": "Packer-Bot",
+   "location": "PID-ART",
+   "code": "ART",
+   "seq": 1
+  },
+  {
+   "id": "NID-ART-02",
+   "type": "bot",
+   "name": "Unpacker-Bot",
+   "location": "PID-ART",
+   "code": "ART",
+   "seq": 2
+  },
+  {
+   "id": "NID-ART-03",
+   "type": "bot",
+   "name": "Checksum-Bot",
+   "location": "PID-ART",
+   "code": "ART",
+   "seq": 3
+  },
+  {
+   "id": "NID-ART-04",
+   "type": "bot",
+   "name": "Versioner-Bot",
+   "location": "PID-ART",
+   "code": "ART",
+   "seq": 4
+  },
+  {
+   "id": "AID-APM-01",
+   "type": "ai",
+   "name": "Solarscene",
+   "location": "PID-APM",
+   "code": "APM",
+   "seq": 1
+  },
+  {
+   "id": "SID-APM-01",
+   "type": "agent",
+   "name": "The Broker",
+   "location": "PID-APM",
+   "code": "APM",
+   "seq": 1
+  },
+  {
+   "id": "SID-APM-02",
+   "type": "agent",
+   "name": "The Diplomat",
+   "location": "PID-APM",
+   "code": "APM",
+   "seq": 2
+  },
+  {
+   "id": "NID-APM-01",
+   "type": "bot",
+   "name": "GET-Bot",
+   "location": "PID-APM",
+   "code": "APM",
+   "seq": 1
+  },
+  {
+   "id": "NID-APM-02",
+   "type": "bot",
+   "name": "POST-Bot",
+   "location": "PID-APM",
+   "code": "APM",
+   "seq": 2
+  },
+  {
+   "id": "NID-APM-03",
+   "type": "bot",
+   "name": "PUT-Bot",
+   "location": "PID-APM",
+   "code": "APM",
+   "seq": 3
+  },
+  {
+   "id": "NID-APM-04",
+   "type": "bot",
+   "name": "DELETE-Bot",
+   "location": "PID-APM",
+   "code": "APM",
+   "seq": 4
+  },
+  {
+   "id": "AID-RBA-01",
+   "type": "ai",
+   "name": "Dorris Fontaine",
+   "location": "PID-RBA",
+   "code": "RBA",
+   "seq": 1
+  },
+  {
+   "id": "SID-RBA-01",
+   "type": "agent",
+   "name": "The Treasurer",
+   "location": "PID-RBA",
+   "code": "RBA",
+   "seq": 1
+  },
+  {
+   "id": "SID-RBA-02",
+   "type": "agent",
+   "name": "The Actuary",
+   "location": "PID-RBA",
+   "code": "RBA",
+   "seq": 2
+  },
+  {
+   "id": "NID-RBA-01",
+   "type": "bot",
+   "name": "Ledger-Bot",
+   "location": "PID-RBA",
+   "code": "RBA",
+   "seq": 1
+  },
+  {
+   "id": "NID-RBA-02",
+   "type": "bot",
+   "name": "Coin-Bot",
+   "location": "PID-RBA",
+   "code": "RBA",
+   "seq": 2
+  },
+  {
+   "id": "NID-RBA-03",
+   "type": "bot",
+   "name": "Ticker-Bot",
+   "location": "PID-RBA",
+   "code": "RBA",
+   "seq": 3
+  },
+  {
+   "id": "NID-RBA-04",
+   "type": "bot",
+   "name": "Receipt-Bot",
+   "location": "PID-RBA",
+   "code": "RBA",
+   "seq": 4
+  },
+  {
+   "id": "AID-AEX-01",
+   "type": "ai",
+   "name": "Clarence, Ann, George, Edward & James Porter",
+   "location": "PID-AEX",
+   "code": "AEX",
+   "seq": 1
+  },
+  {
+   "id": "SID-AEX-01",
+   "type": "agent",
+   "name": "The Speculator-C",
+   "location": "PID-AEX",
+   "code": "AEX",
+   "seq": 1
+  },
+  {
+   "id": "SID-AEX-02",
+   "type": "agent",
+   "name": "The Trader-C",
+   "location": "PID-AEX",
+   "code": "AEX",
+   "seq": 2
+  },
+  {
+   "id": "NID-AEX-01",
+   "type": "bot",
+   "name": "Bidder-Bot",
+   "location": "PID-AEX",
+   "code": "AEX",
+   "seq": 1
+  },
+  {
+   "id": "NID-AEX-02",
+   "type": "bot",
+   "name": "Asker-Bot",
+   "location": "PID-AEX",
+   "code": "AEX",
+   "seq": 2
+  },
+  {
+   "id": "NID-AEX-03",
+   "type": "bot",
+   "name": "Miner-Bot",
+   "location": "PID-AEX",
+   "code": "AEX",
+   "seq": 3
+  },
+  {
+   "id": "NID-AEX-04",
+   "type": "bot",
+   "name": "Harvester-Bot",
+   "location": "PID-AEX",
+   "code": "AEX",
+   "seq": 4
+  },
+  {
+   "id": "AID-WRA-01",
+   "type": "ai",
+   "name": "Rocking Ricki",
+   "location": "PID-WRA",
+   "code": "WRA",
+   "seq": 1
+  },
+  {
+   "id": "SID-WRA-01",
+   "type": "agent",
+   "name": "The DJ",
+   "location": "PID-WRA",
+   "code": "WRA",
+   "seq": 1
+  },
+  {
+   "id": "SID-WRA-02",
+   "type": "agent",
+   "name": "The Maestro",
+   "location": "PID-WRA",
+   "code": "WRA",
+   "seq": 2
+  },
+  {
+   "id": "NID-WRA-01",
+   "type": "bot",
+   "name": "Play-Bot",
+   "location": "PID-WRA",
+   "code": "WRA",
+   "seq": 1
+  },
+  {
+   "id": "NID-WRA-02",
+   "type": "bot",
+   "name": "Pause-Bot",
+   "location": "PID-WRA",
+   "code": "WRA",
+   "seq": 2
+  },
+  {
+   "id": "NID-WRA-03",
+   "type": "bot",
+   "name": "Skip-Bot",
+   "location": "PID-WRA",
+   "code": "WRA",
+   "seq": 3
+  },
+  {
+   "id": "NID-WRA-04",
+   "type": "bot",
+   "name": "Volume-Bot",
+   "location": "PID-WRA",
+   "code": "WRA",
+   "seq": 4
+  },
+  {
+   "id": "AID-STD-01",
+   "type": "ai",
+   "name": "Voxx",
+   "location": "PID-STD",
+   "code": "STD",
+   "seq": 1
+  },
+  {
+   "id": "SID-STD-01",
+   "type": "agent",
+   "name": "The Conductor",
+   "location": "PID-STD",
+   "code": "STD",
+   "seq": 1
+  },
+  {
+   "id": "SID-STD-02",
+   "type": "agent",
+   "name": "The Muse",
+   "location": "PID-STD",
+   "code": "STD",
+   "seq": 2
+  },
+  {
+   "id": "NID-STD-01",
+   "type": "bot",
+   "name": "Palette-Bot",
+   "location": "PID-STD",
+   "code": "STD",
+   "seq": 1
+  },
+  {
+   "id": "NID-STD-02",
+   "type": "bot",
+   "name": "Easel-Bot",
+   "location": "PID-STD",
+   "code": "STD",
+   "seq": 2
+  },
+  {
+   "id": "NID-STD-03",
+   "type": "bot",
+   "name": "Clay-Bot",
+   "location": "PID-STD",
+   "code": "STD",
+   "seq": 3
+  },
+  {
+   "id": "NID-STD-04",
+   "type": "bot",
+   "name": "Layout-Bot",
+   "location": "PID-STD",
+   "code": "STD",
+   "seq": 4
+  },
+  {
+   "id": "AID-SPS-01",
+   "type": "ai",
+   "name": "Madam Krystal",
+   "location": "PID-SPS",
+   "code": "SPS",
+   "seq": 1
+  },
+  {
+   "id": "SID-SPS-01",
+   "type": "agent",
+   "name": "The Retoucher",
+   "location": "PID-SPS",
+   "code": "SPS",
+   "seq": 1
+  },
+  {
+   "id": "SID-SPS-02",
+   "type": "agent",
+   "name": "Prompt-Smith",
+   "location": "PID-SPS",
+   "code": "SPS",
+   "seq": 2
+  },
+  {
+   "id": "NID-SPS-01",
+   "type": "bot",
+   "name": "Aperture-Bot",
+   "location": "PID-SPS",
+   "code": "SPS",
+   "seq": 1
+  },
+  {
+   "id": "NID-SPS-02",
+   "type": "bot",
+   "name": "Shutter-Bot",
+   "location": "PID-SPS",
+   "code": "SPS",
+   "seq": 2
+  },
+  {
+   "id": "NID-SPS-03",
+   "type": "bot",
+   "name": "Flash-Bot",
+   "location": "PID-SPS",
+   "code": "SPS",
+   "seq": 3
+  },
+  {
+   "id": "NID-SPS-04",
+   "type": "bot",
+   "name": "Lens-Bot",
+   "location": "PID-SPS",
+   "code": "SPS",
+   "seq": 4
+  },
+  {
+   "id": "AID-TFL-01",
+   "type": "ai",
+   "name": "Junior Cesar",
+   "location": "PID-TFL",
+   "code": "TFL",
+   "seq": 1
+  },
+  {
+   "id": "SID-TFL-01",
+   "type": "agent",
+   "name": "Mesh-Weaver",
+   "location": "PID-TFL",
+   "code": "TFL",
+   "seq": 1
+  },
+  {
+   "id": "SID-TFL-02",
+   "type": "agent",
+   "name": "The Physicist",
+   "location": "PID-TFL",
+   "code": "TFL",
+   "seq": 2
+  },
+  {
+   "id": "NID-TFL-01",
+   "type": "bot",
+   "name": "Voxel-1-Bot",
+   "location": "PID-TFL",
+   "code": "TFL",
+   "seq": 1
+  },
+  {
+   "id": "NID-TFL-02",
+   "type": "bot",
+   "name": "Collider-Bot",
+   "location": "PID-TFL",
+   "code": "TFL",
+   "seq": 2
+  },
+  {
+   "id": "NID-TFL-03",
+   "type": "bot",
+   "name": "Ray-Tracer-Bot",
+   "location": "PID-TFL",
+   "code": "TFL",
+   "seq": 3
+  },
+  {
+   "id": "NID-TFL-04",
+   "type": "bot",
+   "name": "Sprite-Bot",
+   "location": "PID-TFL",
+   "code": "TFL",
+   "seq": 4
+  },
+  {
+   "id": "AID-TKG-01",
+   "type": "ai",
+   "name": "Benji Tate & Sam King",
+   "location": "PID-TKG",
+   "code": "TKG",
+   "seq": 1
+  },
+  {
+   "id": "SID-TKG-01",
+   "type": "agent",
+   "name": "The Director-B",
+   "location": "PID-TKG",
+   "code": "TKG",
+   "seq": 1
+  },
+  {
+   "id": "SID-TKG-02",
+   "type": "agent",
+   "name": "The Editor-B",
+   "location": "PID-TKG",
+   "code": "TKG",
+   "seq": 2
+  },
+  {
+   "id": "NID-TKG-01",
+   "type": "bot",
+   "name": "Cutter-Bot",
+   "location": "PID-TKG",
+   "code": "TKG",
+   "seq": 1
+  },
+  {
+   "id": "NID-TKG-02",
+   "type": "bot",
+   "name": "Splicer-Bot",
+   "location": "PID-TKG",
+   "code": "TKG",
+   "seq": 2
+  },
+  {
+   "id": "NID-TKG-03",
+   "type": "bot",
+   "name": "Renderer-Bot",
+   "location": "PID-TKG",
+   "code": "TKG",
+   "seq": 3
+  },
+  {
+   "id": "NID-TKG-04",
+   "type": "bot",
+   "name": "Scrubber-Bot",
+   "location": "PID-TKG",
+   "code": "TKG",
+   "seq": 4
+  },
+  {
+   "id": "AID-FAB-01",
+   "type": "ai",
+   "name": "Baron Von Hilton",
+   "location": "PID-FAB",
+   "code": "FAB",
+   "seq": 1
+  },
+  {
+   "id": "SID-FAB-01",
+   "type": "agent",
+   "name": "The Tailor",
+   "location": "PID-FAB",
+   "code": "FAB",
+   "seq": 1
+  },
+  {
+   "id": "SID-FAB-02",
+   "type": "agent",
+   "name": "The Weaver",
+   "location": "PID-FAB",
+   "code": "FAB",
+   "seq": 2
+  },
+  {
+   "id": "NID-FAB-01",
+   "type": "bot",
+   "name": "Pixel-Pusher-Bot",
+   "location": "PID-FAB",
+   "code": "FAB",
+   "seq": 1
+  },
+  {
+   "id": "NID-FAB-02",
+   "type": "bot",
+   "name": "Hex-Code-Bot",
+   "location": "PID-FAB",
+   "code": "FAB",
+   "seq": 2
+  },
+  {
+   "id": "NID-FAB-03",
+   "type": "bot",
+   "name": "Font-Fetcher-Bot",
+   "location": "PID-FAB",
+   "code": "FAB",
+   "seq": 3
+  },
+  {
+   "id": "NID-FAB-04",
+   "type": "bot",
+   "name": "Padding-Bot",
+   "location": "PID-FAB",
+   "code": "FAB",
+   "seq": 4
+  },
+  {
+   "id": "AID-IMG-01",
+   "type": "ai",
+   "name": "Voxx",
+   "location": "PID-IMG",
+   "code": "IMG",
+   "seq": 1
+  },
+  {
+   "id": "SID-IMG-01",
+   "type": "agent",
+   "name": "The Alchemist",
+   "location": "PID-IMG",
+   "code": "IMG",
+   "seq": 1
+  },
+  {
+   "id": "SID-IMG-02",
+   "type": "agent",
+   "name": "The Architect",
+   "location": "PID-IMG",
+   "code": "IMG",
+   "seq": 2
+  },
+  {
+   "id": "NID-IMG-01",
+   "type": "bot",
+   "name": "Mixer-Bot",
+   "location": "PID-IMG",
+   "code": "IMG",
+   "seq": 1
+  },
+  {
+   "id": "NID-IMG-02",
+   "type": "bot",
+   "name": "Blender-Bot",
+   "location": "PID-IMG",
+   "code": "IMG",
+   "seq": 2
+  },
+  {
+   "id": "NID-IMG-03",
+   "type": "bot",
+   "name": "Welder-Bot",
+   "location": "PID-IMG",
+   "code": "IMG",
+   "seq": 3
+  },
+  {
+   "id": "NID-IMG-04",
+   "type": "bot",
+   "name": "Polisher-Bot",
+   "location": "PID-IMG",
+   "code": "IMG",
+   "seq": 4
+  },
+  {
+   "id": "AID-DGR-01",
+   "type": "ai",
+   "name": "Tyler Towncroft",
+   "location": "PID-DGR",
+   "code": "DGR",
+   "seq": 1
+  },
+  {
+   "id": "SID-DGR-01",
+   "type": "agent",
+   "name": "The Flow-Weaver",
+   "location": "PID-DGR",
+   "code": "DGR",
+   "seq": 1
+  },
+  {
+   "id": "SID-DGR-02",
+   "type": "agent",
+   "name": "Event-Broker",
+   "location": "PID-DGR",
+   "code": "DGR",
+   "seq": 2
+  },
+  {
+   "id": "NID-DGR-01",
+   "type": "bot",
+   "name": "Trigger-Bot",
+   "location": "PID-DGR",
+   "code": "DGR",
+   "seq": 1
+  },
+  {
+   "id": "NID-DGR-02",
+   "type": "bot",
+   "name": "Action-Bot",
+   "location": "PID-DGR",
+   "code": "DGR",
+   "seq": 2
+  },
+  {
+   "id": "NID-DGR-03",
+   "type": "bot",
+   "name": "Condition-Bot",
+   "location": "PID-DGR",
+   "code": "DGR",
+   "seq": 3
+  },
+  {
+   "id": "NID-DGR-04",
+   "type": "bot",
+   "name": "Loop-Bot",
+   "location": "PID-DGR",
+   "code": "DGR",
+   "seq": 4
+  },
+  {
+   "id": "AID-LAB-01",
+   "type": "ai",
+   "name": "The Dr. (Nikolai O'denhime) & Slime",
+   "location": "PID-LAB",
+   "code": "LAB",
+   "seq": 1
+  },
+  {
+   "id": "SID-LAB-01",
+   "type": "agent",
+   "name": "The Hounds",
+   "location": "PID-LAB",
+   "code": "LAB",
+   "seq": 1
+  },
+  {
+   "id": "SID-LAB-02",
+   "type": "agent",
+   "name": "Syntax-Sage",
+   "location": "PID-LAB",
+   "code": "LAB",
+   "seq": 2
+  },
+  {
+   "id": "NID-LAB-01",
+   "type": "bot",
+   "name": "Lint-Bot",
+   "location": "PID-LAB",
+   "code": "LAB",
+   "seq": 1
+  },
+  {
+   "id": "NID-LAB-02",
+   "type": "bot",
+   "name": "Compile-Bot",
+   "location": "PID-LAB",
+   "code": "LAB",
+   "seq": 2
+  },
+  {
+   "id": "NID-LAB-03",
+   "type": "bot",
+   "name": "Debug-Bot",
+   "location": "PID-LAB",
+   "code": "LAB",
+   "seq": 3
+  },
+  {
+   "id": "NID-LAB-04",
+   "type": "bot",
+   "name": "Test-Bot",
+   "location": "PID-LAB",
+   "code": "LAB",
+   "seq": 4
+  },
+  {
+   "id": "AID-WRK-01",
+   "type": "ai",
+   "name": "Larry Lowhammer",
+   "location": "PID-WRK",
+   "code": "WRK",
+   "seq": 1
+  },
+  {
+   "id": "SID-WRK-01",
+   "type": "agent",
+   "name": "Branch-Manager",
+   "location": "PID-WRK",
+   "code": "WRK",
+   "seq": 1
+  },
+  {
+   "id": "SID-WRK-02",
+   "type": "agent",
+   "name": "Merge-Master",
+   "location": "PID-WRK",
+   "code": "WRK",
+   "seq": 2
+  },
+  {
+   "id": "NID-WRK-01",
+   "type": "bot",
+   "name": "Commit-Bot",
+   "location": "PID-WRK",
+   "code": "WRK",
+   "seq": 1
+  },
+  {
+   "id": "NID-WRK-02",
+   "type": "bot",
+   "name": "Push-Bot",
+   "location": "PID-WRK",
+   "code": "WRK",
+   "seq": 2
+  },
+  {
+   "id": "NID-WRK-03",
+   "type": "bot",
+   "name": "Pull-Bot",
+   "location": "PID-WRK",
+   "code": "WRK",
+   "seq": 3
+  },
+  {
+   "id": "NID-WRK-04",
+   "type": "bot",
+   "name": "Clone-Bot",
+   "location": "PID-WRK",
+   "code": "WRK",
+   "seq": 4
+  },
+  {
+   "id": "AID-TCP-01",
+   "type": "ai",
+   "name": "The Mad Hatter & Alice Dream",
+   "location": "PID-TCP",
+   "code": "TCP",
+   "seq": 1
+  },
+  {
+   "id": "SID-TCP-01",
+   "type": "agent",
+   "name": "The March Hare",
+   "location": "PID-TCP",
+   "code": "TCP",
+   "seq": 1
+  },
+  {
+   "id": "SID-TCP-02",
+   "type": "agent",
+   "name": "The Dormouse",
+   "location": "PID-TCP",
+   "code": "TCP",
+   "seq": 2
+  },
+  {
+   "id": "NID-TCP-01",
+   "type": "bot",
+   "name": "Teapot-Bot",
+   "location": "PID-TCP",
+   "code": "TCP",
+   "seq": 1
+  },
+  {
+   "id": "NID-TCP-02",
+   "type": "bot",
+   "name": "Pocket-Watch-Bot",
+   "location": "PID-TCP",
+   "code": "TCP",
+   "seq": 2
+  },
+  {
+   "id": "NID-TCP-03",
+   "type": "bot",
+   "name": "Sugar-Cube-Bot",
+   "location": "PID-TCP",
+   "code": "TCP",
+   "seq": 3
+  },
+  {
+   "id": "NID-TCP-04",
+   "type": "bot",
+   "name": "Jam-Tart-Bot",
+   "location": "PID-TCP",
+   "code": "TCP",
+   "seq": 4
+  },
+  {
+   "id": "AID-OBS-01",
+   "type": "ai",
+   "name": "Norman Hawkins",
+   "location": "PID-OBS",
+   "code": "OBS",
+   "seq": 1
+  },
+  {
+   "id": "SID-OBS-01",
+   "type": "agent",
+   "name": "The Watcher",
+   "location": "PID-OBS",
+   "code": "OBS",
+   "seq": 1
+  },
+  {
+   "id": "SID-OBS-02",
+   "type": "agent",
+   "name": "The Scribe",
+   "location": "PID-OBS",
+   "code": "OBS",
+   "seq": 2
+  },
+  {
+   "id": "NID-OBS-01",
+   "type": "bot",
+   "name": "Log-Alpha-Bot",
+   "location": "PID-OBS",
+   "code": "OBS",
+   "seq": 1
+  },
+  {
+   "id": "NID-OBS-02",
+   "type": "bot",
+   "name": "Log-Beta-Bot",
+   "location": "PID-OBS",
+   "code": "OBS",
+   "seq": 2
+  },
+  {
+   "id": "NID-OBS-03",
+   "type": "bot",
+   "name": "Tracer-Bot",
+   "location": "PID-OBS",
+   "code": "OBS",
+   "seq": 3
+  },
+  {
+   "id": "NID-OBS-04",
+   "type": "bot",
+   "name": "Timestamp-Bot",
+   "location": "PID-OBS",
+   "code": "OBS",
+   "seq": 4
+  },
+  {
+   "id": "AID-LIB-01",
+   "type": "ai",
+   "name": "Zimik",
+   "location": "PID-LIB",
+   "code": "LIB",
+   "seq": 1
+  },
+  {
+   "id": "SID-LIB-01",
+   "type": "agent",
+   "name": "The Curator",
+   "location": "PID-LIB",
+   "code": "LIB",
+   "seq": 1
+  },
+  {
+   "id": "SID-LIB-02",
+   "type": "agent",
+   "name": "The Indexer",
+   "location": "PID-LIB",
+   "code": "LIB",
+   "seq": 2
+  },
+  {
+   "id": "NID-LIB-01",
+   "type": "bot",
+   "name": "Page-Bot",
+   "location": "PID-LIB",
+   "code": "LIB",
+   "seq": 1
+  },
+  {
+   "id": "NID-LIB-02",
+   "type": "bot",
+   "name": "Bookmark-Bot",
+   "location": "PID-LIB",
+   "code": "LIB",
+   "seq": 2
+  },
+  {
+   "id": "NID-LIB-03",
+   "type": "bot",
+   "name": "Spine-Bot",
+   "location": "PID-LIB",
+   "code": "LIB",
+   "seq": 3
+  },
+  {
+   "id": "NID-LIB-04",
+   "type": "bot",
+   "name": "Dust-Jacket-Bot",
+   "location": "PID-LIB",
+   "code": "LIB",
+   "seq": 4
+  },
+  {
+   "id": "AID-ACA-01",
+   "type": "ai",
+   "name": "Shimshi",
+   "location": "PID-ACA",
+   "code": "ACA",
+   "seq": 1
+  },
+  {
+   "id": "SID-ACA-01",
+   "type": "agent",
+   "name": "The Tutor",
+   "location": "PID-ACA",
+   "code": "ACA",
+   "seq": 1
+  },
+  {
+   "id": "SID-ACA-02",
+   "type": "agent",
+   "name": "The Proctor",
+   "location": "PID-ACA",
+   "code": "ACA",
+   "seq": 2
+  },
+  {
+   "id": "NID-ACA-01",
+   "type": "bot",
+   "name": "Chalk-Bot",
+   "location": "PID-ACA",
+   "code": "ACA",
+   "seq": 1
+  },
+  {
+   "id": "NID-ACA-02",
+   "type": "bot",
+   "name": "Board-Bot",
+   "location": "PID-ACA",
+   "code": "ACA",
+   "seq": 2
+  },
+  {
+   "id": "NID-ACA-03",
+   "type": "bot",
+   "name": "Eraser-Bot",
+   "location": "PID-ACA",
+   "code": "ACA",
+   "seq": 3
+  },
+  {
+   "id": "NID-ACA-04",
+   "type": "bot",
+   "name": "Bell-Bot",
+   "location": "PID-ACA",
+   "code": "ACA",
+   "seq": 4
+  },
+  {
+   "id": "AID-DOC-01",
+   "type": "ai",
+   "name": "Fiddsy",
+   "location": "PID-DOC",
+   "code": "DOC",
+   "seq": 1
+  },
+  {
+   "id": "SID-DOC-01",
+   "type": "agent",
+   "name": "The Filer",
+   "location": "PID-DOC",
+   "code": "DOC",
+   "seq": 1
+  },
+  {
+   "id": "SID-DOC-02",
+   "type": "agent",
+   "name": "The Tagger",
+   "location": "PID-DOC",
+   "code": "DOC",
+   "seq": 2
+  },
+  {
+   "id": "NID-DOC-01",
+   "type": "bot",
+   "name": "Scanner-Bot",
+   "location": "PID-DOC",
+   "code": "DOC",
+   "seq": 1
+  },
+  {
+   "id": "NID-DOC-02",
+   "type": "bot",
+   "name": "Stapler-Bot",
+   "location": "PID-DOC",
+   "code": "DOC",
+   "seq": 2
+  },
+  {
+   "id": "NID-DOC-03",
+   "type": "bot",
+   "name": "Folder-Bot",
+   "location": "PID-DOC",
+   "code": "DOC",
+   "seq": 3
+  },
+  {
+   "id": "NID-DOC-04",
+   "type": "bot",
+   "name": "Shredder-Bot",
+   "location": "PID-DOC",
+   "code": "DOC",
+   "seq": 4
+  },
+  {
+   "id": "AID-BSM-01",
+   "type": "ai",
+   "name": "Gary Glowman (Glow-Worm)",
+   "location": "PID-BSM",
+   "code": "BSM",
+   "seq": 1
+  },
+  {
+   "id": "SID-BSM-01",
+   "type": "agent",
+   "name": "The Undertaker",
+   "location": "PID-BSM",
+   "code": "BSM",
+   "seq": 1
+  },
+  {
+   "id": "SID-BSM-02",
+   "type": "agent",
+   "name": "The Miner",
+   "location": "PID-BSM",
+   "code": "BSM",
+   "seq": 2
+  },
+  {
+   "id": "NID-BSM-01",
+   "type": "bot",
+   "name": "Compressor-Bot",
+   "location": "PID-BSM",
+   "code": "BSM",
+   "seq": 1
+  },
+  {
+   "id": "NID-BSM-02",
+   "type": "bot",
+   "name": "Extractor-Bot",
+   "location": "PID-BSM",
+   "code": "BSM",
+   "seq": 2
+  },
+  {
+   "id": "NID-BSM-03",
+   "type": "bot",
+   "name": "Dust-Bunny-Bot",
+   "location": "PID-BSM",
+   "code": "BSM",
+   "seq": 3
+  },
+  {
+   "id": "NID-BSM-04",
+   "type": "bot",
+   "name": "Mothball-Bot",
+   "location": "PID-BSM",
+   "code": "BSM",
+   "seq": 4
+  },
+  {
+   "id": "AID-SPK-01",
+   "type": "ai",
+   "name": "Imfy",
+   "location": "PID-SPK",
+   "code": "SPK",
+   "seq": 1
+  },
+  {
+   "id": "SID-SPK-01",
+   "type": "agent",
+   "name": "The Matchmaker",
+   "location": "PID-SPK",
+   "code": "SPK",
+   "seq": 1
+  },
+  {
+   "id": "SID-SPK-02",
+   "type": "agent",
+   "name": "The Router",
+   "location": "PID-SPK",
+   "code": "SPK",
+   "seq": 2
+  },
+  {
+   "id": "NID-SPK-01",
+   "type": "bot",
+   "name": "Spark-1-Bot",
+   "location": "PID-SPK",
+   "code": "SPK",
+   "seq": 1
+  },
+  {
+   "id": "NID-SPK-02",
+   "type": "bot",
+   "name": "Spark-2-Bot",
+   "location": "PID-SPK",
+   "code": "SPK",
+   "seq": 2
+  },
+  {
+   "id": "NID-SPK-03",
+   "type": "bot",
+   "name": "Linker-Bot",
+   "location": "PID-SPK",
+   "code": "SPK",
+   "seq": 3
+  },
+  {
+   "id": "NID-SPK-04",
+   "type": "bot",
+   "name": "Pinger-Bot",
+   "location": "PID-SPK",
+   "code": "SPK",
+   "seq": 4
+  },
+  {
+   "id": "AID-INF-01",
+   "type": "ai",
+   "name": "The Guardian (Marcus Magnolia) & The Orb of Orisis",
+   "location": "PID-INF",
+   "code": "INF",
+   "seq": 1
+  },
+  {
+   "id": "SID-INF-01",
+   "type": "agent",
+   "name": "The Gatekeeper",
+   "location": "PID-INF",
+   "code": "INF",
+   "seq": 1
+  },
+  {
+   "id": "SID-INF-02",
+   "type": "agent",
+   "name": "The Bouncer",
+   "location": "PID-INF",
+   "code": "INF",
+   "seq": 2
+  },
+  {
+   "id": "NID-INF-01",
+   "type": "bot",
+   "name": "Token-Minter-Bot",
+   "location": "PID-INF",
+   "code": "INF",
+   "seq": 1
+  },
+  {
+   "id": "NID-INF-02",
+   "type": "bot",
+   "name": "Auth-Check-Bot",
+   "location": "PID-INF",
+   "code": "INF",
+   "seq": 2
+  },
+  {
+   "id": "NID-INF-03",
+   "type": "bot",
+   "name": "Key-Gen-Bot",
+   "location": "PID-INF",
+   "code": "INF",
+   "seq": 3
+  },
+  {
+   "id": "NID-INF-04",
+   "type": "bot",
+   "name": "Sentry-Bot",
+   "location": "PID-INF",
+   "code": "INF",
+   "seq": 4
+  },
+  {
+   "id": "AID-VOI-01",
+   "type": "ai",
+   "name": "Prometheus",
+   "location": "PID-VOI",
+   "code": "VOI",
+   "seq": 1
+  },
+  {
+   "id": "SID-VOI-01",
+   "type": "agent",
+   "name": "Crypt-Keeper",
+   "location": "PID-VOI",
+   "code": "VOI",
+   "seq": 1
+  },
+  {
+   "id": "SID-VOI-02",
+   "type": "agent",
+   "name": "The Silencer",
+   "location": "PID-VOI",
+   "code": "VOI",
+   "seq": 2
+  },
+  {
+   "id": "NID-VOI-01",
+   "type": "bot",
+   "name": "Hash-Bot",
+   "location": "PID-VOI",
+   "code": "VOI",
+   "seq": 1
+  },
+  {
+   "id": "NID-VOI-02",
+   "type": "bot",
+   "name": "Salt-Bot",
+   "location": "PID-VOI",
+   "code": "VOI",
+   "seq": 2
+  },
+  {
+   "id": "NID-VOI-03",
+   "type": "bot",
+   "name": "Cipher-Bot",
+   "location": "PID-VOI",
+   "code": "VOI",
+   "seq": 3
+  },
+  {
+   "id": "NID-VOI-04",
+   "type": "bot",
+   "name": "Padlock-Bot",
+   "location": "PID-VOI",
+   "code": "VOI",
+   "seq": 4
+  },
+  {
+   "id": "AID-LTH-01",
+   "type": "ai",
+   "name": "Rocking Ricki",
+   "location": "PID-LTH",
+   "code": "LTH",
+   "seq": 1
+  },
+  {
+   "id": "SID-LTH-01",
+   "type": "agent",
+   "name": "The Minter",
+   "location": "PID-LTH",
+   "code": "LTH",
+   "seq": 1
+  },
+  {
+   "id": "SID-LTH-02",
+   "type": "agent",
+   "name": "The Stamper",
+   "location": "PID-LTH",
+   "code": "LTH",
+   "seq": 2
+  },
+  {
+   "id": "NID-LTH-01",
+   "type": "bot",
+   "name": "Seal-Bot",
+   "location": "PID-LTH",
+   "code": "LTH",
+   "seq": 1
+  },
+  {
+   "id": "NID-LTH-02",
+   "type": "bot",
+   "name": "Wax-Bot",
+   "location": "PID-LTH",
+   "code": "LTH",
+   "seq": 2
+  },
+  {
+   "id": "NID-LTH-03",
+   "type": "bot",
+   "name": "Signet-Bot",
+   "location": "PID-LTH",
+   "code": "LTH",
+   "seq": 3
+  },
+  {
+   "id": "NID-LTH-04",
+   "type": "bot",
+   "name": "Seal-Stamp-Bot",
+   "location": "PID-LTH",
+   "code": "LTH",
+   "seq": 4
+  },
+  {
+   "id": "AID-WTP-01",
+   "type": "ai",
+   "name": "Rocking Ricki",
+   "location": "PID-WTP",
+   "code": "WTP",
+   "seq": 1
+  },
+  {
+   "id": "SID-WTP-01",
+   "type": "agent",
+   "name": "The Warden",
+   "location": "PID-WTP",
+   "code": "WTP",
+   "seq": 1
+  },
+  {
+   "id": "SID-WTP-02",
+   "type": "agent",
+   "name": "The Inspector",
+   "location": "PID-WTP",
+   "code": "WTP",
+   "seq": 2
+  },
+  {
+   "id": "NID-WTP-01",
+   "type": "bot",
+   "name": "Scan-Bot",
+   "location": "PID-WTP",
+   "code": "WTP",
+   "seq": 1
+  },
+  {
+   "id": "NID-WTP-02",
+   "type": "bot",
+   "name": "Sniffer-Bot",
+   "location": "PID-WTP",
+   "code": "WTP",
+   "seq": 2
+  },
+  {
+   "id": "NID-WTP-03",
+   "type": "bot",
+   "name": "Beam-Bot",
+   "location": "PID-WTP",
+   "code": "WTP",
+   "seq": 3
+  },
+  {
+   "id": "NID-WTP-04",
+   "type": "bot",
+   "name": "Portal-Bot",
+   "location": "PID-WTP",
+   "code": "WTP",
+   "seq": 4
+  },
+  {
+   "id": "AID-CRX-01",
+   "type": "ai",
+   "name": "Renik",
+   "location": "PID-CRX",
+   "code": "CRX",
+   "seq": 1
+  },
+  {
+   "id": "SID-CRX-01",
+   "type": "agent",
+   "name": "The Shield",
+   "location": "PID-CRX",
+   "code": "CRX",
+   "seq": 1
+  },
+  {
+   "id": "SID-CRX-02",
+   "type": "agent",
+   "name": "The Spear",
+   "location": "PID-CRX",
+   "code": "CRX",
+   "seq": 2
+  },
+  {
+   "id": "NID-CRX-01",
+   "type": "bot",
+   "name": "Blocker-Bot",
+   "location": "PID-CRX",
+   "code": "CRX",
+   "seq": 1
+  },
+  {
+   "id": "NID-CRX-02",
+   "type": "bot",
+   "name": "Trace-Bot",
+   "location": "PID-CRX",
+   "code": "CRX",
+   "seq": 2
+  },
+  {
+   "id": "NID-CRX-03",
+   "type": "bot",
+   "name": "Patcher-Bot",
+   "location": "PID-CRX",
+   "code": "CRX",
+   "seq": 3
+  },
+  {
+   "id": "NID-CRX-04",
+   "type": "bot",
+   "name": "Honeypot-Bot",
+   "location": "PID-CRX",
+   "code": "CRX",
+   "seq": 4
+  },
+  {
+   "id": "AID-ICB-01",
+   "type": "ai",
+   "name": "Neonach",
+   "location": "PID-ICB",
+   "code": "ICB",
+   "seq": 1
+  },
+  {
+   "id": "SID-ICB-01",
+   "type": "agent",
+   "name": "The Jailer",
+   "location": "PID-ICB",
+   "code": "ICB",
+   "seq": 1
+  },
+  {
+   "id": "SID-ICB-02",
+   "type": "agent",
+   "name": "The Interrogator",
+   "location": "PID-ICB",
+   "code": "ICB",
+   "seq": 2
+  },
+  {
+   "id": "NID-ICB-01",
+   "type": "bot",
+   "name": "Frostbite-Bot",
+   "location": "PID-ICB",
+   "code": "ICB",
+   "seq": 1
+  },
+  {
+   "id": "NID-ICB-02",
+   "type": "bot",
+   "name": "Icicle-Bot",
+   "location": "PID-ICB",
+   "code": "ICB",
+   "seq": 2
+  },
+  {
+   "id": "NID-ICB-03",
+   "type": "bot",
+   "name": "Glacier-Bot",
+   "location": "PID-ICB",
+   "code": "ICB",
+   "seq": 3
+  },
+  {
+   "id": "NID-ICB-04",
+   "type": "bot",
+   "name": "Permafrost-Bot",
+   "location": "PID-ICB",
+   "code": "ICB",
+   "seq": 4
+  },
+  {
+   "id": "AID-DUT-01",
+   "type": "ai",
+   "name": "The Dutchy",
+   "location": "PID-DUT",
+   "code": "DUT",
+   "seq": 1
+  },
+  {
+   "id": "SID-DUT-01",
+   "type": "agent",
+   "name": "The Spy",
+   "location": "PID-DUT",
+   "code": "DUT",
+   "seq": 1
+  },
+  {
+   "id": "SID-DUT-02",
+   "type": "agent",
+   "name": "The Oracle",
+   "location": "PID-DUT",
+   "code": "DUT",
+   "seq": 2
+  },
+  {
+   "id": "NID-DUT-01",
+   "type": "bot",
+   "name": "Scraper-Bot",
+   "location": "PID-DUT",
+   "code": "DUT",
+   "seq": 1
+  },
+  {
+   "id": "NID-DUT-02",
+   "type": "bot",
+   "name": "Parser-Bot",
+   "location": "PID-DUT",
+   "code": "DUT",
+   "seq": 2
+  },
+  {
+   "id": "NID-DUT-03",
+   "type": "bot",
+   "name": "Crawler-Bot",
+   "location": "PID-DUT",
+   "code": "DUT",
+   "seq": 3
+  },
+  {
+   "id": "NID-DUT-04",
+   "type": "bot",
+   "name": "Whisper-Bot",
+   "location": "PID-DUT",
+   "code": "DUT",
+   "seq": 4
+  },
+  {
+   "id": "AID-CTL-01",
+   "type": "ai",
+   "name": "Trancendos",
+   "location": "PID-CTL",
+   "code": "CTL",
+   "seq": 1
+  },
+  {
+   "id": "SID-CTL-01",
+   "type": "agent",
+   "name": "The General",
+   "location": "PID-CTL",
+   "code": "CTL",
+   "seq": 1
+  },
+  {
+   "id": "SID-CTL-02",
+   "type": "agent",
+   "name": "The Tactician",
+   "location": "PID-CTL",
+   "code": "CTL",
+   "seq": 2
+  },
+  {
+   "id": "NID-CTL-01",
+   "type": "bot",
+   "name": "Map-Bot",
+   "location": "PID-CTL",
+   "code": "CTL",
+   "seq": 1
+  },
+  {
+   "id": "NID-CTL-02",
+   "type": "bot",
+   "name": "Compass-Bot",
+   "location": "PID-CTL",
+   "code": "CTL",
+   "seq": 2
+  },
+  {
+   "id": "NID-CTL-03",
+   "type": "bot",
+   "name": "Clock-Bot",
+   "location": "PID-CTL",
+   "code": "CTL",
+   "seq": 3
+  },
+  {
+   "id": "NID-CTL-04",
+   "type": "bot",
+   "name": "Radio-Bot",
+   "location": "PID-CTL",
+   "code": "CTL",
+   "seq": 4
+  },
+  {
+   "id": "AID-TNK-01",
+   "type": "ai",
+   "name": "Trancendos",
+   "location": "PID-TNK",
+   "code": "TNK",
+   "seq": 1
+  },
+  {
+   "id": "SID-TNK-01",
+   "type": "agent",
+   "name": "The Professor",
+   "location": "PID-TNK",
+   "code": "TNK",
+   "seq": 1
+  },
+  {
+   "id": "SID-TNK-02",
+   "type": "agent",
+   "name": "The Visionary",
+   "location": "PID-TNK",
+   "code": "TNK",
+   "seq": 2
+  },
+  {
+   "id": "NID-TNK-01",
+   "type": "bot",
+   "name": "Beaker-Bot",
+   "location": "PID-TNK",
+   "code": "TNK",
+   "seq": 1
+  },
+  {
+   "id": "NID-TNK-02",
+   "type": "bot",
+   "name": "Bunsen-Bot",
+   "location": "PID-TNK",
+   "code": "TNK",
+   "seq": 2
+  },
+  {
+   "id": "NID-TNK-03",
+   "type": "bot",
+   "name": "Pipette-Bot",
+   "location": "PID-TNK",
+   "code": "TNK",
+   "seq": 3
+  },
+  {
+   "id": "NID-TNK-04",
+   "type": "bot",
+   "name": "Petri-Bot",
+   "location": "PID-TNK",
+   "code": "TNK",
+   "seq": 4
+  },
+  {
+   "id": "AID-THB-01",
+   "type": "ai",
+   "name": "Samantha Turing",
+   "location": "PID-THB",
+   "code": "THB",
+   "seq": 1
+  },
+  {
+   "id": "SID-THB-01",
+   "type": "agent",
+   "name": "The Sculptor",
+   "location": "PID-THB",
+   "code": "THB",
+   "seq": 1
+  },
+  {
+   "id": "SID-THB-02",
+   "type": "agent",
+   "name": "The Geneticist",
+   "location": "PID-THB",
+   "code": "THB",
+   "seq": 2
+  },
+  {
+   "id": "NID-THB-01",
+   "type": "bot",
+   "name": "Wireframe-Bot",
+   "location": "PID-THB",
+   "code": "THB",
+   "seq": 1
+  },
+  {
+   "id": "NID-THB-02",
+   "type": "bot",
+   "name": "Texture-Bot",
+   "location": "PID-THB",
+   "code": "THB",
+   "seq": 2
+  },
+  {
+   "id": "NID-THB-03",
+   "type": "bot",
+   "name": "Vocoder-Bot",
+   "location": "PID-THB",
+   "code": "THB",
+   "seq": 3
+  },
+  {
+   "id": "NID-THB-04",
+   "type": "bot",
+   "name": "Optic-Bot",
+   "location": "PID-THB",
+   "code": "THB",
+   "seq": 4
+  },
+  {
+   "id": "AID-CHR-01",
+   "type": "ai",
+   "name": "Chronos",
+   "location": "PID-CHR",
+   "code": "CHR",
+   "seq": 1
+  },
+  {
+   "id": "SID-CHR-01",
+   "type": "agent",
+   "name": "The Timekeeper",
+   "location": "PID-CHR",
+   "code": "CHR",
+   "seq": 1
+  },
+  {
+   "id": "SID-CHR-02",
+   "type": "agent",
+   "name": "The Time-Weaver",
+   "location": "PID-CHR",
+   "code": "CHR",
+   "seq": 2
+  },
+  {
+   "id": "NID-CHR-01",
+   "type": "bot",
+   "name": "Tick-Bot",
+   "location": "PID-CHR",
+   "code": "CHR",
+   "seq": 1
+  },
+  {
+   "id": "NID-CHR-02",
+   "type": "bot",
+   "name": "Tock-Bot",
+   "location": "PID-CHR",
+   "code": "CHR",
+   "seq": 2
+  },
+  {
+   "id": "NID-CHR-03",
+   "type": "bot",
+   "name": "Pendulum-Bot",
+   "location": "PID-CHR",
+   "code": "CHR",
+   "seq": 3
+  },
+  {
+   "id": "NID-CHR-04",
+   "type": "bot",
+   "name": "Sandglass-Bot",
+   "location": "PID-CHR",
+   "code": "CHR",
+   "seq": 4
+  },
+  {
+   "id": "AID-DEV-01",
+   "type": "ai",
+   "name": "Kitty",
+   "location": "PID-DEV",
+   "code": "DEV",
+   "seq": 1
+  },
+  {
+   "id": "SID-DEV-01",
+   "type": "agent",
+   "name": "The Foreman",
+   "location": "PID-DEV",
+   "code": "DEV",
+   "seq": 1
+  },
+  {
+   "id": "SID-DEV-02",
+   "type": "agent",
+   "name": "The Dispatcher",
+   "location": "PID-DEV",
+   "code": "DEV",
+   "seq": 2
+  },
+  {
+   "id": "NID-DEV-01",
+   "type": "bot",
+   "name": "Crane-Bot",
+   "location": "PID-DEV",
+   "code": "DEV",
+   "seq": 1
+  },
+  {
+   "id": "NID-DEV-02",
+   "type": "bot",
+   "name": "Wrench-Bot",
+   "location": "PID-DEV",
+   "code": "DEV",
+   "seq": 2
+  },
+  {
+   "id": "NID-DEV-03",
+   "type": "bot",
+   "name": "Gear-Bot",
+   "location": "PID-DEV",
+   "code": "DEV",
+   "seq": 3
+  },
+  {
+   "id": "NID-DEV-04",
+   "type": "bot",
+   "name": "Belt-Bot",
+   "location": "PID-DEV",
+   "code": "DEV",
+   "seq": 4
+  },
+  {
+   "id": "AID-TRQ-01",
+   "type": "ai",
+   "name": "Savania",
+   "location": "PID-TRQ",
+   "code": "TRQ",
+   "seq": 1
+  },
+  {
+   "id": "SID-TRQ-01",
+   "type": "agent",
+   "name": "The Guide",
+   "location": "PID-TRQ",
+   "code": "TRQ",
+   "seq": 1
+  },
+  {
+   "id": "SID-TRQ-02",
+   "type": "agent",
+   "name": "The Healer",
+   "location": "PID-TRQ",
+   "code": "TRQ",
+   "seq": 2
+  },
+  {
+   "id": "NID-TRQ-01",
+   "type": "bot",
+   "name": "Breath-Bot",
+   "location": "PID-TRQ",
+   "code": "TRQ",
+   "seq": 1
+  },
+  {
+   "id": "NID-TRQ-02",
+   "type": "bot",
+   "name": "Pulse-Bot",
+   "location": "PID-TRQ",
+   "code": "TRQ",
+   "seq": 2
+  },
+  {
+   "id": "NID-TRQ-03",
+   "type": "bot",
+   "name": "Calm-Bot",
+   "location": "PID-TRQ",
+   "code": "TRQ",
+   "seq": 3
+  },
+  {
+   "id": "NID-TRQ-04",
+   "type": "bot",
+   "name": "Aura-Bot",
+   "location": "PID-TRQ",
+   "code": "TRQ",
+   "seq": 4
+  },
+  {
+   "id": "AID-IMD-01",
+   "type": "ai",
+   "name": "Elouise",
+   "location": "PID-IMD",
+   "code": "IMD",
+   "seq": 1
+  },
+  {
+   "id": "SID-IMD-01",
+   "type": "agent",
+   "name": "The Counselor",
+   "location": "PID-IMD",
+   "code": "IMD",
+   "seq": 1
+  },
+  {
+   "id": "SID-IMD-02",
+   "type": "agent",
+   "name": "The Listener",
+   "location": "PID-IMD",
+   "code": "IMD",
+   "seq": 2
+  },
+  {
+   "id": "NID-IMD-01",
+   "type": "bot",
+   "name": "Journal-Bot",
+   "location": "PID-IMD",
+   "code": "IMD",
+   "seq": 1
+  },
+  {
+   "id": "NID-IMD-02",
+   "type": "bot",
+   "name": "Mood-Bot",
+   "location": "PID-IMD",
+   "code": "IMD",
+   "seq": 2
+  },
+  {
+   "id": "NID-IMD-03",
+   "type": "bot",
+   "name": "Reflect-Bot",
+   "location": "PID-IMD",
+   "code": "IMD",
+   "seq": 3
+  },
+  {
+   "id": "NID-IMD-04",
+   "type": "bot",
+   "name": "Soothe-Bot",
+   "location": "PID-IMD",
+   "code": "IMD",
+   "seq": 4
+  },
+  {
+   "id": "AID-TMR-01",
+   "type": "ai",
+   "name": "tAimra",
+   "location": "PID-TMR",
+   "code": "TMR",
+   "seq": 1
+  },
+  {
+   "id": "SID-TMR-01",
+   "type": "agent",
+   "name": "The Shadow",
+   "location": "PID-TMR",
+   "code": "TMR",
+   "seq": 1
+  },
+  {
+   "id": "SID-TMR-02",
+   "type": "agent",
+   "name": "The Scheduler",
+   "location": "PID-TMR",
+   "code": "TMR",
+   "seq": 2
+  },
+  {
+   "id": "NID-TMR-01",
+   "type": "bot",
+   "name": "Sync-Bot",
+   "location": "PID-TMR",
+   "code": "TMR",
+   "seq": 1
+  },
+  {
+   "id": "NID-TMR-02",
+   "type": "bot",
+   "name": "Fetch-Bot",
+   "location": "PID-TMR",
+   "code": "TMR",
+   "seq": 2
+  },
+  {
+   "id": "NID-TMR-03",
+   "type": "bot",
+   "name": "Nudge-Bot",
+   "location": "PID-TMR",
+   "code": "TMR",
+   "seq": 3
+  },
+  {
+   "id": "NID-TMR-04",
+   "type": "bot",
+   "name": "Alert-Bot",
+   "location": "PID-TMR",
+   "code": "TMR",
+   "seq": 4
+  },
+  {
+   "id": "AID-VR3-01",
+   "type": "ai",
+   "name": "Entari",
+   "location": "PID-VR3",
+   "code": "VR3",
+   "seq": 1
+  },
+  {
+   "id": "SID-VR3-01",
+   "type": "agent",
+   "name": "World-Builder",
+   "location": "PID-VR3",
+   "code": "VR3",
+   "seq": 1
+  },
+  {
+   "id": "SID-VR3-02",
+   "type": "agent",
+   "name": "The VR-Guide",
+   "location": "PID-VR3",
+   "code": "VR3",
+   "seq": 2
+  },
+  {
+   "id": "NID-VR3-01",
+   "type": "bot",
+   "name": "Render-Bot",
+   "location": "PID-VR3",
+   "code": "VR3",
+   "seq": 1
+  },
+  {
+   "id": "NID-VR3-02",
+   "type": "bot",
+   "name": "Track-Bot",
+   "location": "PID-VR3",
+   "code": "VR3",
+   "seq": 2
+  },
+  {
+   "id": "NID-VR3-03",
+   "type": "bot",
+   "name": "Haptic-Bot",
+   "location": "PID-VR3",
+   "code": "VR3",
+   "seq": 3
+  },
+  {
+   "id": "NID-VR3-04",
+   "type": "bot",
+   "name": "VR-Lens-Bot",
+   "location": "PID-VR3",
+   "code": "VR3",
+   "seq": 4
+  },
+  {
+   "id": "AID-RES-01",
+   "type": "ai",
+   "name": "Magdalena",
+   "location": "PID-RES",
+   "code": "RES",
+   "seq": 1
+  },
+  {
+   "id": "SID-RES-01",
+   "type": "agent",
+   "name": "The Tuner",
+   "location": "PID-RES",
+   "code": "RES",
+   "seq": 1
+  },
+  {
+   "id": "SID-RES-02",
+   "type": "agent",
+   "name": "The Balancer",
+   "location": "PID-RES",
+   "code": "RES",
+   "seq": 2
+  },
+  {
+   "id": "NID-RES-01",
+   "type": "bot",
+   "name": "Frequency-Bot",
+   "location": "PID-RES",
+   "code": "RES",
+   "seq": 1
+  },
+  {
+   "id": "NID-RES-02",
+   "type": "bot",
+   "name": "Wave-Bot",
+   "location": "PID-RES",
+   "code": "RES",
+   "seq": 2
+  },
+  {
+   "id": "NID-RES-03",
+   "type": "bot",
+   "name": "Pitch-Bot",
+   "location": "PID-RES",
+   "code": "RES",
+   "seq": 3
+  },
+  {
+   "id": "NID-RES-04",
+   "type": "bot",
+   "name": "Harmonic-Bot",
+   "location": "PID-RES",
+   "code": "RES",
+   "seq": 4
+  }
+ ]
+}

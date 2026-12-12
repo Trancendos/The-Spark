@@ -1,0 +1,184 @@
+{
+  "meta": {
+    "id": "CFG-ERRPLAYBOOK-001",
+    "version": "0.1.0",
+    "status": "DRAFT seed playbooks for owner review. Written from errors this platform's own code is known to raise; not yet validated with real users.",
+    "support_contact": null
+  },
+  "playbooks": [
+    {
+      "id": "database-locked",
+      "category": "DATABASE",
+      "match": "database is locked|database table is locked",
+      "title": "The database was busy",
+      "summary": "Two things tried to change the data at the same moment, so one had to wait. Your data is not lost.",
+      "tiers": {
+        "L0": [
+          {
+            "action": "Wait a few seconds and retry the same action once.",
+            "safe_to_automate": true
+          }
+        ],
+        "L1": [
+          {
+            "action": "Wait one minute, then try again."
+          },
+          {
+            "action": "Make sure you do not have two imports or scans running at the same time."
+          }
+        ],
+        "L2": [
+          {
+            "action": "Ask the assistant: 'what is running right now?' and let it list active jobs before you retry."
+          }
+        ],
+        "L3": [
+          {
+            "action": "Contact support and quote the error code. Say what you were doing and roughly when."
+          }
+        ],
+        "L4": [
+          {
+            "action": "Engineering: look for a long transaction holding the write lock (BEGIN IMMEDIATE) or two workers using one workspace."
+          }
+        ]
+      },
+      "example": "database is locked"
+    },
+    {
+      "id": "disk-full",
+      "category": "STORAGE",
+      "match": "no space left on device|disk quota exceeded",
+      "title": "There is no space left",
+      "summary": "The storage is full, so new work cannot be saved. Nothing is deleted automatically.",
+      "tiers": {
+        "L0": [
+          {
+            "action": "Report the problem to the administrator. No file is removed automatically.",
+            "safe_to_automate": false
+          }
+        ],
+        "L1": [
+          {
+            "action": "Ask your administrator to free space by moving old workspaces to the archive folder. Archive first; do not delete."
+          }
+        ],
+        "L2": [
+          {
+            "action": "Ask the assistant which workspaces are largest and which have not been used recently."
+          }
+        ],
+        "L3": [
+          {
+            "action": "Contact support and quote the error code."
+          }
+        ],
+        "L4": [
+          {
+            "action": "Engineering: check the per-session disk allowance and clean build caches; archive before removing anything."
+          }
+        ]
+      },
+      "example": "OSError: no space left on device"
+    },
+    {
+      "id": "connection-failed",
+      "category": "NETWORK",
+      "match": "connection refused|timed out|name or service not known|temporary failure in name resolution",
+      "title": "Could not reach a service",
+      "summary": "The platform could not connect to something it needs. This is often short-lived.",
+      "tiers": {
+        "L0": [
+          {
+            "action": "Retry the connection after a short wait, up to three times.",
+            "safe_to_automate": true
+          }
+        ],
+        "L1": [
+          {
+            "action": "Check your internet connection, then try again in a few minutes."
+          }
+        ],
+        "L2": [
+          {
+            "action": "Ask the assistant to check whether the service is up and what changed."
+          }
+        ],
+        "L3": [
+          {
+            "action": "Contact support and quote the error code."
+          }
+        ],
+        "L4": [
+          {
+            "action": "Engineering: check the network allow-list, DNS and the service health endpoint."
+          }
+        ]
+      },
+      "example": "connection refused"
+    },
+    {
+      "id": "target-blocked",
+      "category": "SECURITY",
+      "match": "blocked-address:|blocked address|loopback|link-local|metadata|target rejected",
+      "title": "The address was blocked for safety",
+      "summary": "The platform refused to contact that address because it points at something internal or sensitive. This is a protection, not a fault.",
+      "tiers": {
+        "L1": [
+          {
+            "action": "Check the address you entered is the public one you meant."
+          }
+        ],
+        "L2": [
+          {
+            "action": "Ask the assistant to check the address and suggest the right one."
+          }
+        ],
+        "L3": [
+          {
+            "action": "If the address is correct and must be allowed, ask support to review it. It will not be allowed without a person approving."
+          }
+        ],
+        "L4": [
+          {
+            "action": "Engineering: review the SSRF allow policy. Do not weaken the guard to make one request pass."
+          }
+        ]
+      },
+      "example": "target rejected: blocked address (loopback)"
+    },
+    {
+      "id": "repository-not-found",
+      "category": "REPOSITORY",
+      "match": "repository not found|authentication failed|could not read username|permission denied",
+      "title": "The repository could not be opened",
+      "summary": "The platform could not open the repository, usually because the name is wrong or access has not been granted.",
+      "tiers": {
+        "L1": [
+          {
+            "action": "Check the repository name (owner/name) is spelled correctly."
+          },
+          {
+            "action": "Check you have been given access to it."
+          }
+        ],
+        "L2": [
+          {
+            "action": "Ask the assistant to check the name and whether the repository is private."
+          }
+        ],
+        "L3": [
+          {
+            "action": "Contact support to grant or check access, and quote the error code."
+          }
+        ],
+        "L4": [
+          {
+            "action": "Engineering: check the stored credential scope for this repository."
+          }
+        ]
+      },
+      "example": "fatal: repository not found"
+    }
+  ]
+}

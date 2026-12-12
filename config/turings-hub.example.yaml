@@ -1,0 +1,27 @@
+hub:
+  name: "Turing's Hub"
+  default_policy: local_first
+  allow_cloud: false
+  require_zero_cost: true
+  privacy_sensitive: true
+
+identities:
+  - id: cornelius
+    display_name: Cornelius MacIntyre
+    role: embodied research and engineering advisor
+    avatar_id: cornelius
+    autonomy: constrained_execute
+    preferred_capabilities: [text, tools, structured_output, audio_in, audio_out]
+  - id: imfy
+    display_name: Imfy
+    role: engineering intelligence orchestrator
+    autonomy: constrained_execute
+    preferred_capabilities: [text, tools, structured_output, long_context]
+
+# Add the remaining 40+ identities here without changing Python code: spark.services.hub_config loads and
+# validates this file and GET /api/turings-hub/identities serves it. Copy it to config/turings-hub.yaml
+# (not committed) to use your own; that file takes precedence over this example.
+# Each identity is portable across providers because identity != model.
+# Allowed: autonomy = observe | propose | constrained_execute | approved_execute;
+# preferred_capabilities = text vision audio_in audio_out image_generation video_generation tools
+# structured_output mcp streaming long_context.

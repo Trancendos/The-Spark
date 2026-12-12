@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "id": "CFG-FLEET-001",
+    "version": "0.6.0",
+    "revision": 1,
+    "updated": "2026-12-04",
+    "note": "Registry of MCP servers / adapters the hub may expose. State is explicit: planned < configured < connected < verified. Nothing here is 'verified' unless a live call has been observed."
+  },
+  "policy": {
+    "max_monthly_cost_usd": 0,
+    "max_evidence_age_days": 90,
+    "write_requires": ["state=verified", "write_enabled=true", "tier<=3", "human approval"]
+  },
+  "roles": {
+    "feature_flags": {"min_compliant": 2, "needs_live_floor": true, "description": "Runtime flags used as the reversible rollback lever"},
+    "observability_metrics": {"min_compliant": 1, "needs_live_floor": false, "description": "Latency / error-rate signals"},
+    "error_tracking": {"min_compliant": 1, "needs_live_floor": false, "description": "Grouped errors with stack traces"},
+    "database_cmdb": {"min_compliant": 2, "needs_live_floor": true, "description": "Service matrix / CMDB fidelity queries"},
+    "secrets": {"min_compliant": 1, "needs_live_floor": false, "description": "Dynamic secrets retrieval"},
+    "vuln_scanning": {"min_compliant": 2, "needs_live_floor": true, "description": "Dependency / image / secret vulnerability intelligence"},
+    "vcs_forge": {"min_compliant": 1, "needs_live_floor": false, "description": "PR and repository operations (Forgejo / GitHub / GitLab)"}
+  },
+  "servers": [
+    {
+      "id": "FS-FLAG-001", "name": "flagd (OpenFeature)", "category": "Feature management", "role": "feature_flags",
+      "integration": "spark-adapter", "source_kind": "self_hosted_oss", "license": "Apache-2.0", "cost_usd_monthly": 0,
+      "state": "planned", "fallbacks": ["FS-FLAG-002"],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "https://raw.githubusercontent.com/open-feature/flagd/main/LICENSE", "checked_on": "2026-12-04"},
+      "notes": "Flag engine, not an MCP server: Spark exposes it through its own adapter. File provider means no network dependency."
+    },
+    {
+      "id": "FS-FLAG-002", "name": "Spark flag file (flagd JSON format)", "category": "Feature management", "role": "feature_flags",
+      "integration": "internal", "source_kind": "local_internal", "license": "LicenseRef-Trancendos-Internal", "cost_usd_monthly": 0,
+      "state": "configured", "fallbacks": [],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": ["get_flag"], "write_tools": ["set_flag"], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "spark/fleet/remediation.py", "checked_on": "2026-12-04"},
+      "notes": "FileFlagProvider reads/writes a flagd-format JSON file atomically. Offline floor for the rollback lever."
+    },
+    {
+      "id": "FS-FLAG-003", "name": "LaunchDarkly MCP", "category": "Feature management", "role": "feature_flags",
+      "integration": "vendor-mcp", "source_kind": "hosted_paid", "license": "Proprietary", "cost_usd_monthly": null,
+      "state": "planned", "fallbacks": ["FS-FLAG-001"],
+      "modes": {"offline": false, "local_online": false, "web": true},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "none", "url": null, "checked_on": null},
+      "notes": "Came from the earlier proposal. Hosted, proprietary, price not verified; per the vendor page supplied, the hosted MCP server is unavailable in federal/EU environments. Optional adapter only if the owner opts in."
+    },
+    {
+      "id": "FS-OBS-001", "name": "Prometheus HTTP API", "category": "Observability", "role": "observability_metrics",
+      "integration": "spark-adapter", "source_kind": "self_hosted_oss", "license": "Apache-2.0", "cost_usd_monthly": 0,
+      "state": "planned", "fallbacks": [],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "https://raw.githubusercontent.com/prometheus/prometheus/main/LICENSE", "checked_on": "2026-12-04"},
+      "notes": "Signal source for closed-loop remediation via PrometheusSignalProvider (/api/v1/query)."
+    },
+    {
+      "id": "FS-OBS-002", "name": "mcp-grafana", "category": "Observability", "role": "observability_metrics",
+      "integration": "vendor-mcp", "source_kind": "self_hosted_oss", "license": "Apache-2.0", "cost_usd_monthly": 0,
+      "state": "planned", "fallbacks": ["FS-OBS-001"],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "https://raw.githubusercontent.com/grafana/mcp-grafana/main/LICENSE", "checked_on": "2026-12-04"},
+      "notes": "Tool inventory not yet verified, so no tools are authorised. Needs a Grafana instance (that server's licence is tracked separately)."
+    },
+    {
+      "id": "FS-ERR-001", "name": "GlitchTip", "category": "Observability", "role": "error_tracking",
+      "integration": "spark-adapter", "source_kind": "self_hosted_oss", "license": "MIT", "cost_usd_monthly": 0,
+      "state": "planned", "fallbacks": [],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "secondary", "url": "https://github.com/rh-cssre/glitchtip-backend", "checked_on": "2026-12-04"},
+      "notes": "Sentry-API-compatible, self-hosted. MIT per several secondary sources only; read the LICENSE file before promotion."
+    },
+    {
+      "id": "FS-ERR-002", "name": "Sentry MCP", "category": "Observability", "role": "error_tracking",
+      "integration": "vendor-mcp", "source_kind": "source_available", "license": "FSL-1.1-Apache-2.0", "cost_usd_monthly": null,
+      "state": "planned", "fallbacks": ["FS-ERR-001"],
+      "modes": {"offline": false, "local_online": false, "web": true},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "https://raw.githubusercontent.com/getsentry/sentry-mcp/main/LICENSE.md", "checked_on": "2026-12-04"},
+      "notes": "Functional Source License is source-available, not open source. Blocked by the licence rule; GlitchTip is the free substitute."
+    },
+    {
+      "id": "FS-DB-001", "name": "Spark CMDB audit", "category": "Data / CMDB", "role": "database_cmdb",
+      "integration": "internal", "source_kind": "local_internal", "license": "LicenseRef-Trancendos-Internal", "cost_usd_monthly": 0,
+      "state": "configured", "fallbacks": [],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": ["audit_workbook"], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "spark/fleet/cmdb_audit.py", "checked_on": "2026-12-04"},
+      "notes": "Read-only integrity audit over the Tranc3 EA workbook CSVs. Never writes."
+    },
+    {
+      "id": "FS-DB-002", "name": "postgres-mcp (crystaldba)", "category": "Data / CMDB", "role": "database_cmdb",
+      "integration": "vendor-mcp", "source_kind": "self_hosted_oss", "license": "MIT", "cost_usd_monthly": 0,
+      "state": "planned", "fallbacks": ["FS-DB-001"],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "https://raw.githubusercontent.com/crystaldba/postgres-mcp/main/LICENSE", "checked_on": "2026-12-04"},
+      "notes": "Several unrelated repos share this name; pin the crystaldba owner. Tool inventory not yet verified."
+    },
+    {
+      "id": "FS-SEC-001", "name": "OpenBao", "category": "Security / secrets", "role": "secrets",
+      "integration": "spark-adapter", "source_kind": "self_hosted_oss", "license": "MPL-2.0", "cost_usd_monthly": 0,
+      "state": "planned", "fallbacks": [],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "https://raw.githubusercontent.com/openbao/openbao/main/LICENSE", "checked_on": "2026-12-04"},
+      "notes": "Open-licence fork of Vault 1.14 (the last MPL release). Secrets never live in the registry."
+    },
+    {
+      "id": "FS-SEC-002", "name": "HashiCorp Vault", "category": "Security / secrets", "role": "secrets",
+      "integration": "vendor-mcp", "source_kind": "source_available", "license": "BUSL-1.1", "cost_usd_monthly": 0,
+      "state": "planned", "fallbacks": ["FS-SEC-001"],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "secondary", "url": "https://www.theregister.com/2023/12/08/hashicorp_openbao_fork/", "checked_on": "2026-12-04"},
+      "notes": "Relicensed to BSL 1.1 in 2023 (secondary source). Blocked by the licence rule; OpenBao is the substitute."
+    },
+    {
+      "id": "FS-VULN-001", "name": "Trivy", "category": "Security / vulnerabilities", "role": "vuln_scanning",
+      "integration": "spark-adapter", "source_kind": "self_hosted_oss", "license": "Apache-2.0", "cost_usd_monthly": 0,
+      "state": "configured", "fallbacks": ["FS-VULN-002"],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "https://raw.githubusercontent.com/aquasecurity/trivy/main/LICENSE", "checked_on": "2026-12-04"},
+      "notes": "Listed in spark/scanners/builtin.py. Replaces Snyk, which is proprietary."
+    },
+    {
+      "id": "FS-VULN-002", "name": "OSV-Scanner", "category": "Security / vulnerabilities", "role": "vuln_scanning",
+      "integration": "spark-adapter", "source_kind": "self_hosted_oss", "license": "Apache-2.0", "cost_usd_monthly": 0,
+      "state": "configured", "fallbacks": ["FS-VULN-003"],
+      "modes": {"offline": true, "local_online": true, "web": false},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "https://raw.githubusercontent.com/google/osv-scanner/main/LICENSE", "checked_on": "2026-12-04"},
+      "notes": "Listed in spark/scanners/builtin.py."
+    },
+    {
+      "id": "FS-VULN-003", "name": "Spark CVE watch", "category": "Security / vulnerabilities", "role": "vuln_scanning",
+      "integration": "internal", "source_kind": "local_internal", "license": "LicenseRef-Trancendos-Internal", "cost_usd_monthly": 0,
+      "state": "configured", "fallbacks": [],
+      "modes": {"offline": true, "local_online": true, "web": true},
+      "read_tools": ["scan_components"], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "spark/fleet/cve_watch.py", "checked_on": "2026-12-04"},
+      "notes": "OSV.dev querybatch + CISA KEV, both keyless and free. Offline mode serves from the local cache only."
+    },
+    {
+      "id": "FS-FORGE-001", "name": "Spark forge adapter", "category": "Developer / forge", "role": "vcs_forge",
+      "integration": "internal", "source_kind": "local_internal", "license": "LicenseRef-Trancendos-Internal", "cost_usd_monthly": 0,
+      "state": "planned", "fallbacks": [],
+      "modes": {"offline": true, "local_online": true, "web": true},
+      "read_tools": [], "write_tools": [], "write_enabled": false,
+      "evidence": {"grade": "primary", "url": "spark/services/providers.py", "checked_on": "2026-12-04"},
+      "notes": "providers.py covers GitHub/GitLab/Bitbucket; a Forgejo REST provider is the open task. No Forgejo MCP server has been verified, so none is listed."
+    }
+  ]
+}

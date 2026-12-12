@@ -1,0 +1,23 @@
+{
+  "meta": {"id": "CFG-SCANCLAIMS-001", "version": "0.1.0", "about": "Checkable claims from docs/architecture/REPO-SCAN-001.md. Run: python tools/verify_scan.py --claims config/scan-claims.json --base /home/user/trancendos --spark ."},
+  "claims": [
+    {"id": "tranc3-github-workflows-28", "type": "file_count", "path": "tranc3/.github/workflows", "equals": 28},
+    {"id": "tranc3-forgejo-files-34", "type": "tree_count", "path": "tranc3/.forgejo", "equals": 34},
+    {"id": "tranc3-has-deploy-cloudflare", "type": "path_exists", "path": "tranc3/.github/workflows/deploy-cloudflare.yml"},
+    {"id": "tranc3-has-deploy-fly", "type": "path_exists", "path": "tranc3/.github/workflows/deploy-fly.yml"},
+    {"id": "empty-infinity", "type": "empty_repo", "path": "infinity"},
+    {"id": "empty-infinity-gate", "type": "empty_repo", "path": "infinity-gate"},
+    {"id": "empty-infinity-portal", "type": "empty_repo", "path": "infinity-portal"},
+    {"id": "empty-infinity-bridge", "type": "empty_repo", "path": "infinity-bridge"},
+    {"id": "empty-infinity-shard", "type": "empty_repo", "path": "infinity-shard"},
+    {"id": "empty-nubase", "type": "empty_repo", "path": "nubase"},
+    {"id": "observatory-root-ts-132", "type": "file_count", "path": "the-observatory", "suffix": ".ts", "equals": 132},
+    {"id": "no-secret-named-files-tranc3", "type": "absent_names", "path": "tranc3", "names": [".env", "id_rsa", "credentials.json", "secrets.json", "serviceAccount.json"]},
+    {"id": "no-secret-named-files-adminos", "type": "absent_names", "path": "infinity-adminos", "names": [".env", "id_rsa", "credentials.json", "secrets.json", "serviceAccount.json"]},
+    {"id": "evidence-43-locations", "type": "json_count", "path": "spark:docs/architecture/LOCATION-EVIDENCE.json", "field": "exists", "equals_value": true, "equals": 43},
+    {"id": "handle-rpc-has-no-scan", "type": "text_absent", "path": "tranc3/src/mcp/server.py", "patterns": ["async def handle_rpc\\([^)]*\\)[^\\n]*:\\n(?:(?!\\nasync def |\\n@router)[\\s\\S])*scan_rpc_payload"]},
+    {"id": "handle-rpc-called-from-archive", "type": "text_present", "path": "tranc3/archive/api_enhanced.py", "pattern": "handle_rpc"},
+    {"id": "scanner-wired-into-router", "type": "text_present", "path": "tranc3/src/mcp/server.py", "pattern": "scan = scan_rpc_payload\\(body\\)"},
+    {"id": "tranc3-patch-applies", "type": "patch_applies", "patch": "spark:patches/tranc3/0002-mcp-rpc-layered-payload-guard.patch", "repo": "tranc3"}
+  ]
+}
