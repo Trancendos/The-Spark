@@ -50,6 +50,13 @@ def sha256_of(path):
     return h.hexdigest()
 
 
+def _size(path):
+    try:
+        return os.path.getsize(path)
+    except OSError:
+        return 0
+
+
 def extract(root, label, rules, out):
     """Copy files into out; return (manifest rows, skipped reasons Counter-like dict)."""
     rows, skipped = [], {}
@@ -62,7 +69,7 @@ def extract(root, label, rules, out):
                 reason = "symlink"
             elif SECRET_NAME.search(n):
                 reason = "secret-like name"
-            elif os.path.getsize(src) > MAX_BYTES:
+            elif _size(src) > MAX_BYTES:
                 reason = "over size limit"
             else:
                 reason = None
@@ -71,9 +78,15 @@ def extract(root, label, rules, out):
                 continue
             pid = assign(rel, rules)
             dst = os.path.join(out, pid, label, rel)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(src, dst)
-            rows.append({"path": rel, "pid": pid, "bytes": os.path.getsize(src), "sha256": sha256_of(src)})
+            try:
+                size = os.path.getsize(src)
+                digest = sha256_of(src)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, dst)
+            except OSError:
+                skipped["unreadable"] = skipped.get("unreadable", 0) + 1
+                continue
+            rows.append({"path": rel, "pid": pid, "bytes": size, "sha256": digest})
     return rows, skipped
 
 

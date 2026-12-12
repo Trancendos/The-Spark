@@ -48,3 +48,24 @@ def test_cli_exit_2_on_bad_map(tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text('[{"prefix": 1}]', encoding="utf-8")
     assert rx.main(["--root", str(repo), "--label", "A", "--map", str(bad), "--out", str(tmp_path / "o")]) == 2
+
+
+def test_unreadable_file_is_skipped_and_counted_not_fatal(tmp_path, monkeypatch):
+    import os
+    import tools.repo_extract as m
+    r = tmp_path / "r"
+    (r / "a").mkdir(parents=True)
+    (r / "a" / "ok.txt").write_text("x", encoding="utf-8")
+    (r / "a" / "bad.txt").write_text("y", encoding="utf-8")
+    real = m.sha256_of
+
+    def flaky(path):
+        if path.endswith("bad.txt"):
+            raise PermissionError("denied")
+        return real(path)
+
+    monkeypatch.setattr(m, "sha256_of", flaky)
+    rows, skipped = m.extract(str(r), "Z", [], str(tmp_path / "out"))
+    assert [x["path"] for x in rows] == ["a/ok.txt"]
+    assert skipped == {"unreadable": 1}
+    assert not os.path.exists(tmp_path / "out" / "UNASSIGNED" / "Z" / "a" / "bad.txt")
