@@ -2,37 +2,211 @@
   "meta": {
     "id": "CFG-XREF-001",
     "version": "0.1.0",
-    "note": "Name-based heuristics only. First matching rule wins; patterns run on the lower-cased title. Only generic and public names belong here (this repository is public). A match says where a NAME suggests a file belongs, not what it contains."
+    "note": "Name-based heuristics only. First matching rule wins; patterns run on the lower-cased title. Only generic and public names belong here (this repository is public). A match says where a NAME suggests a file belongs, not what it contains. Persona and Location names are public; repository names of private repos must never be listed here."
   },
   "rules": [
-    {"id": "X-001", "class": "SENSITIVE", "pid": null, "pattern": "recovery.?codes|emergency kit|\\.gnupg|security & recovery|password|credential|private.?key", "why": "Looks like key, recovery or credential material. Never read, copied or uploaded by tooling; the owner decides where it lives."},
-    {"id": "X-002", "class": "INSTALLER", "pid": null, "pattern": "\\.(msi|exe|deb|apk|vsix|dmg|pkg)$", "why": "Installer or binary: belongs in 07 System & App Data, not in a Location."},
-    {"id": "X-010", "class": "OWN", "pid": "PID-SPK", "pattern": "the-spark|the spark |spark-v", "why": "The Spark: the MCP platform."},
-    {"id": "X-011", "class": "OWN", "pid": "PID-WRK", "pattern": "workshop", "why": "The Workshop."},
-    {"id": "X-012", "class": "OWN", "pid": "PID-LAB", "pattern": "the-dr-ai", "why": "The Dr (coding Prime) maps to The Lab (placement rule PR-006)."},
-    {"id": "X-013", "class": "OWN", "pid": "PID-LIB", "pattern": "norman-ai|eternal-memory|_index_of_|living.?doc", "why": "Knowledge Prime and memory work belong to The Library."},
-    {"id": "X-014", "class": "OWN", "pid": "PID-LUM", "pattern": "cornelius|luminous|three-tier|domain primes|t2ance", "why": "Orchestrator and AI hierarchy work belongs to Luminous (PR-014)."},
-    {"id": "X-015", "class": "OWN", "pid": "PID-THB", "pattern": "tranc3|trance-one|base model|sovereign model", "why": "Model architecture belongs to Turing's Hub."},
-    {"id": "X-016", "class": "OWN", "pid": "PID-INF", "pattern": "infinity", "why": "Infinity (identity, portal, admin OS, styles, nodes)."},
-    {"id": "X-017", "class": "OWN", "pid": "PID-CRX", "pattern": "guardian-ai|sentinel-ai|cryptex|secrets-portal", "why": "Security Prime and secrets handling belong to Cryptex. Review before anything moves."},
-    {"id": "X-018", "class": "OWN", "pid": "PID-TWH", "pattern": "townhall|town hall|magna-carta|governance", "why": "Governance and law belong to The Town Hall."},
-    {"id": "X-019", "class": "OWN", "pid": "PID-DOC", "pattern": "documan|docutari", "why": "DocUtari / DocUman."},
-    {"id": "X-020", "class": "OWN", "pid": "PID-OBS", "pattern": "observatory|repo-planets", "why": "Monitoring and research views belong to The Observatory."},
-    {"id": "X-021", "class": "OWN", "pid": "PID-ARC", "pattern": "arcadia_|arcadia |arcadian", "why": "Arcadia and the Arcadian Exchange."},
-    {"id": "X-022", "class": "OWN", "pid": "PID-TCP", "pattern": "chaos_party|chaos party", "why": "The Chaos Party."},
-    {"id": "X-023", "class": "OWN", "pid": "PID-VR3", "pattern": "vrar3d", "why": "VRAR3D."},
-    {"id": "X-024", "class": "OWN", "pid": "PID-IMG", "pattern": "storybook", "why": "Creative story work: Imaginarium (medium confidence)."},
-    {"id": "X-025", "class": "OWN", "pid": null, "pattern": "trancendos|appscript-|orb of orisis|shared-core", "why": "Clearly the owner's work but the Location is not obvious from the name: review."},
-    {"id": "X-030", "class": "RESEARCH", "pid": "PID-LIB", "pattern": "repository search results|including link_|kagi assistant|github topics|mcp registry|marketplace . google cloud|nist\\.ai|eula|trust center|learn\\.pdf", "why": "Captured research or reference reading: The Library (evidence), not code."},
-    {"id": "X-040", "class": "REFERENCE", "pid": "PID-SPK", "pattern": "mcp|model_context_protocol|inspector-main|playwright", "why": "Third-party MCP code: reference for The Spark (the MCP platform)."},
-    {"id": "X-041", "class": "REFERENCE", "pid": "PID-VR3", "pattern": "blender|cad|cinema4d|civil3d|freecad|inventor|build123d|3d|rodin|meshy|asset-harvester|game-asset|comfyui|2dto3d|glb$", "why": "3D, CAD and generation tooling: reference for VRAR3D."},
-    {"id": "X-042", "class": "REFERENCE", "pid": "PID-ART", "pattern": "portfolio|hugo-|hydejack|gitprofile|dopefolio|developerfolio|awesome-landing|framer|tailwind|launchweek|template|my-react-app", "why": "Site and UI templates: reference for The Artifactory and the UX/UI template work."},
-    {"id": "X-043", "class": "REFERENCE", "pid": "PID-THB", "pattern": "gpt4all|llm-free-gpu|nanochat|cohere|llama|meta-model|model-cookbook|openai-evals|dspy|talk-to-gpt|modly|llm-wiki-bench", "why": "Model and inference tooling: reference for Turing's Hub."},
-    {"id": "X-044", "class": "REFERENCE", "pid": "PID-LUM", "pattern": "crewai|autogen|langchain|agent|claude|skills|hermes|harness|swarm|subagent|cookbook|activepieces", "why": "Agent frameworks and skills: reference for Luminous and The HIVE."},
-    {"id": "X-045", "class": "REFERENCE", "pid": "PID-CRX", "pattern": "scanner|codeclarity|sandbox|openshell|chaos-monkey|auth0|entire-cli|guard", "why": "Security tooling: reference for Cryptex."},
-    {"id": "X-046", "class": "REFERENCE", "pid": "PID-OBS", "pattern": "otel|langsmith|ecc-main|audit", "why": "Telemetry and review tooling: reference for The Observatory."},
-    {"id": "X-047", "class": "REFERENCE", "pid": "PID-LIB", "pattern": "docusaurus|openwiki|memos|docs-main|cc-docs|wiki|blog-sync|semantic-search|rag-main|codebase-memory|graphify", "why": "Documentation and knowledge tooling: reference for The Library."},
-    {"id": "X-048", "class": "REFERENCE", "pid": "PID-ACA", "pattern": "freecodecamp|learn_prompting|generative-ai-for-beginners|hands-on|30-seconds|academy|karpathy|exam-prep|ai4devs", "why": "Learning material: reference for The Academy."},
-    {"id": "X-049", "class": "OFF_TOPIC", "pid": null, "pattern": "slicer|picai|hisim|anatomy|geoscience|kindle|health connect|qfield|arduino|flutter|maxon|mobiledit", "why": "Not obviously Trancendos work: candidate for the main Drive tree (human review)."}
+    {
+      "id": "X-001",
+      "class": "SENSITIVE",
+      "pid": null,
+      "pattern": "recovery.?codes|emergency kit|\\.gnupg|security & recovery|password|credential|private.?key",
+      "why": "Looks like key, recovery or credential material. Never read, copied or uploaded by tooling; the owner decides where it lives."
+    },
+    {
+      "id": "X-002",
+      "class": "INSTALLER",
+      "pid": null,
+      "pattern": "\\.(msi|exe|deb|apk|vsix|dmg|pkg)$",
+      "why": "Installer or binary: belongs in 07 System & App Data, not in a Location."
+    },
+    {
+      "id": "X-010",
+      "class": "OWN",
+      "pid": "PID-SPK",
+      "pattern": "the-spark|the spark |spark-v",
+      "why": "The Spark: the MCP platform."
+    },
+    {
+      "id": "X-011",
+      "class": "OWN",
+      "pid": "PID-WRK",
+      "pattern": "workshop",
+      "why": "The Workshop."
+    },
+    {
+      "id": "X-012",
+      "class": "OWN",
+      "pid": "PID-LAB",
+      "pattern": "the-dr-ai",
+      "why": "The Dr (coding Prime) maps to The Lab (placement rule PR-006)."
+    },
+    {
+      "id": "X-013",
+      "class": "OWN",
+      "pid": "PID-LIB",
+      "pattern": "norman|eternal-memory|_index_of_|living.?doc",
+      "why": "Knowledge Prime and memory work belong to The Library."
+    },
+    {
+      "id": "X-014",
+      "class": "OWN",
+      "pid": "PID-LUM",
+      "pattern": "cornelius|luminous|three-tier|domain primes|t2ance",
+      "why": "Orchestrator and AI hierarchy work belongs to Luminous (PR-014)."
+    },
+    {
+      "id": "X-015",
+      "class": "OWN",
+      "pid": "PID-THB",
+      "pattern": "tranc3|trance-one|base model|sovereign model",
+      "why": "Model architecture belongs to Turing's Hub."
+    },
+    {
+      "id": "X-016",
+      "class": "OWN",
+      "pid": "PID-INF",
+      "pattern": "infinity",
+      "why": "Infinity (identity, portal, admin OS, styles, nodes)."
+    },
+    {
+      "id": "X-017",
+      "class": "OWN",
+      "pid": "PID-CRX",
+      "pattern": "guardian|sentinel|cryptex|secret",
+      "why": "Security Prime and secrets handling belong to Cryptex. Review before anything moves."
+    },
+    {
+      "id": "X-018",
+      "class": "OWN",
+      "pid": "PID-TWH",
+      "pattern": "townhall|town hall|magna-carta|governance",
+      "why": "Governance and law belong to The Town Hall."
+    },
+    {
+      "id": "X-019",
+      "class": "OWN",
+      "pid": "PID-DOC",
+      "pattern": "documan|docutari",
+      "why": "DocUtari / DocUman."
+    },
+    {
+      "id": "X-020",
+      "class": "OWN",
+      "pid": "PID-OBS",
+      "pattern": "observatory|repo-planets",
+      "why": "Monitoring and research views belong to The Observatory."
+    },
+    {
+      "id": "X-021",
+      "class": "OWN",
+      "pid": "PID-ARC",
+      "pattern": "arcadia_|arcadia |arcadian",
+      "why": "Arcadia and the Arcadian Exchange."
+    },
+    {
+      "id": "X-022",
+      "class": "OWN",
+      "pid": "PID-TCP",
+      "pattern": "chaos_party|chaos party",
+      "why": "The Chaos Party."
+    },
+    {
+      "id": "X-023",
+      "class": "OWN",
+      "pid": "PID-VR3",
+      "pattern": "vrar3d",
+      "why": "VRAR3D."
+    },
+    {
+      "id": "X-024",
+      "class": "OWN",
+      "pid": "PID-IMG",
+      "pattern": "storybook",
+      "why": "Creative story work: Imaginarium (medium confidence)."
+    },
+    {
+      "id": "X-025",
+      "class": "OWN",
+      "pid": null,
+      "pattern": "trancendos|appscript-|orb of orisis",
+      "why": "Clearly the owner's work but the Location is not obvious from the name: review."
+    },
+    {
+      "id": "X-030",
+      "class": "RESEARCH",
+      "pid": "PID-LIB",
+      "pattern": "repository search results|including link_|kagi assistant|github topics|mcp registry|marketplace . google cloud|nist\\.ai|eula|trust center|learn\\.pdf",
+      "why": "Captured research or reference reading: The Library (evidence), not code."
+    },
+    {
+      "id": "X-040",
+      "class": "REFERENCE",
+      "pid": "PID-SPK",
+      "pattern": "mcp|model_context_protocol|inspector-main|playwright",
+      "why": "Third-party MCP code: reference for The Spark (the MCP platform)."
+    },
+    {
+      "id": "X-041",
+      "class": "REFERENCE",
+      "pid": "PID-VR3",
+      "pattern": "blender|cad|cinema4d|civil3d|freecad|inventor|build123d|3d|rodin|meshy|asset-harvester|game-asset|comfyui|2dto3d|glb$",
+      "why": "3D, CAD and generation tooling: reference for VRAR3D."
+    },
+    {
+      "id": "X-042",
+      "class": "REFERENCE",
+      "pid": "PID-ART",
+      "pattern": "portfolio|hugo-|hydejack|gitprofile|dopefolio|developerfolio|awesome-landing|framer|tailwind|launchweek|template|my-react-app",
+      "why": "Site and UI templates: reference for The Artifactory and the UX/UI template work."
+    },
+    {
+      "id": "X-043",
+      "class": "REFERENCE",
+      "pid": "PID-THB",
+      "pattern": "gpt4all|llm-free-gpu|nanochat|cohere|llama|meta-model|model-cookbook|openai-evals|dspy|talk-to-gpt|modly|llm-wiki-bench",
+      "why": "Model and inference tooling: reference for Turing's Hub."
+    },
+    {
+      "id": "X-044",
+      "class": "REFERENCE",
+      "pid": "PID-LUM",
+      "pattern": "crewai|autogen|langchain|agent|claude|skills|hermes|harness|swarm|subagent|cookbook|activepieces",
+      "why": "Agent frameworks and skills: reference for Luminous and The HIVE."
+    },
+    {
+      "id": "X-045",
+      "class": "REFERENCE",
+      "pid": "PID-CRX",
+      "pattern": "scanner|codeclarity|sandbox|openshell|chaos-monkey|auth0|entire-cli|guard",
+      "why": "Security tooling: reference for Cryptex."
+    },
+    {
+      "id": "X-046",
+      "class": "REFERENCE",
+      "pid": "PID-OBS",
+      "pattern": "otel|langsmith|ecc-main|audit",
+      "why": "Telemetry and review tooling: reference for The Observatory."
+    },
+    {
+      "id": "X-047",
+      "class": "REFERENCE",
+      "pid": "PID-LIB",
+      "pattern": "docusaurus|openwiki|memos|docs-main|cc-docs|wiki|blog-sync|semantic-search|rag-main|codebase-memory|graphify",
+      "why": "Documentation and knowledge tooling: reference for The Library."
+    },
+    {
+      "id": "X-048",
+      "class": "REFERENCE",
+      "pid": "PID-ACA",
+      "pattern": "freecodecamp|learn_prompting|generative-ai-for-beginners|hands-on|30-seconds|academy|karpathy|exam-prep|ai4devs",
+      "why": "Learning material: reference for The Academy."
+    },
+    {
+      "id": "X-049",
+      "class": "OFF_TOPIC",
+      "pid": null,
+      "pattern": "slicer|picai|hisim|anatomy|geoscience|kindle|health connect|qfield|arduino|flutter|maxon|mobiledit",
+      "why": "Not obviously Trancendos work: candidate for the main Drive tree (human review)."
+    }
   ]
 }
