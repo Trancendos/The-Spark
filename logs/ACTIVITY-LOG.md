@@ -91,3 +91,12 @@
 
 ## 2026-12-12 drive_upload_plan
 - TOOL-DRIVEPLAN-001 added (tools/drive_upload_plan.py, 4 tests): guarded replacement for the unguarded inline scratch script that mapped 36 profiles to Drive folders. Output verified identical to the scratch plan (36 planned, 8 skipped with reasons). Read-only against Drive; nothing uploaded.
+
+## 2026-12-12 merge
+- PR #1 squash-merged into main at c1e293f (head 0942421, 214 files) on the owner's explicit go-ahead. No Drive uploads were made as part of this merge (the owner approved the merge only). Earlier Drive items created in this review are recorded above and are unchanged.
+
+## 2026-12-12 drive_upload
+- Owner approved (explicit yes) uploading the review documents and the draft profiles to Drive, and merging PR #2. Created 40 NEW Drive files (nothing existing edited, moved, renamed, trashed or deleted), each uploaded byte-for-byte from the repo with conversion to Google types disabled (text/markdown).
+- Review folder Structure_Review_20261211 (150Gdk5CNekYtHmPcrDI3MHSokP3Mk1RE): LOCATION-DOC-STANDARD_20261212.md (2634 B), LOCATION-BOUNDARIES_20261212.md (31527 B), LOCATION-OVERLAP-REPORT_20261212.md (1713 B), OWNER-DECISIONS_20261212.md (2054 B).
+- 36 draft profiles, one per Location folder under Pillars/<pillar>/<Location>, titled LOCATION-PROFILE.DRAFT-20261212.md beside the older skeleton LOCATION-PROFILE.md. Plan from tools/drive_upload_plan.py (unique folder, matching pillar, writable). Skipped (no Drive folder found): Sashas Photo Studio, TranceFlow, TateKing, Fabulousa, The DigitalGrid, The Basement, The Warp Tunnel, Warp Radio.
+- Validated: each of the 36 returned parent folder id and byte size equals the plan and the repo file (0 mismatches, none missing); one profile (ArcStream) read back from Drive and compared with the repo text; review folder lists exactly the 2 earlier items plus the 4 new ones, no duplicates. Profiles remain DRAFT and every boundary section is UNCONFIRMED until the owner confirms.
