@@ -6,7 +6,7 @@ text mentions of paid-service names (mentions are not proof of use). Never edits
 
     python3 tools/repo_forensics.py --root /path/to/repo --out report.json
 
-Exit 0 ok, 2 on an unreadable root or output path (no partial report is written).
+Exit 0 ok, 2 on an unreadable root or an unusable output path (no partial report is written). Unreadable files and subdirectories are skipped and counted.
 """
 import argparse
 import json
@@ -50,7 +50,13 @@ def scan(root):
     symlinks = 0
     mentions = Counter()
     skipped = 0
-    for dirpath, dirs, names in os.walk(root, onerror=_raise):
+    def on_walk_error(err):
+        nonlocal skipped
+        if os.path.abspath(str(err.filename)) == os.path.abspath(root):
+            raise err  # an unreadable root is fatal; any deeper directory is skipped and counted
+        skipped += 1
+
+    for dirpath, dirs, names in os.walk(root, onerror=on_walk_error):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         rel = os.path.relpath(dirpath, root)
         head = "." if rel == "." else rel.split(os.sep)[0]
@@ -107,10 +113,6 @@ def scan(root):
             "paid_service_mentions": dict(mentions.most_common(10)), "unreadable_files_skipped": skipped,
             "oversized_files_not_counted": oversized, "symlinks_skipped": symlinks,
             "totals_complete": not oversized and not skipped, "readme_head": readme_head(root)}
-
-
-def _raise(err):
-    raise err
 
 
 def readme_head(root):

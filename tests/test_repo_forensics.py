@@ -137,3 +137,20 @@ def test_out_inside_root_is_rejected_and_nothing_overwritten(tmp_path):
     before = target.read_text(encoding="utf-8")
     assert rf.main(["--root", str(repo), "--out", str(target)]) == 2
     assert target.read_text(encoding="utf-8") == before
+
+
+def test_unreadable_subdirectory_is_skipped_not_fatal(tmp_path, monkeypatch):
+    repo = _repo(tmp_path / "repo")
+    (repo / "locked").mkdir()
+    (repo / "locked" / "z.py").write_text("z = 1\n", encoding="utf-8")
+    real_scandir = rf.os.scandir
+
+    def flaky_scandir(path="."):
+        if str(path).endswith("locked"):
+            raise PermissionError(13, "denied", str(path))
+        return real_scandir(path)
+
+    monkeypatch.setattr(rf.os, "scandir", flaky_scandir)
+    rep = rf.scan(str(repo))
+    assert rep["unreadable_files_skipped"] >= 1 and rep["totals_complete"] is False
+    assert rep["code_lines"] == EXPECTED_PY_LINES
