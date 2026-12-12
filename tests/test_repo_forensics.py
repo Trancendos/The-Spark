@@ -64,3 +64,27 @@ def test_cli_writes_report_and_bad_root_exits_2(tmp_path):
     bad = tmp_path / "bad.json"
     assert rf.main(["--root", str(tmp_path / "missing"), "--out", str(bad)]) == 2
     assert not bad.exists()
+
+
+def test_top_level_figures_count_code_only(tmp_path):
+    repo = _repo(tmp_path / "repo")
+    (repo / "docs").mkdir()
+    (repo / "docs" / "big.md").write_text("line\n" * IGNORED_JS_LINES, encoding="utf-8")
+    rep = rf.scan(str(repo))
+    assert "docs" not in rep["top_level_code_lines"]
+    assert rep["top_level_code_lines"]["src"] == EXPECTED_PY_LINES
+
+
+def test_unreadable_readme_does_not_abort_scan(tmp_path, monkeypatch):
+    repo = _repo(tmp_path / "repo")
+    real_open = open
+
+    def flaky_open(path, *a, **kw):
+        if str(path).endswith("README.md"):
+            raise PermissionError("denied")
+        return real_open(path, *a, **kw)
+
+    monkeypatch.setattr("builtins.open", flaky_open)
+    rep = rf.scan(str(repo))
+    assert rep["readme_head"] is None
+    assert rep["code_lines"] == EXPECTED_PY_LINES

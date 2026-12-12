@@ -53,9 +53,11 @@ First new batch (three private repos, shallow clones, measured with `tools/repo_
 
 | Repo (private) | Code lines (all) | Real source | Tests | Notes |
 |---|---:|---|---:|---|
-| A: app-builder workspace | 89,294 | about 9,200 in `src`, 4,900 in `scripts`, 2,156 Python | 15 | 73,317 lines are committed `.vercel` build output; 11,741 in `.grok`; no Dockerfile or README |
-| B: derived copy of A | 52,331 | about 7,500 in `src` | 12 | 163 files identical to A (same `app-builder-workspace` scaffold); 38,055 lines of `.vercel` output; 11,726 in `.grok` |
+| A: app-builder workspace | 89,294 | about 9,100 in `src`, 4,700 in `scripts`, 2,156 Python (all under `.grok`) | 15 | 72,884 code lines are committed `.vercel` build output; no Dockerfile or README |
+| B: derived copy of A | 52,331 | about 7,400 in `src` | 12 | 163 files identical to A (same `app-builder-workspace` scaffold); 37,622 code lines of `.vercel` output |
 | C: chat template | 9,655 | TypeScript app under `apps` | 0 | README says it is an "eve Chat Template" (Next.js, Vercel, Neon, Upstash): a vendor template, not original work; no licence file; 179 mentions of Vercel |
+
+Correction (review finding on PR #3): per-directory figures now count code languages only; the first draft also counted Markdown, JSON, YAML and TOML.
 
 Method limits: shallow clones, no history; line counts are not quality; paid-service counts are text mentions, not proof of use.
 Findings that matter: (1) A and B are one codebase twice, so one should be the base and the other a branch or merged; (2) committed build

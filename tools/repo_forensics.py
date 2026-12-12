@@ -65,7 +65,8 @@ def scan(root):
             if lang:
                 files[lang] += 1
                 lines[lang] += nl
-                top[head] += nl
+                if lang in CODE_LANGS:
+                    top[head] += nl
             low = n.lower()
             if re.search(r"(^test_|_test\.|\.test\.|\.spec\.)", low):
                 found["tests"] += 1
@@ -97,11 +98,15 @@ def _raise(err):
 
 
 def readme_head(root):
+    """First 500 chars of the README, or None if absent or unreadable (never aborts the scan)."""
     for n in ("README.md", "readme.md", "README"):
         p = os.path.join(root, n)
-        if os.path.isfile(p):
-            with open(p, encoding="utf-8", errors="ignore") as fh:
-                return fh.read(500)
+        try:
+            if os.path.isfile(p):
+                with open(p, encoding="utf-8", errors="ignore") as fh:
+                    return fh.read(500)
+        except OSError:
+            continue
     return None
 
 
