@@ -69,3 +69,16 @@ def test_unreadable_file_is_skipped_and_counted_not_fatal(tmp_path, monkeypatch)
     assert [x["path"] for x in rows] == ["a/ok.txt"]
     assert skipped == {"unreadable": 1}
     assert not os.path.exists(tmp_path / "out" / "UNASSIGNED" / "Z" / "a" / "bad.txt")
+
+
+def test_unreadable_root_and_unwritable_out_exit_2(tmp_path):
+    import json
+    mp = tmp_path / "map.json"
+    mp.write_text(json.dumps([]), encoding="utf-8")
+    missing = tmp_path / "nope"
+    assert rx.main(["--root", str(missing), "--label", "Z", "--map", str(mp), "--out", str(tmp_path / "o")]) == 2
+    root = tmp_path / "r"
+    root.mkdir()
+    blocker = tmp_path / "blocker"
+    blocker.write_text("file", encoding="utf-8")
+    assert rx.main(["--root", str(root), "--label", "Z", "--map", str(mp), "--out", str(blocker / "o")]) == 2
