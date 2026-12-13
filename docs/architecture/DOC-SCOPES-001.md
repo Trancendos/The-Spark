@@ -90,3 +90,14 @@ Drive changes this stretch (new folders only, nothing moved, renamed or deleted)
 
 Consequence for next work: filing is the work. The connector can only create new files up to about 7 MB, so each filed item is an uploaded copy; large code bases go as archives. Order of filing: documents already extracted per Location, then code bases per the assignment table, into the numbered Documentation folders and Application folders as they are filled.
 
+
+## 9. First filing run (2026-12-13)
+
+`tools/location_tree.py` built the per-Location trees locally from the staged code, extracted packs and generated profiles, then packed upload-sized parts. 45 part archives (about 42.6 MB, all verified by size after upload) were uploaded as new files into each matching Location's `Processing/Incoming` (owner: "proceed", under DEC-011). Incoming is the right home by DEC-017: files known to belong to the Location but not yet organised. Nothing was moved, renamed or deleted, and no secret-pattern hit was in any uploaded part (the only two hits were in the unassigned group, which was not uploaded to a Location).
+
+Held back, with the reason:
+- 8 parts belong to Master-list Locations that have no Drive folder yet: Fabulousa, Sashas Photo Studio, TateKing, The Basement, The Digital Grid, The Warp Tunnel, TranceFlow and Warp Radio. Their pillar is needed before a folder is created.
+- 2 parts of unassigned material (no Location mapped yet), already held in the private review folder.
+- ArcStream has a Drive folder but no code or packs of its own yet.
+
+Next: unpack each Incoming archive into the numbered Documentation folders and Application, as a human or Prime approves (the connector cannot unpack or move), or push the unpacked trees with rclone from the owner's computer.
