@@ -70,12 +70,75 @@ def test_dot_dot_location_name_is_rejected_so_nothing_escapes_out(tmp_path):
     assert not (tmp_path / "Application").exists()
 
 
-def test_manifest_link_is_replaced_not_written_through(tmp_path):
-    args = _setup(tmp_path)
+def test_json_writer_replaces_a_hardlink_instead_of_writing_through(tmp_path):
     victim = tmp_path / "victim.json"
     victim.write_text("keep")
-    link = tmp_path / "out" / "The Cryptex" / "FILING-MANIFEST.json"
-    os.makedirs(link.parent)
+    link = tmp_path / "m.json"
     os.link(victim, link)
+    lt.write_json_atomic(str(link), {"a": 1})
+    assert victim.read_text() == "keep" and json.load(open(link)) == {"a": 1}
+
+
+def test_stale_output_is_refused(tmp_path):
+    args = _setup(tmp_path)
+    os.makedirs(tmp_path / "out" / "The Cryptex")
+    (tmp_path / "out" / "The Cryptex" / "old.txt").write_text("stale")
+    assert lt.main(args) == 2
+
+
+def test_overlapping_input_and_output_are_refused(tmp_path):
+    args = _setup(tmp_path)
+    args[args.index("--out") + 1] = str(tmp_path / "code" / "PID-CRX" / "repo")
+    assert lt.main(args) == 2
+    args = _setup(tmp_path)
+    args += ["--pack", str(tmp_path / "out" / "parts")]
+    assert lt.main(args) == 2
+
+
+def test_symlinked_ancestor_cannot_redirect_a_write(tmp_path):
+    out = tmp_path / "out"
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    out.mkdir()
+    os.symlink(outside, out / "Application")
+    src = tmp_path / "a.py"
+    src.write_text("x")
+    try:
+        lt.copy_into(str(src), str(out / "Application" / "a.py"), "Application/a.py", [],
+                     {"copied": 0, "secret_like_skipped": 0, "not_regular_skipped": 0, "unreadable": 0}, str(out))
+    except OSError:
+        pass
+    else:
+        raise AssertionError("write through a symlinked ancestor was allowed")
+    assert not (outside / "a.py").exists()
+
+
+def test_same_secret_names_as_the_staging_tool_are_skipped(tmp_path, capsys):
+    args = _setup(tmp_path)
+    for n in ("credentials.json", "id_dsa", "secret-prod.json"):
+        _w(str(tmp_path / "docs" / "PID-CRX" / "pack" / n), "x")
+    _w(str(tmp_path / "docs" / "PID-CRX" / "pack" / ".ssh" / "config"), "x")
     assert lt.main(args) == 0
-    assert victim.read_text() == "keep"
+    pack_dir = tmp_path / "out" / "The Cryptex" / "Documentation" / "02_Research_Packs" / "pack"
+    assert sorted(os.listdir(pack_dir)) == ["n.md"]
+
+
+def test_hash_is_of_the_bytes_written(tmp_path):
+    import hashlib
+    src = tmp_path / "a.bin"
+    src.write_bytes(b"abc" * 1000)
+    rec = []
+    lt.copy_into(str(src), str(tmp_path / "o" / "a.bin"), "a.bin", rec,
+                 {"copied": 0, "secret_like_skipped": 0, "not_regular_skipped": 0, "unreadable": 0}, str(tmp_path / "o"))
+    assert rec[0]["sha256"] == hashlib.sha256((tmp_path / "o" / "a.bin").read_bytes()).hexdigest()
+
+
+def test_parts_are_split_by_real_compressed_size(tmp_path):
+    out = tmp_path / "out" / "Loc"
+    out.mkdir(parents=True)
+    for n in range(4):
+        (out / ("r%d.bin" % n)).write_bytes(os.urandom(300_000))  # incompressible
+    parts = lt.pack(str(tmp_path / "out"), str(tmp_path / "parts"), 700_000)
+    assert len(parts) >= 2 and all(p["bytes"] <= 700_000 for p in parts)
+    assert sum(p["files"] for p in parts) == 4
+    assert not [n for n in os.listdir(tmp_path / "parts") if n.endswith(".tmp")]

@@ -27,8 +27,10 @@ import sys
 import tarfile
 import tempfile
 
-SECRET_NAME = re.compile(r"(^\.env|\.pem$|\.key$|\.p12$|\.pfx$|^id_(rsa|ed25519|ecdsa)|\.kdbx$)", re.I)
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv"}
+# Same name rules as tools/repo_extract.py so a pack that skipped the staging step is filtered the same way.
+SECRET_NAME = re.compile(r"(^\.env|\.pem$|\.key$|\.p12$|id_rsa|id_ed25519|id_ecdsa|id_dsa|\.pfx$|\.kdbx$|credentials|secret.*\.json$)", re.I)
+SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "venv", "target", ".next",
+             ".vercel", "vendor", ".turbo", ".ssh", ".gnupg"}
 CATALOGUE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*([^|]+?)\s*\|\s*(PID-[A-Z0-9]+)\s*\|")
 
 
@@ -68,16 +70,14 @@ def is_regular(path):
         return False
 
 
-def sha256_of(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for block in iter(lambda: fh.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
+def within(path, root):
+    """True when path resolves (following existing links) to root or below it."""
+    real, base = os.path.realpath(path), os.path.realpath(root)
+    return real == base or real.startswith(base + os.sep)
 
 
-def copy_into(src, dst, rel, record, counters):
-    """Copy one file via temp + replace so a link at dst is never written through."""
+def copy_into(src, dst, rel, record, counters, out_root):
+    """Copy one file via temp + replace; hash the bytes as written; refuse links that leave out_root."""
     name = os.path.basename(src)
     if SECRET_NAME.search(name):
         counters["secret_like_skipped"] += 1
@@ -85,33 +85,37 @@ def copy_into(src, dst, rel, record, counters):
     if not is_regular(src):
         counters["not_regular_skipped"] += 1
         return
+    if not within(os.path.dirname(dst), out_root):
+        raise OSError("destination escapes the output root: " + dst)
     try:
-        digest = sha256_of(src)
+        fh = open(src, "rb")
     except OSError:
         counters["unreadable"] += 1
         return
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(dst))
+    h = hashlib.sha256()
     try:
-        with os.fdopen(fd, "wb") as out, open(src, "rb") as fh:
+        with os.fdopen(fd, "wb") as out, fh:
             for block in iter(lambda: fh.read(1 << 20), b""):
+                h.update(block)
                 out.write(block)
         os.replace(tmp, dst)
     except OSError:
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
-    record.append({"path": rel, "bytes": os.path.getsize(dst), "sha256": digest})
+    record.append({"path": rel, "bytes": os.path.getsize(dst), "sha256": h.hexdigest()})
     counters["copied"] += 1
 
 
-def copy_tree(src_root, dst_root, rel_root, record, counters):
+def copy_tree(src_root, dst_root, rel_root, record, counters, out_root):
     for base, dirs, files in os.walk(src_root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for f in sorted(files):
             src = os.path.join(base, f)
             sub = os.path.relpath(src, src_root)
-            copy_into(src, os.path.join(dst_root, sub), os.path.join(rel_root, sub), record, counters)
+            copy_into(src, os.path.join(dst_root, sub), os.path.join(rel_root, sub), record, counters, out_root)
 
 
 def write_json_atomic(path, data):
@@ -148,47 +152,79 @@ def build(catalogue, profiles, code_root, docs_root, out):
         prof = profile_for(pid, profiles) if pid in names else None
         if prof:
             copy_into(prof, os.path.join(base, "Documentation", "01_Location_Profile", os.path.basename(prof)),
-                      "Documentation/01_Location_Profile/" + os.path.basename(prof), record, counters)
+                      "Documentation/01_Location_Profile/" + os.path.basename(prof), record, counters, out)
         if pid in docs:
             copy_tree(docs[pid], os.path.join(base, "Documentation", "02_Research_Packs"),
-                      "Documentation/02_Research_Packs", record, counters)
+                      "Documentation/02_Research_Packs", record, counters, out)
         if pid in code:
-            copy_tree(code[pid], os.path.join(base, "Application"), "Application", record, counters)
+            copy_tree(code[pid], os.path.join(base, "Application"), "Application", record, counters, out)
         if record:
             manifest = os.path.join(base, "FILING-MANIFEST.json")
+            if not within(base, out):
+                raise OSError("manifest location escapes the output root: " + base)
             write_json_atomic(manifest, {"pid": pid, "location": loc, "files": record})
             summary[loc] = {"pid": pid, "files": len(record), "bytes": sum(r["bytes"] for r in record)}
     return summary, unassigned, counters
 
 
+def _write_archive(files, out, pack_dir, final):
+    """Write files to a temp tar.gz in pack_dir; return (temp path, size). Caller replaces or removes it."""
+    fd, tmp = tempfile.mkstemp(dir=pack_dir, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as fh, tarfile.open(fileobj=fh, mode="w:gz") as tf:
+            for p in files:
+                tf.add(p, arcname=os.path.relpath(p, out))
+        return tmp, os.path.getsize(tmp)
+    except (OSError, tarfile.TarError):
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def _emit(files, out, pack_dir, stem, state, max_bytes, parts):
+    """Archive files; if the finished archive is over max_bytes and holds more than one file, split it in half."""
+    tmp, size = _write_archive(files, out, pack_dir, None)
+    if size > max_bytes and len(files) > 1:
+        os.unlink(tmp)
+        mid = len(files) // 2
+        _emit(files[:mid], out, pack_dir, stem, state, max_bytes, parts)
+        _emit(files[mid:], out, pack_dir, stem, state, max_bytes, parts)
+        return
+    state["n"] += 1
+    final = os.path.join(pack_dir, "%s_part%02d.tar.gz" % (stem, state["n"]))
+    try:
+        os.replace(tmp, final)
+    except OSError:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+    parts.append({"location": stem, "part": os.path.basename(final), "bytes": size, "files": len(files)})
+
+
 def pack(out, pack_dir, max_bytes):
-    """One tar.gz per part, each part under max_bytes when possible; a file larger than that gets its own part."""
+    """One tar.gz per part, measured after compression; a single file larger than max_bytes gets its own part."""
     os.makedirs(pack_dir, exist_ok=True)
     parts = []
     for loc in sorted(d for d in os.listdir(out) if os.path.isdir(os.path.join(out, d))):
         root = os.path.join(out, loc)
         files = sorted(os.path.join(b, f) for b, _, fs in os.walk(root) for f in fs)
-        batch, size, n = [], 0, 1
-
-        def flush():
-            nonlocal batch, size, n
-            if not batch:
-                return
-            name = os.path.join(pack_dir, "%s_part%02d.tar.gz" % (loc.replace(" ", "_").replace("/", "_"), n))
-            with tarfile.open(name, "w:gz") as tf:
-                for p in batch:
-                    tf.add(p, arcname=os.path.relpath(p, out))
-            parts.append({"location": loc, "part": os.path.basename(name), "bytes": os.path.getsize(name)})
-            batch, size, n = [], 0, n + 1
-
-        for p in files:
-            s = os.path.getsize(p)
-            if batch and size + s > max_bytes * 2:  # gzip roughly halves text; recheck after write
-                flush()
-            batch.append(p)
-            size += s
-        flush()
+        if files:
+            stem = loc.replace(" ", "_").replace("/", "_")
+            _emit(files, out, pack_dir, stem, {"n": 0}, max_bytes, parts)
     return parts
+
+
+def require_separate_and_empty(code_root, docs_root, profiles, out, pack_dir):
+    """Inputs, tree and archives must be separate; the tree and archive dirs must start empty (no stale output)."""
+    named = [("code root", code_root), ("docs root", docs_root), ("profiles", profiles), ("out", out), ("pack", pack_dir)]
+    real = [(n, os.path.realpath(p)) for n, p in named if p]
+    for i, (n1, a) in enumerate(real):
+        for n2, b in real[i + 1:]:
+            if a == b or a.startswith(b + os.sep) or b.startswith(a + os.sep):
+                raise ValueError("%s and %s overlap: %s / %s" % (n1, n2, a, b))
+    for n, p in (("out", out), ("pack", pack_dir)):
+        if p and os.path.isdir(p) and os.listdir(p):
+            raise ValueError("%s directory must be new or empty so no stale output is published: %s" % (n, p))
 
 
 def main(argv=None):
@@ -205,9 +241,10 @@ def main(argv=None):
         for r in (a.code_root, a.docs_root):
             if r and not os.path.isdir(r):
                 raise OSError("missing root: " + r)
+        require_separate_and_empty(a.code_root, a.docs_root, a.profiles, a.out, a.pack)
         summary, unassigned, counters = build(a.catalogue, a.profiles, a.code_root, a.docs_root, a.out)
         parts = pack(a.out, a.pack, int(a.max_mb * 1024 * 1024)) if a.pack else []
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, tarfile.TarError) as exc:
         print("error:", exc, file=sys.stderr)
         return 2
     print(json.dumps({"locations": len(summary), "unassigned_pids": unassigned, "counters": counters,
