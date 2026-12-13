@@ -178,3 +178,13 @@ def test_envrc_is_treated_as_secret_like(tmp_path):
     (repo / ".envrc").write_text("export X=1\n", encoding="utf-8")
     _, skipped = rx.extract(str(repo), "A", MAP, str(out))
     assert skipped.get("secret-like name") == 2
+
+
+def test_destination_dir_blocked_by_a_file_exits_2_and_writes_no_manifest(tmp_path):
+    repo, out = _repo(tmp_path), tmp_path / "out"
+    (out / "PID-NXS").mkdir(parents=True)
+    (out / "PID-NXS" / "A").write_text("blocker", encoding="utf-8")  # destination folder path is a regular file
+    map_file = tmp_path / "map.json"
+    map_file.write_text(json.dumps(MAP), encoding="utf-8")
+    assert rx.main(["--root", str(repo), "--label", "A", "--map", str(map_file), "--out", str(out)]) == 2
+    assert not (out / "MANIFEST-A.json").exists()
