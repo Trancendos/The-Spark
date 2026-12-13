@@ -61,3 +61,21 @@ def test_source_is_never_modified(tmp_path):
     before = src.read_text()
     lt.main(args)
     assert src.read_text() == before and src.exists()
+
+
+def test_dot_dot_location_name_is_rejected_so_nothing_escapes_out(tmp_path):
+    args = _setup(tmp_path)
+    (tmp_path / "cat.md").write_text("| 1 | .. | PID-CRX | x |\n")
+    assert lt.main(args) == 2
+    assert not (tmp_path / "Application").exists()
+
+
+def test_manifest_link_is_replaced_not_written_through(tmp_path):
+    args = _setup(tmp_path)
+    victim = tmp_path / "victim.json"
+    victim.write_text("keep")
+    link = tmp_path / "out" / "The Cryptex" / "FILING-MANIFEST.json"
+    os.makedirs(link.parent)
+    os.link(victim, link)
+    assert lt.main(args) == 0
+    assert victim.read_text() == "keep"

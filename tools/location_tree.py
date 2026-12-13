@@ -39,7 +39,10 @@ def load_catalogue(path):
         for line in fh:
             m = CATALOGUE_ROW.match(line)
             if m:
-                out[m.group(2)] = re.sub(r"[\\/:*?\"<>|]", "-", m.group(1).strip("* `"))
+                name = re.sub(r"[\\/:*?\"<>|]", "-", m.group(1).strip("* `"))
+                if not name.strip(".") or name != name.strip():
+                    raise ValueError("unsafe Location name in catalogue: %r" % name)
+                out[m.group(2)] = name
     if not out:
         raise ValueError("no Location rows found in catalogue")
     return out
@@ -111,6 +114,19 @@ def copy_tree(src_root, dst_root, rel_root, record, counters):
             copy_into(src, os.path.join(dst_root, sub), os.path.join(rel_root, sub), record, counters)
 
 
+def write_json_atomic(path, data):
+    """Write via temp file and os.replace so a link at path is never written through."""
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=1)
+        os.replace(tmp, path)
+    except OSError:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
 def pid_dirs(root):
     if not root or not os.path.isdir(root):
         return {}
@@ -140,8 +156,7 @@ def build(catalogue, profiles, code_root, docs_root, out):
             copy_tree(code[pid], os.path.join(base, "Application"), "Application", record, counters)
         if record:
             manifest = os.path.join(base, "FILING-MANIFEST.json")
-            with open(manifest, "w", encoding="utf-8") as fh:
-                json.dump({"pid": pid, "location": loc, "files": record}, fh, indent=1)
+            write_json_atomic(manifest, {"pid": pid, "location": loc, "files": record})
             summary[loc] = {"pid": pid, "files": len(record), "bytes": sum(r["bytes"] for r in record)}
     return summary, unassigned, counters
 
