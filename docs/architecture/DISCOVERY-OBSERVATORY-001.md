@@ -84,3 +84,24 @@ Locations, Locations under Pillars; gaps shown per level). 5. Extend the same re
 2. Which networks and hosts are authorised for scanning?
 3. Who approves new items: the Prime of the Pillar they land in, or you for everything at first?
 4. Should "Sub-Location" also cover Nodes found on the network, as you said earlier for the Sub-Locations folder?
+
+## 9. Documentation packs and the Knowledge Base (owner direction, 2026-12-13)
+
+Each discovered Location, Sub-Location, Pillar or AI-tier record carries a documentation section tied to its framework. When the
+framework pack is loaded, the Service Management Platform converts the record into a **Location Portfolio Documentation Pack**, and the
+Knowledge Base shows each pack as a cross-link to its Location (and to its parent and children).
+
+Built: `tools/portfolio_pack.py` (TOOL-PACK-001), fed by the resolver report.
+- One pack per classified entity: `packs/<kind>/<id>/PACK.json` (pack id, version, revision, parent, section status) and `pack.md`
+  (every framework section: the supplied text, or "Inherited from ...", or `TO CONFIRM`).
+- A Knowledge Base index (`kb/INDEX.json`, `kb/INDEX.md`): each pack with its parent, children, completeness and open gaps.
+  Unclassified items are listed, not packed.
+- Never overwrites: if a pack exists and the text differs, the new text is written beside it as `pack.DRAFT-<hash>.md` for a human to
+  merge; identical text is a no-op. Writes are atomic and kept inside the output folder.
+- Optional section text comes from `<content>/<entity-id>/<SECTION-ID>.md`, so each Location's own documentation can be loaded into its pack.
+
+Hand-off between Locations (no crossing): the Observatory produces packs and the index; the Knowledge Base Location displays them by reading
+that folder through an interface. Not built yet: the Service Management Platform loader, the Knowledge Base screen, pack versioning rules beyond the draft file, and links
+between packs for `depends_on` relationships.
+
+Further questions: which Location hosts the Knowledge Base display (my suggestion: The Library, Knowledge pillar, with the Observatory as producer)? Should each pack also be filed into that Location's numbered Documentation folder in Drive?
