@@ -121,3 +121,22 @@ def test_unreadable_root_and_unwritable_out_exit_2(tmp_path):
     blocker = tmp_path / "blocker"
     blocker.write_text("file", encoding="utf-8")
     assert rx.main(["--root", str(root), "--label", "Z", "--map", str(mp), "--out", str(blocker / "o")]) == 2
+
+
+def test_failed_copy_leaves_no_partial_file_and_raises(tmp_path, monkeypatch):
+    import os
+    import pytest
+    import tools.repo_extract as m
+    r = tmp_path / "r"
+    r.mkdir()
+    (r / "f.txt").write_text("data", encoding="utf-8")
+
+    def broken_copy(fsrc, fdst, *a, **k):
+        fdst.write(b"par")
+        raise OSError("disk full")
+
+    monkeypatch.setattr(m.shutil, "copyfileobj", broken_copy)
+    out = tmp_path / "o"
+    with pytest.raises(OSError):
+        m.extract(str(r), "Z", [], str(out))
+    assert not os.path.exists(out / "UNASSIGNED" / "Z" / "f.txt")
