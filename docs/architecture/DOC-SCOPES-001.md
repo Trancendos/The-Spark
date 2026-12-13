@@ -1,6 +1,6 @@
 # Documentation scopes and gaps (DOC-SCOPES-001)
 
-Status: proposal for owner review (DEC-015). Nothing in Drive was changed to produce this.
+Status: proposal for owner review (DEC-015, DEC-016). Section 5 records the owner's answers.
 
 ## 1. What the Drive layouts look like today (read from Drive, 2026-12-13)
 
@@ -33,10 +33,10 @@ A document has one **scope** (where it applies) and may have one **subject** (wh
 | Pillar Wide | every Location in a pillar | the pillar folder |
 | Location Wide | one Location | the Location's Documentation folder |
 | Sub-Location Wide | one Sub-Location | its Sub-Locations folder |
-| Power Ups Wide | all Power Ups | **definition needed** |
-| Dimensional Wide | all Dimensionals | **definition needed** |
-| Underverse Wide | the Underverse | **definition needed** |
-| Shard Wide | all Shards | **definition needed** |
+| Power Ups Wide | the abilities (Power-Ups) listed per Location in the Master Framework (field "Key Power-Ups (Abilities)" in `config/master-framework-locations.json`, LDS-04 in the Location documentation standard) | ecosystem policy folder, plus each Location's Abilities section |
+| Dimensional Wide | Dimensionals, which are shared-core services | the shared-core repository docs, summarised at ecosystem level |
+| Underverse Wide | the Underverse: other companies associated with Trancendos, that is the owner's other projects | a separate top-level area outside the Location tree, with a link back to the ecosystem policies |
+| Shard Wide | Shards: they interact with active Power Ups to add power and abilities, and are supplied by Infinity on demand | the Infinity Location's documentation, referenced from each Power-Up that uses them |
 | Tiers Wide | every member of a tier (0 Human Governance, 1 Orchestrators, 2 Primes, 3 AIs, 4 Agents, 5 Bots) | ecosystem policy folder, one section per tier |
 
 | Subject | Covers | Home |
@@ -56,7 +56,20 @@ Rule that keeps the hierarchy intact: a document at a lower tier cannot grant it
 4. File the code-derived material (section 2, item 5) under the matching folder as new documents.
 5. Only then create new Drive folders; the Drive connector can create folders and files but cannot move or rename existing ones, so existing folders would be mirrored, not moved.
 
-## 5. Questions for the owner
+## 5. Owner answers
 
-1. **Layout:** should every Location follow Luminous's layout (Application, Documentation, Processing, Sub-Locations, with the numbered set inside Documentation), or should Luminous follow The Nexus, with the numbered set directly at the Location root?
-2. **Definitions:** what are Power Ups, Dimensionals, the Underverse and Shards in this platform (where they live and what they contain)?
+1. **Layout (answered):** every Location follows Luminous's layout (Application, Documentation, Processing, Sub-Locations), and the same layout continues down into each Sub-Location so it is easy to digest and logical.
+2. **Definitions (answered):** Dimensionals are shared-core services; the Underverse is other companies and projects associated with Trancendos; Power Ups are in the Master Framework file (they were: `config/master-framework-locations.json` carries them per Location, and I should have searched there before asking); Shards interact with active Power Ups to give more power and abilities and come from Infinity when required.
+
+## 6. Open points
+
+- Whether Underverse companies get the same Location layout, or a lighter one.
+- Whether a Shard is documented once (in Infinity) or also per Power Up that uses it. Proposal: once in Infinity, referenced from each Power Up.
+
+## 7. Drive changes made (2026-12-13, new folders only)
+
+- Created Application, Documentation, Processing and Sub-Locations in each of the 35 Location folders that had no such wrapper: The Nexus, The Townhall, The Chaos Party, The HIVE, Chronos Sphere, ArcStream, Infinity, The Cryptex, Turing's Hub, API Marketplace, TheStudio, The Library, I-Mind, The Imaginarium, The Arcadian Exchange, The Royal Bank of Arcadia, The Observatory, The Workshop, Artifactory, TranQuility, Arcadia, The Citadel, Docutari, The Academy, The Spark, The Void, VRAR3D, The IceBox, The Lighthouse, TheLab, Resonate, DevOcity, tAImra, Think Tank, Section7. Checked afterwards: 140 folders, all 35 Locations have all four, no duplicates.
+- Names are clean (no trailing space); Luminous's own wrapper names have a trailing space, which I did not touch.
+- Nothing was moved, renamed or deleted: the existing numbered folders in The Nexus and The Townhall still sit beside the new wrappers until you decide how to fold them in (the connector cannot move items).
+- The Drive Location tree has 36 folders against 44 Locations in the working set, so about eight Locations have no Drive folder yet; I have not yet identified which.
+- Not yet done: the numbered documentation set (01 to 11 and C4 diagrams) inside each Documentation folder, and a Sub-Location template. Each Documentation folder is about 90 folders, so about 3,000 more in total.
