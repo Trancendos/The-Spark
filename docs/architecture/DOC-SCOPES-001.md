@@ -100,4 +100,4 @@ Held back, with the reason:
 - 2 parts of unassigned material (no Location mapped yet), already held in the private review folder.
 - ArcStream has a Drive folder but no code or packs of its own yet.
 
-Next: unpack each Incoming archive into the numbered Documentation folders and Application, as a human or Prime approves (the connector cannot unpack or move), or push the unpacked trees with rclone from the owner's computer.
+Next: unpack each Incoming archive into the numbered Documentation folders and Application, as a human or Prime approves (the connector cannot unpack or move), or push the unpacked trees with rclone from the owner's computer. The rclone route needs the same human or Prime approval before anything is uploaded. The folder names `01_Location_Profile` and `02_Research_Packs` that `tools/location_tree.py` writes are staging names only: they are not the numbered documentation set (where 01 is Documentation and 02 is Code Compliance and Governance). Before any upload, each generated folder is classified into the numbered set (or the tree is regenerated with numbered paths), because the Drive connector cannot move or rename folders afterwards.

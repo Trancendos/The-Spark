@@ -29,10 +29,12 @@ def load_json(path):
 
 
 def slug(value):
-    s = SAFE.sub("_", str(value)).strip(".")
+    """Filesystem-safe name. Ids that needed cleaning get a short hash so 'x/y' and 'x_y' never share a folder."""
+    raw = str(value)
+    s = SAFE.sub("_", raw).strip(".")
     if not s:
         raise ValueError("unsafe entity id: %r" % (value,))
-    return s
+    return s if s == raw else "%s-%s" % (s, hashlib.sha256(raw.encode()).hexdigest()[:8])
 
 
 def write_new(path, text, out_root, counters):
@@ -48,8 +50,18 @@ def write_new(path, text, out_root, counters):
             counters["unchanged"] += 1
             return path
         root, ext = os.path.splitext(path)
-        path = "%s.DRAFT-%s%s" % (root, hashlib.sha256(text.encode()).hexdigest()[:8], ext)
-        counters["drafts"] += 1
+        digest = hashlib.sha256(text.encode()).hexdigest()[:8]
+        n = 0
+        while True:  # never replace a draft a human may have edited: identical -> reuse, different -> next name
+            path = "%s.DRAFT-%s%s%s" % (root, digest, "" if n == 0 else "-%d" % n, ext)
+            if not os.path.exists(path):
+                counters["drafts"] += 1
+                break
+            with open(path, encoding="utf-8") as fh:
+                if fh.read() == text:
+                    counters["unchanged"] += 1
+                    return path
+            n += 1
     else:
         counters["created"] += 1
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
@@ -109,9 +121,10 @@ def build(report, frameworks, out, content_dir):
         manifest = {"pack_id": "PACK-%s-%s" % (e["kind"].upper(), slug(e["id"])), "version": PACK_VERSION,
                     "revision": hashlib.sha256(text.encode()).hexdigest()[:12], "entity_id": e["id"], "kind": e["kind"],
                     "name": e.get("name"), "parent": e.get("parent"), "sections": res, "issues": e.get("issues", [])}
-        write_new(os.path.join(base, "pack.md"), text, out, counters)
+        written = write_new(os.path.join(base, "pack.md"), text, out, counters)
         write_new(os.path.join(base, "PACK.json"), json.dumps(manifest, indent=1), out, counters)
-        index.append({"entity_id": e["id"], "name": e.get("name"), "kind": e["kind"], "pack": "packs/%s/%s/pack.md" % (e["kind"], slug(e["id"])),
+        index.append({"entity_id": e["id"], "name": e.get("name"), "kind": e["kind"],
+                      "pack": os.path.relpath(written, out).replace(os.sep, "/"),
                       "parent": e.get("parent") if e.get("parent") in by_id else None, "children": sorted(kids.get(e["id"], [])),
                       "completeness": round(done / total, 2) if total else 1.0, "missing": res["missing"], "issues": e.get("issues", [])})
     md = ["# Knowledge Base: portfolio pack index", "", "| Entity | Kind | Complete | Parent | Children | Pack |", "|---|---|---|---|---|---|"]
@@ -134,6 +147,13 @@ def main(argv=None):
         report = load_json(a.report)
         if not isinstance(report, dict) or not isinstance(report.get("proposals"), list):
             raise ValueError("report must hold a proposals list (output of entity_resolve.py)")
+        for p in report["proposals"]:
+            if not isinstance(p, dict) or not isinstance(p.get("id"), str):
+                raise ValueError("every proposal must be an object with a string id")
+            if p.get("status") == "proposed" and not isinstance(p.get("kind"), str):
+                raise ValueError("proposal %s has no kind" % p["id"])
+            if not isinstance(p.get("sections", {}), dict) or not isinstance(p.get("issues", []), list):
+                raise ValueError("proposal %s has malformed sections or issues" % p["id"])
         os.makedirs(a.out, exist_ok=True)
         index, skipped, counters = build(report, load_json(a.frameworks), a.out, a.content)
     except (OSError, ValueError, KeyError) as exc:

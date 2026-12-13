@@ -65,3 +65,38 @@ def test_bad_report_exits_2(tmp_path):
     bad = tmp_path / "b.json"
     bad.write_text("[]")
     assert pp.main(["--report", str(bad), "--out", str(tmp_path / "o")]) == 2
+
+
+def test_ids_that_clean_to_the_same_name_get_different_packs(tmp_path):
+    assert pp.slug("x/y") != pp.slug("x_y") and pp.slug("x_y") == "x_y"
+    obs = [{"id": "x/y", "name": "a", "labels": {"kind": "bot"}}, {"id": "x_y", "name": "b", "labels": {"kind": "bot"}}]
+    rep = make_report(tmp_path, obs)
+    assert pp.main(["--report", rep, "--out", str(tmp_path / "out")]) == 0
+    idx = json.load(open(tmp_path / "out" / "kb" / "INDEX.json"))["packs"]
+    assert len({i["pack"] for i in idx if i["kind"] == "bot"}) == 2
+
+
+def test_an_edited_draft_is_never_replaced_and_the_index_links_the_written_pack(tmp_path):
+    rep = make_report(tmp_path)
+    out = tmp_path / "out"
+    assert pp.main(["--report", rep, "--out", str(out)]) == 0
+    pack = out / "packs" / "sub_location" / "o1" / "pack.md"
+    pack.write_text("human edit")
+    filled = {"ecosystem": ["ECO-COST", "ECO-MODES"], "PID-CRX": ["LDS-09"]}
+    rep2 = make_report(tmp_path, filled=filled)
+    assert pp.main(["--report", rep2, "--out", str(out)]) == 0
+    drafts = sorted(pack.parent.glob("pack.DRAFT-*.md"))
+    assert len(drafts) == 1 and pack.read_text() == "human edit"
+    drafts[0].write_text("edited draft")
+    assert pp.main(["--report", rep2, "--out", str(out)]) == 0
+    assert drafts[0].read_text() == "edited draft" and len(list(pack.parent.glob("pack.DRAFT-*.md"))) == 2
+    # the index is never overwritten either: the newest one is a draft beside INDEX.json
+    links = [i["pack"] for f in (out / "kb").glob("INDEX*.json") for i in json.load(open(f))["packs"] if i["entity_id"] == "o1"]
+    assert any("DRAFT" in link and (out / link).is_file() for link in links)
+
+
+def test_malformed_proposals_exit_2(tmp_path):
+    for bad in ([None], [{"id": 3}], [{"id": "a", "status": "proposed"}]):
+        f = tmp_path / "r.json"
+        f.write_text(json.dumps({"proposals": bad}))
+        assert pp.main(["--report", str(f), "--out", str(tmp_path / "o")]) == 2

@@ -70,3 +70,33 @@ def test_cli_exit_codes_and_atomic_output(tmp_path, capsys):
     err = tmp_path / "e.json"
     err.write_text(json.dumps([{"id": "o", "name": "n", "labels": {"kind": "ai"}, "parent": "zz"}]))
     assert er.main(["--observations", str(err)]) == 1
+
+
+def test_child_before_parent_gets_the_same_kind_as_parent_before_child():
+    parent = {"id": "p", "name": "app", "labels": {"pid": "PID-CRX"}}
+    child = {"id": "c", "name": "ui", "parent": "p"}
+    a = run([dict(child), dict(parent)])
+    b = run([dict(parent), dict(child)])
+    assert a["c"]["kind"] == b["c"]["kind"] == "sub_location"
+
+
+def test_pillar_prefix_does_not_excuse_a_missing_parent_outside_the_registry():
+    out = run([{"id": "a1", "name": "ai", "labels": {"kind": "ai"}, "parent": "pillar:absent"}])
+    assert "parent_missing" in out["a1"]["issues"]
+    assert "parent_missing" not in run([])["PID-CRX"]["issues"]
+
+
+def test_sections_inherit_through_the_effective_state_of_the_parent():
+    filled = {"ecosystem": ["ECO-LEGAL"]}
+    obs = [{"id": "loc", "name": "x", "labels": {"pid": "PID-CRX", "sections": ["LDS-09"]}},
+           {"id": "sub", "name": "ui", "parent": "loc"}]
+    s = run(obs, filled)["sub"]["sections"]
+    assert s["inherited"].get("SUB-DEPS") == "loc:LDS-09"  # labelled on the parent, not only in `filled`
+    assert "SUB-SEC" in s["inherited"]  # LDS-10 is itself inherited by the parent from the ecosystem
+
+
+def test_bad_field_types_exit_2_not_a_traceback(tmp_path):
+    for bad in ([{"id": "x", "labels": ["bot"]}], [{"id": 5}]):
+        f = tmp_path / "o.json"
+        f.write_text(json.dumps(bad))
+        assert er.main(["--observations", str(f)]) == 2

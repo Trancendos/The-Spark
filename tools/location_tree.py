@@ -34,9 +34,13 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "v
 CATALOGUE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*([^|]+?)\s*\|\s*(PID-[A-Z0-9]+)\s*\|")
 
 
+def archive_stem(name):
+    return name.replace(" ", "_").replace("/", "_")
+
+
 def load_catalogue(path):
-    """Return {pid: location name} from the catalogue table."""
-    out = {}
+    """Return {pid: location name} from the catalogue table; names must not collide as folders or archives."""
+    out, dirs, stems = {}, {}, {}
     with open(path, encoding="utf-8") as fh:
         for line in fh:
             m = CATALOGUE_ROW.match(line)
@@ -44,7 +48,13 @@ def load_catalogue(path):
                 name = re.sub(r"[\\/:*?\"<>|]", "-", m.group(1).strip("* `"))
                 if not name.strip(".") or name != name.strip():
                     raise ValueError("unsafe Location name in catalogue: %r" % name)
-                out[m.group(2)] = name
+                pid = m.group(2)
+                if name.upper() == "UNASSIGNED":
+                    raise ValueError("Location name %r is reserved for unmapped material" % name)
+                for seen, key, what in ((dirs, name.lower(), "folder"), (stems, archive_stem(name).lower(), "archive name")):
+                    if seen.setdefault(key, pid) != pid:
+                        raise ValueError("Locations %s and %s would share one %s: %r" % (seen[key], pid, what, name))
+                out[pid] = name
     if not out:
         raise ValueError("no Location rows found in catalogue")
     return out
@@ -110,7 +120,10 @@ def copy_into(src, dst, rel, record, counters, out_root):
 
 
 def copy_tree(src_root, dst_root, rel_root, record, counters, out_root):
-    for base, dirs, files in os.walk(src_root):
+    def note_unlistable(_err):  # a directory that cannot be listed is counted, not silently skipped
+        counters["unreadable"] += 1
+
+    for base, dirs, files in os.walk(src_root, onerror=note_unlistable):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for f in sorted(files):
             src = os.path.join(base, f)
@@ -207,11 +220,13 @@ def pack(out, pack_dir, max_bytes):
     """One tar.gz per part, measured after compression; a single file larger than max_bytes gets its own part."""
     os.makedirs(pack_dir, exist_ok=True)
     parts = []
+    if not os.path.isdir(out):  # nothing was copied: zero parts, not an error
+        return parts
     for loc in sorted(d for d in os.listdir(out) if os.path.isdir(os.path.join(out, d))):
         root = os.path.join(out, loc)
         files = sorted(os.path.join(b, f) for b, _, fs in os.walk(root) for f in fs)
         if files:
-            stem = loc.replace(" ", "_").replace("/", "_")
+            stem = archive_stem(loc)
             _emit(files, out, pack_dir, stem, {"n": 0}, max_bytes, parts)
     return parts
 

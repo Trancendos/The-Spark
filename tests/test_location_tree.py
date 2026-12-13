@@ -142,3 +142,36 @@ def test_parts_are_split_by_real_compressed_size(tmp_path):
     assert len(parts) >= 2 and all(p["bytes"] <= 700_000 for p in parts)
     assert sum(p["files"] for p in parts) == 4
     assert not [n for n in os.listdir(tmp_path / "parts") if n.endswith(".tmp")]
+
+
+def test_locations_that_clean_to_one_folder_or_archive_name_are_rejected(tmp_path):
+    for rows in ("| 1 | A:B | PID-AAA | S |\n| 2 | A?B | PID-BBB | S |\n",
+                 "| 1 | The Cryptex | PID-AAA | S |\n| 2 | The_Cryptex | PID-BBB | S |\n",
+                 "| 1 | Unassigned | PID-AAA | S |\n"):
+        cat = tmp_path / "c.md"
+        cat.write_text("| # | Location | PID | Pillar |\n|---|---|---|---|\n" + rows)
+        try:
+            lt.load_catalogue(str(cat))
+        except ValueError:
+            continue
+        raise AssertionError("collision accepted: " + rows)
+
+
+def test_empty_build_packs_to_zero_parts_and_unlistable_dirs_are_counted(tmp_path, capsys):
+    (tmp_path / "cat.md").write_text(CAT)
+    (tmp_path / "prof").mkdir()
+    args = ["--catalogue", str(tmp_path / "cat.md"), "--profiles", str(tmp_path / "prof"),
+            "--out", str(tmp_path / "out"), "--pack", str(tmp_path / "parts")]
+    assert lt.main(args) == 0 and json.loads(capsys.readouterr().out)["parts"] == 0
+    src = tmp_path / "code" / "PID-CRX" / "r"
+    _w(str(src / "ok" / "a.py"))
+    (src / "locked").mkdir()
+    counters = {"copied": 0, "secret_like_skipped": 0, "not_regular_skipped": 0, "unreadable": 0}
+    os.chmod(src / "locked", 0)
+    try:
+        lt.copy_tree(str(src), str(tmp_path / "dst"), "A", [], counters, str(tmp_path / "dst"))
+    finally:
+        os.chmod(src / "locked", 0o700)
+    if os.geteuid() != 0:  # root can list anything, so the permission trap only bites for other users
+        assert counters["unreadable"] == 1
+    assert counters["copied"] == 1

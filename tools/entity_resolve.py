@@ -46,12 +46,19 @@ def kind_of(obs, rules, known_pids, by_id):
 def resolve(observations, frameworks, rules, registry, filled):
     known = {e["id"]: e for e in registry.get("entities", []) if e.get("type") == "location"}
     by_id = {o["id"]: o for o in observations}
-    for o in observations:  # first pass so parent lookups can see a kind
+    for o in observations:  # start from explicit labels only; parent-dependent rules settle below
         o["_kind"] = (o.get("labels") or {}).get("kind")
+    # Recompute every kind from the previous pass until nothing changes, so the result does not depend on
+    # the order the observations arrive in (a child can be seen before the parent that classifies it).
+    for _ in range(len(observations) + 1):
+        found = {o["id"]: kind_of(o, rules, set(known), by_id) for o in observations}
+        if all(o["_kind"] == found[o["id"]][0] for o in observations):
+            break
+        for o in observations:
+            o["_kind"] = found[o["id"]][0]
     ents = {}
     for o in observations:
         kind, how, ev = kind_of(o, rules, set(known), by_id)
-        o["_kind"] = kind
         ents[o["id"]] = {"id": o["id"], "name": o.get("name"), "kind": kind, "how": how, "evidence": ev,
                          "parent": o.get("parent"), "issues": []}
     for pid, e in known.items():
@@ -69,6 +76,39 @@ def resolve(observations, frameworks, rules, registry, filled):
                 out.append(eid)
         return out + ["ecosystem"]
 
+    state = {}
+
+    def section_state(eid):
+        """filled / inherited / missing for one entity; inheritance reads each ancestor's effective sections."""
+        if eid in state:
+            return state[eid]
+        state[eid] = {"filled": [], "inherited": {}, "missing": []}  # cycle guard
+        e = ents[eid]
+        obs = by_id.get(eid) or {}
+        have = set(filled.get(eid, [])) | set((obs.get("labels") or {}).get("sections", []))
+        res = {"filled": [], "inherited": {}, "missing": []}
+        anc = ancestors(eid)
+        for s in frameworks["kinds"][e["kind"]]["sections"]:
+            if s["id"] in have:
+                res["filled"].append(s["id"])
+                continue
+            src = next(((a, f) for a in anc for f in s.get("from", []) if f in effective(a)), None)
+            if src:
+                res["inherited"][s["id"]] = "%s:%s" % src
+            else:
+                res["missing"].append(s["id"])
+        state[eid] = res
+        return res
+
+    def effective(aid):
+        """Section ids an ancestor holds: supplied, labelled, or itself inherited."""
+        base = set(filled.get(aid, [])) | set(((by_id.get(aid) or {}).get("labels") or {}).get("sections", []))
+        e = ents.get(aid)
+        if e and e.get("kind") in frameworks["kinds"]:
+            r = section_state(aid)
+            base |= set(r["filled"]) | set(r["inherited"])
+        return base
+
     kids = {}
     for e in ents.values():
         if e["kind"] is None:
@@ -81,27 +121,15 @@ def resolve(observations, frameworks, rules, registry, filled):
         e["status"] = "proposed"
         need = chain.get(e["kind"])
         par = ents.get(e["parent"]) if e["parent"] else None
-        if need and e["parent"] and not (par or str(e["parent"]).startswith("pillar:")):
-            e["issues"].append("parent_missing")
-        elif need and not e["parent"]:
+        # Only Locations created from the registry may point at a synthetic "pillar:<name>" parent.
+        synthetic_ok = e["how"] == "registry" and str(e["parent"]).startswith("pillar:")
+        if need and (not e["parent"] or not (par or synthetic_ok)):
             e["issues"].append("parent_missing")
         if par and par.get("kind") in tiers and e["kind"] in tiers and tiers[e["kind"]] <= tiers[par["kind"]]:
             e["issues"].append("tier_violation")
         if par:
             kids.setdefault(par["id"], []).append(e["kind"])
-        anc = ancestors(e["id"])
-        have = set(filled.get(e["id"], [])) | set((next((o for o in observations if o["id"] == e["id"]), {}).get("labels") or {}).get("sections", []))
-        res = {"filled": [], "inherited": {}, "missing": []}
-        for s in frameworks["kinds"][e["kind"]]["sections"]:
-            if s["id"] in have:
-                res["filled"].append(s["id"])
-                continue
-            src = next(((a, f) for a in anc for f in s.get("from", []) if f in set(filled.get(a, []))), None)
-            if src:
-                res["inherited"][s["id"]] = "%s:%s" % src
-            else:
-                res["missing"].append(s["id"])
-        e["sections"] = res
+        e["sections"] = section_state(e["id"])
     for pid, ks in kids.items():
         if ents[pid].get("kind") == "ai" and (ks.count("agent") > 1 or ks.count("bot") > 3):
             ents[pid]["issues"].append("ai_roster_exceeded")
@@ -131,8 +159,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         obs = load_json(a.observations)
-        if not isinstance(obs, list) or not all(isinstance(o, dict) and "id" in o for o in obs):
-            raise ValueError("observations must be a list of objects with an id")
+        if not isinstance(obs, list) or not all(isinstance(o, dict) and isinstance(o.get("id"), str) for o in obs):
+            raise ValueError("observations must be a list of objects with a string id")
+        if not all(isinstance(o.get("labels") or {}, dict) and isinstance((o.get("labels") or {}).get("sections", []), list)
+                   for o in obs):
+            raise ValueError("observation labels must be an object (sections, when given, a list)")
         if len({o["id"] for o in obs}) != len(obs):
             raise ValueError("duplicate observation ids")
         filled = load_json(a.filled) if a.filled else {}
