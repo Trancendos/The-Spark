@@ -73,3 +73,20 @@ Rule that keeps the hierarchy intact: a document at a lower tier cannot grant it
 - Nothing was moved, renamed or deleted: the existing numbered folders in The Nexus and The Townhall still sit beside the new wrappers until you decide how to fold them in (the connector cannot move items).
 - The Drive Location tree has 36 folders against 44 Locations in the working set, so about eight Locations have no Drive folder yet; I have not yet identified which.
 - Not yet done: the numbered documentation set (01 to 11 and C4 diagrams) inside each Documentation folder, and a Sub-Location template. Each Documentation folder is about 90 folders, so about 3,000 more in total.
+
+## 8. What each folder is for (DEC-017) and answers to the open points (DEC-018)
+
+| Folder | Purpose |
+|---|---|
+| Application | The Location's core code files and functionality. |
+| Documentation | All documentation on the Location. |
+| Processing / Incoming | Files known to belong to the Location but not yet organised. |
+| Processing / Archive | Files processed, or no longer required. |
+| Sub-Locations | Apps within the app; also houses Nodes. Each Sub-Location repeats this layout. |
+
+Answers to section 6: a Shard is documented once in Infinity and referenced from each Power Up that uses it (no per-Location Shard folder); the Underverse is one folder named `Underverse` in each Prime's folder; the numbered documentation set is created only together with its content (documents and code bases), never as empty folders.
+
+Drive changes this stretch (new folders only, nothing moved, renamed or deleted): Incoming and Archive in all 35 new Processing folders (70 folders, verified one of each per Processing folder); `Underverse` in the 8 Prime folders.
+
+Consequence for next work: filing is the work. The connector can only create new files up to about 7 MB, so each filed item is an uploaded copy; large code bases go as archives. Order of filing: documents already extracted per Location, then code bases per the assignment table, into the numbered Documentation folders and Application folders as they are filled.
+
