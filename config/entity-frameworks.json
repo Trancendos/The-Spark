@@ -1,0 +1,311 @@
+{
+ "meta": {
+  "id": "CFG-ENTFW-001",
+  "version": "0.1.0",
+  "status": "DRAFT for owner review",
+  "rule": "Each kind lists the sections its framework needs. A section with a 'from' list can be filled from the nearest ancestor that has any of those sections filled, so higher levels fill in lower ones (top down). Ecosystem is the root for every kind. Kinds nest: Ecosystem > Pillar > Location > Sub-Location, and Orchestrator > Prime > AI > Agent > Bot. Location section ids reuse config/location-doc-standard.json (LDS-xx)."
+ },
+ "tier": {
+  "human": 0,
+  "orchestrator": 1,
+  "prime": 2,
+  "ai": 3,
+  "agent": 4,
+  "bot": 5
+ },
+ "chain": {
+  "pillar": "ecosystem",
+  "location": "pillar",
+  "sub_location": "location",
+  "prime": "orchestrator",
+  "ai": "prime",
+  "agent": "ai",
+  "bot": "agent"
+ },
+ "kinds": {
+  "ecosystem": {
+   "sections": [
+    {
+     "id": "ECO-ID",
+     "title": "ID scheme and versions",
+     "inheritable": true
+    },
+    {
+     "id": "ECO-LEGAL",
+     "title": "Legal, legislative and compliance",
+     "inheritable": true
+    },
+    {
+     "id": "ECO-SEC",
+     "title": "Security, CVE handling, secrets",
+     "inheritable": true
+    },
+    {
+     "id": "ECO-COST",
+     "title": "Zero-cost model and dependency tracker",
+     "inheritable": true
+    },
+    {
+     "id": "ECO-UX",
+     "title": "UX, UI, ARIA, black and white modes",
+     "inheritable": true
+    },
+    {
+     "id": "ECO-MODES",
+     "title": "Offline, Local Online and Web modes",
+     "inheritable": true
+    },
+    {
+     "id": "ECO-LOG",
+     "title": "Logging and archive-not-delete rule",
+     "inheritable": true
+    }
+   ]
+  },
+  "pillar": {
+   "sections": [
+    {
+     "id": "PIL-IDENT",
+     "title": "Pillar identity and Prime",
+     "inheritable": false
+    },
+    {
+     "id": "PIL-SCOPE",
+     "title": "Pillar scope and boundaries",
+     "inheritable": false
+    },
+    {
+     "id": "PIL-STD",
+     "title": "Pillar standards",
+     "inheritable": false
+    }
+   ]
+  },
+  "location": {
+   "sections": [
+    {
+     "id": "LDS-01",
+     "title": "Identity",
+     "inheritable": false
+    },
+    {
+     "id": "LDS-02",
+     "title": "Purpose",
+     "inheritable": false
+    },
+    {
+     "id": "LDS-03",
+     "title": "Scope and boundaries",
+     "inheritable": false
+    },
+    {
+     "id": "LDS-04",
+     "title": "Abilities (Power Ups)",
+     "inheritable": false
+    },
+    {
+     "id": "LDS-05",
+     "title": "Modes",
+     "inheritable": true,
+     "from": [
+      "ECO-MODES"
+     ]
+    },
+    {
+     "id": "LDS-06",
+     "title": "Roster",
+     "inheritable": false
+    },
+    {
+     "id": "LDS-07",
+     "title": "Interfaces",
+     "inheritable": false
+    },
+    {
+     "id": "LDS-08",
+     "title": "Data and storage",
+     "inheritable": false
+    },
+    {
+     "id": "LDS-09",
+     "title": "Zero-cost dependencies",
+     "inheritable": true,
+     "from": [
+      "ECO-COST"
+     ]
+    },
+    {
+     "id": "LDS-10",
+     "title": "Security and compliance",
+     "inheritable": true,
+     "from": [
+      "ECO-SEC",
+      "ECO-LEGAL"
+     ]
+    },
+    {
+     "id": "LDS-11",
+     "title": "Code and deployment evidence",
+     "inheritable": false
+    }
+   ]
+  },
+  "sub_location": {
+   "sections": [
+    {
+     "id": "SUB-IDENT",
+     "title": "Identity and parent Location",
+     "inheritable": false
+    },
+    {
+     "id": "SUB-PURPOSE",
+     "title": "Purpose",
+     "inheritable": false
+    },
+    {
+     "id": "SUB-IFACE",
+     "title": "Interfaces and dependencies",
+     "inheritable": false
+    },
+    {
+     "id": "SUB-DEPS",
+     "title": "Zero-cost dependencies",
+     "inheritable": true,
+     "from": [
+      "LDS-09",
+      "ECO-COST"
+     ]
+    },
+    {
+     "id": "SUB-SEC",
+     "title": "Security and compliance",
+     "inheritable": true,
+     "from": [
+      "LDS-10",
+      "ECO-SEC"
+     ]
+    },
+    {
+     "id": "SUB-EVID",
+     "title": "Code and deployment evidence",
+     "inheritable": false
+    }
+   ]
+  },
+  "orchestrator": {
+   "sections": [
+    {
+     "id": "ORC-IDENT",
+     "title": "Identity",
+     "inheritable": false
+    },
+    {
+     "id": "ORC-MANDATE",
+     "title": "Mandate and authority",
+     "inheritable": false
+    },
+    {
+     "id": "ORC-GOV",
+     "title": "Human governance link (Tier 0)",
+     "inheritable": false
+    }
+   ]
+  },
+  "prime": {
+   "sections": [
+    {
+     "id": "PRM-IDENT",
+     "title": "Identity and pillar",
+     "inheritable": false
+    },
+    {
+     "id": "PRM-MANDATE",
+     "title": "Directive",
+     "inheritable": false
+    },
+    {
+     "id": "PRM-GOV",
+     "title": "Governance link",
+     "inheritable": true,
+     "from": [
+      "ORC-GOV"
+     ]
+    }
+   ]
+  },
+  "ai": {
+   "sections": [
+    {
+     "id": "AI-IDENT",
+     "title": "Identity and Location",
+     "inheritable": false
+    },
+    {
+     "id": "AI-DIRECTIVE",
+     "title": "Primary directive (must match its Prime)",
+     "inheritable": false
+    },
+    {
+     "id": "AI-MODES",
+     "title": "Offline, Local Online and Web modes",
+     "inheritable": true,
+     "from": [
+      "ECO-MODES"
+     ]
+    },
+    {
+     "id": "AI-ROSTER",
+     "title": "1 Agent and 3 Bot types",
+     "inheritable": false
+    }
+   ]
+  },
+  "agent": {
+   "sections": [
+    {
+     "id": "AGT-IDENT",
+     "title": "Identity and managing AI",
+     "inheritable": false
+    },
+    {
+     "id": "AGT-FUNCTION",
+     "title": "Function template from the Orchestrator",
+     "inheritable": false
+    },
+    {
+     "id": "AGT-MODES",
+     "title": "Modes",
+     "inheritable": true,
+     "from": [
+      "AI-MODES",
+      "ECO-MODES"
+     ]
+    }
+   ]
+  },
+  "bot": {
+   "sections": [
+    {
+     "id": "BOT-IDENT",
+     "title": "Identity and managing Agent or AI",
+     "inheritable": false
+    },
+    {
+     "id": "BOT-FUNCTION",
+     "title": "Simple repeat function",
+     "inheritable": false
+    },
+    {
+     "id": "BOT-MODES",
+     "title": "Modes",
+     "inheritable": true,
+     "from": [
+      "AGT-MODES",
+      "AI-MODES",
+      "ECO-MODES"
+     ]
+    }
+   ]
+  }
+ }
+}
