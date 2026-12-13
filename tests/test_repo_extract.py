@@ -57,18 +57,57 @@ def test_unreadable_file_is_skipped_and_counted_not_fatal(tmp_path, monkeypatch)
     (r / "a").mkdir(parents=True)
     (r / "a" / "ok.txt").write_text("x", encoding="utf-8")
     (r / "a" / "bad.txt").write_text("y", encoding="utf-8")
-    real = m.sha256_of
+    real = m._open_source
 
     def flaky(path):
         if path.endswith("bad.txt"):
             raise PermissionError("denied")
         return real(path)
 
-    monkeypatch.setattr(m, "sha256_of", flaky)
+    monkeypatch.setattr(m, "_open_source", flaky)
     rows, skipped = m.extract(str(r), "Z", [], str(tmp_path / "out"))
     assert [x["path"] for x in rows] == ["a/ok.txt"]
     assert skipped == {"unreadable": 1}
     assert not os.path.exists(tmp_path / "out" / "UNASSIGNED" / "Z" / "a" / "bad.txt")
+
+
+def test_destination_failure_is_an_error_not_a_skip(tmp_path):
+    import json
+    r = tmp_path / "r"
+    r.mkdir()
+    (r / "f.txt").write_text("x", encoding="utf-8")
+    out = tmp_path / "o"
+    (out / "UNASSIGNED").mkdir(parents=True)
+    (out / "UNASSIGNED" / "Z").write_text("blocks the folder", encoding="utf-8")
+    mp = tmp_path / "m.json"
+    mp.write_text(json.dumps([]), encoding="utf-8")
+    assert rx.main(["--root", str(r), "--label", "Z", "--map", str(mp), "--out", str(out)]) == 2
+    assert not (out / "MANIFEST-Z.json").exists()
+
+
+def test_map_shapes_and_unsafe_names_are_rejected(tmp_path):
+    import json
+    import pytest
+    for bad in (None, [1], [{"prefix": "a", "pid": "/tmp/x"}], [{"prefix": "a", "pid": "../x"}]):
+        mp = tmp_path / "m.json"
+        mp.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(ValueError):
+            rx.load_map(str(mp))
+    root = tmp_path / "r"
+    root.mkdir()
+    mp.write_text("[]", encoding="utf-8")
+    assert rx.main(["--root", str(root), "--label", "../x", "--map", str(mp), "--out", str(tmp_path / "o")]) == 2
+
+
+def test_key_names_and_ssh_folder_are_not_copied(tmp_path):
+    r = tmp_path / "r"
+    (r / ".ssh").mkdir(parents=True)
+    (r / ".ssh" / "config").write_text("x", encoding="utf-8")
+    (r / "id_ed25519").write_text("x", encoding="utf-8")
+    (r / "ok.txt").write_text("x", encoding="utf-8")
+    rows, skipped = rx.extract(str(r), "Z", [], str(tmp_path / "o"))
+    assert [x["path"] for x in rows] == ["ok.txt"]
+    assert skipped == {"secret-like name": 1}
 
 
 def test_unreadable_root_and_unwritable_out_exit_2(tmp_path):

@@ -154,3 +154,19 @@ def test_unreadable_subdirectory_is_skipped_not_fatal(tmp_path, monkeypatch):
     rep = rf.scan(str(repo))
     assert rep["unreadable_files_skipped"] >= 1 and rep["totals_complete"] is False
     assert rep["code_lines"] == EXPECTED_PY_LINES
+
+
+def test_unreadable_extensionless_readme_marks_totals_incomplete(tmp_path, monkeypatch):
+    import tools.repo_forensics as rf
+    (tmp_path / "README").write_text("hi", encoding="utf-8")
+    real = open
+
+    def deny(path, *a, **k):
+        if str(path).endswith("README"):
+            raise PermissionError("denied")
+        return real(path, *a, **k)
+
+    monkeypatch.setattr("builtins.open", deny)
+    rep = rf.scan(str(tmp_path))
+    assert rep["readme_head"] is None
+    assert rep["unreadable_files_skipped"] >= 1 and rep["totals_complete"] is False

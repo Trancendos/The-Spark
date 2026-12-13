@@ -11,7 +11,10 @@ letters A to I. The letter-to-repository key is held by the owner and is not in 
    this repo because it names the repositories).
 3. Regular files were copied into `staging/<PID>/<letter>/<path>` with a `MANIFEST-<letter>.json`
    (path, Location, bytes, sha256). Symlinks, `.git`, `node_modules`, `.vercel`, `vendor`, files
-   over 1,000,000 bytes and secret-like names (`.env*`, keys, credentials) were skipped.
+   over 1,000,000 bytes and secret-like names were skipped. The name filter checks `.env*`, `.pem`, `.key`, `.p12`, `.pfx`,
+   `id_rsa`, `id_ed25519`, `id_ecdsa`, `id_dsa`, `credentials` and `secret*.json`, and the `.ssh` and
+   `.gnupg` folders. It looks at names only, so it is not a guarantee that no key or token is inside a
+   staged file: the staged content must be reviewed before any upload.
 4. Nothing from the staging area has been committed here or uploaded to Drive.
 
 ## Result

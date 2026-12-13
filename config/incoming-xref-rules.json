@@ -149,7 +149,7 @@
       "id": "X-041",
       "class": "REFERENCE",
       "pid": "PID-VR3",
-      "pattern": "blender|cad|cinema4d|civil3d|freecad|inventor|build123d|3d|rodin|meshy|asset-harvester|game-asset|comfyui|2dto3d|glb$",
+      "pattern": "blender|(?<![a-z])cad(?![a-z])|cinema4d|civil3d|freecad|inventor|build123d|3d|rodin|meshy|asset-harvester|game-asset|comfyui|2dto3d|glb$",
       "why": "3D, CAD and generation tooling: reference for VRAR3D."
     },
     {

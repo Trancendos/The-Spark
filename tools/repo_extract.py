@@ -19,18 +19,23 @@ import shutil
 import sys
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "venv", "target", ".next",
-             ".vercel", "vendor", ".turbo"}
-SECRET_NAME = re.compile(r"(^\.env($|\.)|\.pem$|\.key$|\.p12$|id_rsa|\.pfx$|credentials|secret.*\.json$)", re.I)
+             ".vercel", "vendor", ".turbo", ".ssh", ".gnupg"}
+SECRET_NAME = re.compile(r"(^\.env($|\.)|\.pem$|\.key$|\.p12$|id_rsa|id_ed25519|id_ecdsa|id_dsa|\.pfx$|credentials|secret.*\.json$)", re.I)
 MAX_BYTES = 1_000_000
 UNASSIGNED = "UNASSIGNED"
+SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 
 
 def load_map(path):
     with open(path, encoding="utf-8") as fh:
         rules = json.load(fh)
+    if not isinstance(rules, list):
+        raise ValueError("map must be a JSON list")
     for r in rules:
-        if not isinstance(r.get("prefix"), str) or not isinstance(r.get("pid"), str):
-            raise ValueError("each map entry needs string 'prefix' and 'pid'")
+        if not isinstance(r, dict) or not isinstance(r.get("prefix"), str) or not isinstance(r.get("pid"), str):
+            raise ValueError("each map entry must be an object with string 'prefix' and 'pid'")
+        if not SAFE_NAME.fullmatch(r["pid"]):
+            raise ValueError("unsafe pid %r" % r["pid"])
     return rules
 
 
@@ -40,6 +45,10 @@ def assign(rel, rules):
         if rel == r["prefix"] or rel.startswith(r["prefix"].rstrip("/") + "/"):
             return r["pid"]
     return UNASSIGNED
+
+
+def _open_source(path):
+    return open(path, "rb")
 
 
 def sha256_of(path):
@@ -78,15 +87,23 @@ def extract(root, label, rules, out):
                 continue
             pid = assign(rel, rules)
             dst = os.path.join(out, pid, label, rel)
+            if os.path.commonpath([os.path.realpath(out), os.path.realpath(dst)]) != os.path.realpath(out):
+                raise ValueError("destination escapes --out: %s" % rel)
             try:
-                size = os.path.getsize(src)
-                digest = sha256_of(src)
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copyfile(src, dst)
+                fsrc = _open_source(src)
             except OSError:
                 skipped["unreadable"] = skipped.get("unreadable", 0) + 1
                 continue
-            rows.append({"path": rel, "pid": pid, "bytes": size, "sha256": digest})
+            with fsrc:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)  # destination errors propagate
+                try:
+                    with open(dst, "wb") as fdst:
+                        shutil.copyfileobj(fsrc, fdst)
+                except BaseException:
+                    if os.path.exists(dst):
+                        os.unlink(dst)
+                    raise
+            rows.append({"path": rel, "pid": pid, "bytes": os.path.getsize(dst), "sha256": sha256_of(dst)})
     return rows, skipped
 
 
@@ -97,6 +114,9 @@ def main(argv=None):
     ap.add_argument("--map", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if not SAFE_NAME.fullmatch(args.label):
+        print("error: --label must be letters, digits, '-' or '_'", file=sys.stderr)
+        return 2
     root, out = os.path.realpath(args.root), os.path.realpath(args.out)
     if out == root or out.startswith(root + os.sep):
         print("error: --out must be outside --root", file=sys.stderr)

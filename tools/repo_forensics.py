@@ -108,19 +108,22 @@ def scan(root):
                 except OSError:
                     skipped += 1
     code_lines = sum(v for k, v in lines.items() if k in CODE_LANGS)
+    readme, readme_failed = readme_head(root)
+    skipped += readme_failed
     return {"files_by_language": dict(files), "lines_by_language": dict(lines), "code_lines": code_lines,
             "top_level_code_lines": dict(top.most_common(15)), **found,
             "paid_service_mentions": dict(mentions.most_common(10)), "unreadable_files_skipped": skipped,
             "oversized_files_not_counted": oversized, "symlinks_skipped": symlinks,
-            "totals_complete": not oversized and not skipped, "readme_head": readme_head(root)}
+            "totals_complete": not oversized and not skipped, "readme_head": readme}
 
 
 def readme_head(root):
-    """First 500 chars of a root-level README (any extension), or None if absent, a symlink, or unreadable."""
+    """Return (first 500 chars of a root-level README or None, count of README read failures)."""
+    failed = 0
     try:
         names = sorted(os.listdir(root))
     except OSError:
-        return None
+        return None, 1
     for n in names:
         p = os.path.join(root, n)
         if not re.fullmatch(r"readme(\.\w+)?", n, re.I) or os.path.islink(p):
@@ -128,10 +131,10 @@ def readme_head(root):
         try:
             if os.path.isfile(p):
                 with open(p, encoding="utf-8", errors="ignore") as fh:
-                    return fh.read(500)
+                    return fh.read(500), failed
         except OSError:
-            continue
-    return None
+            failed += 1
+    return None, failed
 
 
 def main(argv=None):

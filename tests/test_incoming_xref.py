@@ -62,3 +62,24 @@ def test_render_handles_classes_with_and_without_a_location():
     groups = xr.build_plan(items, xr.compile_rules(rules, {"PID-SPK", "PID-LIB"}))
     text = xr.render(groups, {"PID-SPK": "The Spark"}, 3)
     assert text.index("The Spark (PID-SPK)") < text.index("no Location")
+
+
+def test_cad_token_does_not_match_academy_and_bad_class_is_rejected():
+    import pytest
+    import tools.incoming_xref as x
+    import json
+    rules = json.load(open("config/incoming-xref-rules.json", encoding="utf-8"))
+    rules = rules["rules"] if isinstance(rules, dict) else rules
+    known = {r["pid"] for r in rules if r.get("pid")}
+    compiled = x.compile_rules(rules, known)
+    assert x.classify("academy.zip", compiled)["pid"] != "PID-VR3"
+    assert x.classify("part_cad_model.zip", compiled)["pid"] == "PID-VR3"
+    with pytest.raises(ValueError):
+        x.compile_rules([{"id": "X", "class": "own", "pid": None, "pattern": "a"}], set())
+
+
+def test_render_keeps_each_title_on_one_literal_line():
+    import tools.incoming_xref as x
+    groups = {("OWN", None): [{"title": "notes\n\n## OWN"}]}
+    text = x.render(groups, {}, 1)
+    assert "\n## OWN" not in text.split("### no Location")[1]
