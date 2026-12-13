@@ -2,7 +2,7 @@
 
 Read-only on the source: it never edits, moves or deletes anything in --root. It copies regular files
 into --out/<PID>/<label>/<relative path> and writes --out/MANIFEST-<label>.json (path, PID, bytes, sha256).
-Never copied: symlinks, .git, dependency folders, committed build output, env and key files, files over
+Never copied: symlinks, .git, dependency folders, committed build output, env (any .env*) and key files, files over
 MAX_BYTES. The map is a JSON list of {"prefix", "pid", "why"}; first matching prefix wins; files with no
 match go to PID "UNASSIGNED" so nothing is silently dropped.
 
@@ -16,11 +16,13 @@ import json
 import os
 import re
 import shutil
+import stat
 import sys
+import tempfile
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", "build", ".venv", "venv", "target", ".next",
              ".vercel", "vendor", ".turbo", ".ssh", ".gnupg"}
-SECRET_NAME = re.compile(r"(^\.env($|\.)|\.pem$|\.key$|\.p12$|id_rsa|id_ed25519|id_ecdsa|id_dsa|\.pfx$|credentials|secret.*\.json$)", re.I)
+SECRET_NAME = re.compile(r"(^\.env|\.pem$|\.key$|\.p12$|id_rsa|id_ed25519|id_ecdsa|id_dsa|\.pfx$|credentials|secret.*\.json$)", re.I)
 MAX_BYTES = 1_000_000
 UNASSIGNED = "UNASSIGNED"
 SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
@@ -59,6 +61,13 @@ def sha256_of(path):
     return h.hexdigest()
 
 
+def _is_regular(path):
+    try:
+        return stat.S_ISREG(os.lstat(path).st_mode)
+    except OSError:
+        return False
+
+
 def _size(path):
     try:
         return os.path.getsize(path)
@@ -76,6 +85,8 @@ def extract(root, label, rules, out):
             rel = os.path.relpath(src, root).replace(os.sep, "/")
             if os.path.islink(src):
                 reason = "symlink"
+            elif not _is_regular(src):
+                reason = "not a regular file"
             elif SECRET_NAME.search(n):
                 reason = "secret-like name"
             elif _size(src) > MAX_BYTES:
@@ -96,12 +107,15 @@ def extract(root, label, rules, out):
                 continue
             with fsrc:
                 os.makedirs(os.path.dirname(dst), exist_ok=True)  # destination errors propagate
+                # write to a fresh temp file, then replace: never truncates an existing inode (hardlinks)
+                fd, tmp = tempfile.mkstemp(dir=os.path.dirname(dst), prefix=".stage-", suffix=".tmp")
                 try:
-                    with open(dst, "wb") as fdst:
+                    with os.fdopen(fd, "wb") as fdst:
                         shutil.copyfileobj(fsrc, fdst)
+                    os.replace(tmp, dst)
                 except BaseException:
-                    if os.path.exists(dst):
-                        os.unlink(dst)
+                    if os.path.exists(tmp):
+                        os.unlink(tmp)
                     raise
             rows.append({"path": rel, "pid": pid, "bytes": os.path.getsize(dst), "sha256": sha256_of(dst)})
     return rows, skipped
@@ -125,8 +139,15 @@ def main(argv=None):
         rules = load_map(args.map)
         os.makedirs(out, exist_ok=True)
         rows, skipped = extract(root, args.label, rules, out)
-        with open(os.path.join(out, "MANIFEST-%s.json" % args.label), "w", encoding="utf-8") as fh:
-            json.dump({"label": args.label, "files": rows, "skipped": skipped}, fh, indent=1)
+        fd, tmp = tempfile.mkstemp(dir=out, prefix=".manifest-", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump({"label": args.label, "files": rows, "skipped": skipped}, fh, indent=1)
+            os.replace(tmp, os.path.join(out, "MANIFEST-%s.json" % args.label))
+        except BaseException:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
     except (OSError, ValueError, KeyError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2

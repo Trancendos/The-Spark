@@ -140,3 +140,41 @@ def test_failed_copy_leaves_no_partial_file_and_raises(tmp_path, monkeypatch):
     with pytest.raises(OSError):
         m.extract(str(r), "Z", [], str(out))
     assert not os.path.exists(out / "UNASSIGNED" / "Z" / "f.txt")
+
+
+def test_hardlinked_destination_never_truncates_the_source(tmp_path):
+    import os
+    repo, out = _repo(tmp_path), tmp_path / "out"
+    dst = out / "PID-NXS" / "A" / "src" / "b.ts"
+    dst.parent.mkdir(parents=True)
+    os.link(repo / "src" / "b.ts", dst)
+    rx.extract(str(repo), "A", MAP, str(out))
+    assert (repo / "src" / "b.ts").read_text(encoding="utf-8") == "b\n"
+    assert dst.read_text(encoding="utf-8") == "b\n"
+
+
+def test_fifo_is_skipped_not_opened(tmp_path):
+    import os
+    repo, out = _repo(tmp_path), tmp_path / "out"
+    os.mkfifo(repo / "events.pipe")
+    _, skipped = rx.extract(str(repo), "A", MAP, str(out))
+    assert skipped.get("not a regular file") == 1
+
+
+def test_manifest_hardlink_into_root_is_not_overwritten(tmp_path):
+    import os
+    repo, out = _repo(tmp_path), tmp_path / "out"
+    out.mkdir()
+    os.link(repo / "README.md", out / "MANIFEST-A.json")
+    map_file = tmp_path / "map.json"
+    map_file.write_text(json.dumps(MAP), encoding="utf-8")
+    assert rx.main(["--root", str(repo), "--label", "A", "--map", str(map_file), "--out", str(out)]) == 0
+    assert (repo / "README.md").read_text(encoding="utf-8") == "r\n"
+    assert json.loads((out / "MANIFEST-A.json").read_text(encoding="utf-8"))["label"] == "A"
+
+
+def test_envrc_is_treated_as_secret_like(tmp_path):
+    repo, out = _repo(tmp_path), tmp_path / "out"
+    (repo / ".envrc").write_text("export X=1\n", encoding="utf-8")
+    _, skipped = rx.extract(str(repo), "A", MAP, str(out))
+    assert skipped.get("secret-like name") == 2
