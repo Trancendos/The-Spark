@@ -182,23 +182,25 @@ def _write_archive(files, out, pack_dir, final):
 
 
 def _emit(files, out, pack_dir, stem, state, max_bytes, parts):
-    """Archive files; if the finished archive is over max_bytes and holds more than one file, split it in half."""
-    tmp, size = _write_archive(files, out, pack_dir, None)
-    if size > max_bytes and len(files) > 1:
-        os.unlink(tmp)
-        mid = len(files) // 2
-        _emit(files[:mid], out, pack_dir, stem, state, max_bytes, parts)
-        _emit(files[mid:], out, pack_dir, stem, state, max_bytes, parts)
-        return
-    state["n"] += 1
-    final = os.path.join(pack_dir, "%s_part%02d.tar.gz" % (stem, state["n"]))
-    try:
-        os.replace(tmp, final)
-    except OSError:
-        if os.path.exists(tmp):
+    """Archive files; while a finished archive is over max_bytes and holds more than one file, split it in half."""
+    todo = [files]
+    while todo:
+        batch = todo.pop(0)
+        tmp, size = _write_archive(batch, out, pack_dir, None)
+        if size > max_bytes and len(batch) > 1:
             os.unlink(tmp)
-        raise
-    parts.append({"location": stem, "part": os.path.basename(final), "bytes": size, "files": len(files)})
+            mid = len(batch) // 2
+            todo[0:0] = [batch[:mid], batch[mid:]]
+            continue
+        state["n"] += 1
+        final = os.path.join(pack_dir, "%s_part%02d.tar.gz" % (stem, state["n"]))
+        try:
+            os.replace(tmp, final)
+        except OSError:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
+        parts.append({"location": stem, "part": os.path.basename(final), "bytes": size, "files": len(batch)})
 
 
 def pack(out, pack_dir, max_bytes):
