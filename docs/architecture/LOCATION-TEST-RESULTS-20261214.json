@@ -1,0 +1,404 @@
+{
+ "tests/test_academy_badges.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_action_backlog.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_all_workers_health.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_api.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_backup_path_containment.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_backup_service.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_basement.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_basement_promote_route.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_chaos.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_ci_job_dependencies.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_ci_register.py": {
+  "rc": 1,
+  "missing_module": []
+ },
+ "tests/test_cir.py": {
+  "rc": 1,
+  "missing_module": [
+   "bcrypt"
+  ]
+ },
+ "tests/test_cmdb.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_cmdb_health_sync.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_cmdb_identity.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_compatibility.py": {
+  "rc": 1,
+  "missing_module": []
+ },
+ "tests/test_compliance.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_creative_route_deployment.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_creative_routing.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_cryptex.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_cryptex_auth.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_dependencies.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_devocity.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_devocity_auth.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_dvms_dependency_graph.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_dvms_dispatch.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_estate_lint.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_flow_wiring.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_full_suite.py": {
+  "rc": 5,
+  "missing_module": []
+ },
+ "tests/test_gbrain_pipeline.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_gbrain_tools.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_health.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_health_metadata.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_ice_box.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_id_registry_alignment.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_imaginarium_fanout.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_imind.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_import_time_filesystem.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_lab_languages.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_library.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_library_pipeline.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_library_references.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_live_deploy_contract.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_main_enhanced_initialize.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_main_enhanced_think.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_master_unified.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_mcp_payload_scanner.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_mcp_rpc_injection_guard.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_nexus_hub.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_otel_lockstep.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_p0_health_syntax.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_p0_metrics_mount.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_penetration.py": {
+  "rc": 1,
+  "missing_module": []
+ },
+ "tests/test_personality.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_personality_lnn.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_personality_role_resolution.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_phase4_ml_mcp_workflow.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_phase5_agent_orchestration.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_platform_routes.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_production_readiness_stack.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_relations_personality.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_resonate_escalation.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_safeguarding.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_sec020_premise_checker.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_sec021_premise_checker.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_section7.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_security_remediation.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_shared_client_ip.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_shared_resource_routers_auth.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_smoke.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_snn_qat.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_solution_packs.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_spark_grid_integration.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_spawner_output_containment.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_surface_owner.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_tateking_media_containment.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_thinktank_routes.py": {
+  "rc": 2,
+  "missing_module": [
+   "torch"
+  ]
+ },
+ "tests/test_three_bridges.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_townhall.py": {
+  "rc": 1,
+  "missing_module": [
+   "bcrypt"
+  ]
+ },
+ "tests/test_townhall_itsm.py": {
+  "rc": 1,
+  "missing_module": [
+   "bcrypt"
+  ]
+ },
+ "tests/test_townhall_plm.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_townhall_routing.py": {
+  "rc": 1,
+  "missing_module": [
+   "bcrypt"
+  ]
+ },
+ "tests/test_tranc3_ml.py": {
+  "rc": 5,
+  "missing_module": []
+ },
+ "tests/test_tranquility_taimra_auth.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_turingshub_routes.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_uat.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_validation.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_vrar3d_viewer.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_vulnerability_census_history.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_warp_radio.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_worker_bridges.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_worker_mesh_integration.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_workers_p0.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_workers_p1.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_workers_p2.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_workers_p3.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_workers_p5.py": {
+  "rc": 0,
+  "missing_module": []
+ },
+ "tests/test_zero_trust_mfa_header.py": {
+  "rc": 0,
+  "missing_module": []
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "meta": {"id": "CFG-ROUTES-001", "version": "0.1.0", "status": "DRAFT",
+           "source": "DEC-019 (owner direction 2026-12-14)",
+           "about": "Where each class of item is filed. tools/route_plan.py reads this and proposes; it never moves anything."},
+  "routes": {
+    "documentation": {"to": "the item's own Location", "needs": ["location"],
+                      "note": "Documentation goes to the Location it describes. No location label means it is not routed."},
+    "general_unorganised": {"to": "PID-DOC", "needs": [],
+                            "note": "Files that are not yet organised are held in DocUtari, which also unpacks received archives."},
+    "archive_to_unpack": {"to": "PID-DOC", "needs": [],
+                          "note": "Archives are unpacked by DocUtari; the unpacked parts are then routed again item by item."},
+    "artifact": {"to": "PID-ART", "needs": [],
+                 "note": "Completed code segments are kept in The Artifactory."},
+    "project_pack": {"to": "PID-WRK", "needs": ["project_id", "signoff"],
+                     "note": "A customer project is assembled at completion into one pack (code, documentation, sign-off) and held by The Workshop, which can send it to and receive it from GitHub, GitLab, Bitbucket or any other git remote so the customer can move to another source. Held until signed off."}
+  },
+  "export_targets": ["github", "gitlab", "bitbucket", "forgejo", "any-git-remote"],
+  "export_note": "Plain git remotes pushed from The Workshop; no CI/CD pipeline or hosted workflow service is used."
+}

@@ -1,0 +1,11 @@
+{
+ "meta": {"id": "CFG-ENTDISC-001", "version": "0.1.0", "status": "DRAFT for owner review",
+  "rule": "Ordered. An explicit label kind wins. Otherwise the first matching rule. Otherwise the observation stays unclassified; nothing is guessed. Patterns match the service name, case-insensitive."},
+ "rules": [
+  {"kind": "sub_location", "when": "has_location_parent", "evidence": "runs inside a known Location"},
+  {"kind": "bot", "name": "(^|[-_.])(bot|worker|cron|sweeper)([-_.]|$)", "evidence": "name says bot or worker"},
+  {"kind": "agent", "name": "(^|[-_.])agent([-_.]|$)", "evidence": "name says agent"},
+  {"kind": "ai", "name": "(^|[-_.])ai([-_.]|$)", "evidence": "name says ai"},
+  {"kind": "location", "label_pid": true, "evidence": "carries a catalogue PID"}
+ ]
+}
