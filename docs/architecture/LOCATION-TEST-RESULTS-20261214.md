@@ -55,3 +55,11 @@ Result: **88 of 98 files pass.** Locations with every referenced file passing: 3
 Files not passing: test_ci_register.py (rc 1), test_cir.py (rc 1, missing bcrypt), test_compatibility.py (rc 1), test_full_suite.py (rc 5), test_penetration.py (rc 1), test_thinktank_routes.py (rc 2, missing torch), test_townhall.py (rc 1, missing bcrypt), test_townhall_itsm.py (rc 1, missing bcrypt), test_townhall_routing.py (rc 1, missing bcrypt), test_tranc3_ml.py (rc 5).
 
 Causes seen: `bcrypt` and `torch` not installed in the sandbox (environment); `rc 5` means pytest collected no tests. The `rc 1` files fail on assertions or runtime errors and need reading before anyone can say whether the code or the sandbox is at fault. That is the next task, not a conclusion.
+
+## Why the three files that fail on assertions fail (read 2026-12-14)
+
+| File | Cause | Code fault or sandbox |
+|---|---|---|
+| `test_ci_register.py` | Git submodules `compliance/magna-carta` and `workers/cranbania` are declared but not checked out in the shallow clone. The register code refuses to run on a partial tree. | Sandbox. Needs `git submodule update --init --recursive`. |
+| `test_compatibility.py` | `NodeType.SPARK_TOOL` is in the enum but not in the node registry. | **Real fault** (Issue ISS-TWH-001 proposed). |
+| `test_penetration.py` | A failed workflow leaves `ExecutionState.error` as `None` where the test (and the security log) expects a string. | **Real fault** (Issue ISS-SEC-001 proposed). |

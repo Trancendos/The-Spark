@@ -149,3 +149,4 @@
 
 - step 2 and 4 of DEC-023: transfer of one repo into Infinity-Trancendos was refused by the proxy (not retried another way); move list written. Step 4 gap analysis for The Artifactory, Fabulousa, The Ice Box and The Warp Tunnel written from a read-only Tranc3 clone; Ice Box tests ran: 38 passed. See LOCATION-GAP-ANALYSIS-LOW4-001.md.
 - step 4 test run (DEC-023): 98 Tranc3 test files referenced by Locations run on their own in a free sandbox: 88 pass, 10 do not (3 need bcrypt/torch, 2 collect nothing, 5 fail and need reading). Results in LOCATION-TEST-RESULTS-20261214.md/.json. AI calls on Warp Tunnel entry point, scan-code ownership and Drive duplicates recorded in LOCATION-GAP-ANALYSIS-LOW4-001.md section 5 as reversible proposals.
+- step 7 draft (DEC-023): BACKLOG-LOW4-001.md written with 4 epics, 18 stories and 3 issues from the first test run (2 real code faults, 1 sandbox). Awaiting Tristuran review and Cornelius sign-off; I cannot sign for either.
