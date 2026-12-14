@@ -153,3 +153,5 @@
 - step 5 and 6 draft (DEC-023): TEMPLATE-SOURCES-001.md lists candidate template, UI and standards sources from a web search with licences marked unverified, excludes CI/CD-heavy templates and an archived library, and gives a go/no-go lean per option for the owner.
 - step 8 (DEC-023): REVIEW-PACK-001.md prepared for Tristuran and Cornelius MacIntyre with a blank sign-off record. No approval recorded; the AI cannot sign for them.
 - step 7 for the remaining 39 Locations (DEC-023): tools/location_backlog.py (TOOL-LOCBACK-001, 4 tests, I/O covered) generated BACKLOG-ALL-001.md: 60 draft stories from five fixed rules; drafts only, need Prime or owner refinement.
+
+- decision DEC-024 (owner, 2026-12-14): 'Ok sure go ahead' read as acceptance of the template go/no-go leans and an end to unguarded log snippets; not read as Tristuran review, Cornelius sign-off or permission to build. tools/log_entry.py (TOOL-LOGENTRY-001, 4 tests, I/O covered) now writes log entries.
