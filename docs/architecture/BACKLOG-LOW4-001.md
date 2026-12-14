@@ -50,3 +50,4 @@ Zero-cost rules apply: no GitHub Actions or workflows, no Cloudflare Workers, fr
 
 ## Approval route (step 8)
 1. Draft here (done). 2. Tristuran reviews alignment (Town Hall, governance and compliance). 3. Cornelius MacIntyre signs. 4. Build per story. 5. Gate review board assesses. Feedback becomes requests or incidents, then new stories; a mistake triggers a lessons-learned review.
+| ST-WTP-005 (closed by DEC-026) | Closed, not applicable: the Warp Tunnel does not manage quarantine release; the Ice Box sandbox is quashed when the entity is finished, and Cryptex confirmation goes to Neonach. Original text above is kept for the record. | closed | 0.2 |

@@ -171,3 +171,5 @@
 - 2026-12-14: Recorded the Warp Tunnel duplicate-scan release fault (reviewer finding, unconfirmed) under ST-WTP-005.
 
 - ISS-CI-002 (CONFIRMED pre-existing): Tranc3 Pytest fails on main (996c8a2) and on PRs 1541-1544 with the single test tests/test_ci_register.py::test_generated_output_is_current[scripts/build_container_sboms.py] (stale generated output). Not caused by the new test files; no Tranc3 code changed. Needs owner/maintainer regeneration of the SBOM output.
+
+- DEC-026 recorded: Warp Tunnel hands off to Ice Box and never touches quarantine again; sandbox quashed when entity finished; Cryptex confirms to Neonach; Tranc3 being retired by the owner so Tranc3 work is parked. ST-WTP-005 closed as not applicable (text kept). No Tranc3 PRs closed or changed.
