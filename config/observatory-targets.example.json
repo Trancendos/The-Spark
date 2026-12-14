@@ -1,0 +1,10 @@
+{
+  "meta": {"id": "CFG-OBSTARGETS-EXAMPLE", "about": "Example only. Copy to a private file, list the real hosts of the whole ecosystem, and keep that copy out of this public repository. The addresses below are reserved documentation addresses (RFC 5737) and are never real."},
+  "authorised": {"hosts": ["observatory.example.invalid"], "cidrs": ["192.0.2.0/24"]},
+  "targets": [
+    {"id": "app-example", "name": "Example application", "host": "192.0.2.10", "ports": [80, 443],
+     "labels": {"pid": "PID-OBS"}, "parent": "PID-OBS", "depends_on": []}
+  ],
+  "sweeps": [{"cidr": "192.0.2.0/28", "ports": [22, 80, 443]}],
+  "expected": ["app-example"]
+}

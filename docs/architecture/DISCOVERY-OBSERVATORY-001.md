@@ -105,3 +105,30 @@ that folder through an interface. Not built yet: the Service Management Platform
 between packs for `depends_on` relationships.
 
 Further questions: which Location hosts the Knowledge Base display (my suggestion: The Library, Knowledge pillar, with the Observatory as producer)? Should each pack also be filed into that Location's numbered Documentation folder in Drive?
+
+## 10. Owner answers (DEC-019), the collector and the filing routes
+
+Owner direction of 2026-12-14: The Observatory hosts discovery with the collectors as its Bots; The Library hosts the Knowledge Base display with the Observatory as producer; the collectors cover the whole ecosystem, not one domain or Location.
+
+**Collector (`tools/observatory_collect.py`, TOOL-COLLECT-001).** Plain TCP connects from the standard library, no banner grabbing, no third-party scanner (so no licence question, unlike nmap or masscan). It reads a private targets file (copy `config/observatory-targets.example.json`; the real list of hosts stays out of this public repository) with three parts:
+- `authorised`: the hosts and ranges the owner has approved. Anything outside is refused and reported, never probed. For the whole ecosystem the owner lists every domain and range here once.
+- `targets`: declared services, each with an id, host, ports, and the labels the resolver uses (`pid`, `kind`, `sections`), parent and `depends_on`.
+- `sweeps`: authorised ranges swept for hosts nobody declared. Hosts found this way become `net:<address>` observations with no labels, so the resolver leaves them unclassified rather than guessing. A probe cap (`--max-probes`) stops a bad file from hammering a network.
+
+**Why the coverage report matters.** Earlier AI scans overstated what they covered, so the report is part of the result and not an extra. Each run states: targets declared, seen, not seen, refused as unauthorised, unresolved names, expected targets that were not seen, probes planned against probes done, and whether the numbers reconcile. `complete` means only that every planned probe got an answer. It does not mean the estate is mapped. Fixed wording lists what the tool cannot see: anything not declared or swept, services hidden by firewalls or by where the probe runs from, and protocol labels that are guesses from the port number. Nothing is written unless the whole run finished. A baseline file adds appeared and disappeared ids, which is the start of drift detection.
+
+**Not yet verified.** The collector and its tests ran only against local loopback listeners in this session. It has not been run against the owner's real estate, which is only reachable from the owner's own network. The first real run should be read alongside a hand-made list of things known to exist.
+
+**Filing routes (`tools/route_plan.py`, `config/filing-routes.json`).** The plan below only proposes destinations; nothing is moved. An item with no class, or documentation with no Location, is listed as unrouted with the reason.
+
+| Class | Goes to |
+|---|---|
+| Documentation | the Location it describes |
+| General files, not yet organised | DocUtari (PID-DOC) |
+| Archives received | DocUtari unpacks them (the owner's working guess); parts are then routed again one by one |
+| Artifacts (completed code segments) | The Artifactory (PID-ART) |
+| Customer project pack (code, documentation, sign-off) | The Workshop (PID-WRK), held until signed off; it can send to and receive from GitHub, GitLab, Bitbucket and other git remotes |
+
+Remote transfers are plain git remotes pushed from The Workshop. No hosted pipeline or workflow service is used.
+
+**Still open:** who approves newly found items (the Prime of the Pillar, or the owner), and whether Sub-Location also covers network Nodes.
