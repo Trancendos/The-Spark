@@ -169,3 +169,5 @@
 - 2026-12-14: Confirmed Service Topology and Production merge gate also fail on Tranc3 main (base 996c8a2); Ruff Lint passes there. Not caused by PRs 1541-1544. ISS-CI-001 updated.
 
 - 2026-12-14: Recorded the Warp Tunnel duplicate-scan release fault (reviewer finding, unconfirmed) under ST-WTP-005.
+
+- ISS-CI-002 (CONFIRMED pre-existing): Tranc3 Pytest fails on main (996c8a2) and on PRs 1541-1544 with the single test tests/test_ci_register.py::test_generated_output_is_current[scripts/build_container_sboms.py] (stale generated output). Not caused by the new test files; no Tranc3 code changed. Needs owner/maintainer regeneration of the SBOM output.
