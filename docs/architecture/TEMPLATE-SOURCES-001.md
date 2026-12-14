@@ -36,3 +36,15 @@ Excluded on sight: the 10up component library (archived, no longer maintained as
 1. Read each LICENSE file (this needs the repositories attached to the session), record the result and one backup per item in `config/dependency-tracker.json`.
 2. Owner gives go or no-go per row of section 2.
 3. Approved items feed the stories already drafted in `BACKLOG-LOW4-001.md`.
+
+## 4. Licence files read on 2026-12-14 (verified from the files, not from search results)
+
+| Item | File read | Result |
+|---|---|---|
+| Radix Primitives | `radix-ui/primitives` LICENSE | MIT. Holder named in the file: "Copyright (c) 2022 WorkOS". |
+| MADR (ADR format) | `adr/madr` LICENSE | `MIT OR CC0-1.0` (dual; file holds only the expression). |
+| React Aria / React Spectrum | `adobe/react-spectrum` LICENSE | Apache-2.0, "Copyright 2019 Adobe". |
+| C4 model site content | c4model.com homepage statement | CC BY 4.0 ("licensed under a Creative Commons Attribution 4.0 International License"). Attribution is required when reused. |
+| Ariakit | `ariakit/ariakit` LICENSE at `main` | **Not verified**: the URL returned 404. The earlier MIT claim stays unverified until the real file is found. |
+
+Still to do: a backup alternative per item in `config/dependency-tracker.json`, and a read of the Ariakit licence at its real path. arc42 stays CC BY-SA 4.0 (from arc42.org).

@@ -7,9 +7,9 @@ Zero-cost rules apply: no GitHub Actions or workflows, no Cloudflare Workers, fr
 ## EP-ART-001 The Artifactory (PID-ART) - reach tested and deployed
 | Story | Description | Done when | Version |
 |---|---|---|---|
-| ST-ART-001 | Own tests for `/health` and `/artifactory/status`. | Tests pass locally; recorded. | 0.1 |
-| ST-ART-002 | Tests for repository list, create, tags and search, with storage behaviour written down. | Tests pass; storage design noted in the Location docs. | 0.1 |
-| ST-ART-003 | Tests for `/artifactory/pull` including failure paths (network down, bad name). | Tests pass without network. | 0.1 |
+| ST-ART-001 (built: Tranc3 PR 1541, 13 tests pass) | Own tests for `/health` and `/artifactory/status`. | Tests pass locally; recorded. | 0.1 |
+| ST-ART-002 (built: Tranc3 PR 1541, 13 tests pass) | Tests for repository list, create, tags and search, with storage behaviour written down. | Tests pass; storage design noted in the Location docs. | 0.1 |
+| ST-ART-003 (built: Tranc3 PR 1541, 13 tests pass) | Tests for `/artifactory/pull` including failure paths (network down, bad name). | Tests pass without network. | 0.1 |
 | ST-ART-004 | Add the service to the production compose file. | Service defined; "deployed" stage moves to 0.5. | 0.1 |
 | ST-ART-005 | Decide how the shared `Dimensionals` auth is provided (move with it or package). | Decision recorded; import works from a clean install. | 0.1 |
 

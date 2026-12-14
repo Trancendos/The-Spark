@@ -33,7 +33,7 @@ Version 0.1.0, 2026-12-14. Scope: the nine-step per-Location process, applied fi
 |---|---|---|---|---|
 | Governance review | Tristuran | _not yet recorded_ | | |
 | Architecture sign-off | Cornelius MacIntyre | _not yet recorded_ | | |
-| Human governance (Tier 0) | Owner | _not yet recorded_ | | |
+| Human governance (Tier 0) | Owner | Approve (DEC-025: "yea to all of it") | 2026-12-14 | Recorded by the AI from the owner's message; Tristuran and Cornelius rows stay blank. |
 
 The AI has not signed, and cannot sign, for any of these roles.
 

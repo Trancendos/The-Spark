@@ -155,3 +155,7 @@
 - step 7 for the remaining 39 Locations (DEC-023): tools/location_backlog.py (TOOL-LOCBACK-001, 4 tests, I/O covered) generated BACKLOG-ALL-001.md: 60 draft stories from five fixed rules; drafts only, need Prime or owner refinement.
 
 - decision DEC-024 (owner, 2026-12-14): 'Ok sure go ahead' read as acceptance of the template go/no-go leans and an end to unguarded log snippets; not read as Tristuran review, Cornelius sign-off or permission to build. tools/log_entry.py (TOOL-LOGENTRY-001, 4 tests, I/O covered) now writes log entries.
+
+- licence files read 2026-12-14: Radix MIT, MADR MIT OR CC0-1.0, React Aria Apache-2.0, C4 site CC BY 4.0; Ariakit LICENSE URL returned 404 so it stays unverified. Added as section 4 of TEMPLATE-SOURCES-001.md.
+
+- step 9 started for The Artifactory (DEC-025): Tranc3 branch ccr/artifactory-own-tests, PR 1541 adds tests/test_artifactory_service.py (13 tests, pass locally, no worker code changed). Stories ST-ART-001..003 marked built in BACKLOG-LOW4-001.md; ST-ART-004 and 005 open. Sign-off rows for Tristuran and Cornelius still blank.
