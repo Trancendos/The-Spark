@@ -163,3 +163,5 @@
 - step 9 for Fabulousa (DEC-025): Tranc3 branch ccr/fabulousa-own-tests, PR 1542 adds tests/test_fabulousa_service.py (11 tests, pass locally, no worker code changed). Correction to the earlier gap analysis: Penpot is the primary backend and Figma only an optional fallback, so the FIGMA_TOKEN dependency was overstated; reads already degrade gracefully. Gap analysis and backlog corrected.
 
 - step 9 for The Warp Tunnel (DEC-025): Tranc3 branch ccr/warp-tunnel-own-tests, PR 1543 adds tests/test_warp_tunnel_service.py (18 tests, pass locally, temp SQLite and quarantine folder, no worker code changed). Observation raised as ST-WTP-005: quarantine release deletes the file rather than moving it back; owner decision. ST-WTP-002 and 003 marked built.
+
+- 2026-12-14: Fixed Ruff lint and format failures on Tranc3 PRs 1541-1543 (pushed, tests pass: 13, 11, 18); opened PR 1544 (Ice Box route tests, 14 new, 52 pass with the original 38); recorded lesson L-012, issues ISS-ART-001 and ISS-CI-001, and FEDERATED-LEARNING-001 (proposal).

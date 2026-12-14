@@ -34,6 +34,9 @@
      "guard": "tools/scan_ledger.py", "status": "partial", "next": "The ledger records the age of each run; scheduling cadence per asset class is still to be set by the owner."},
     {"id": "L-011", "origin": "internal", "source": "2026-12-14 TheStudio review", "class": "category_error",
      "what": "The AI read the owner's own hand-made change as damage, because it compared against its own earlier layout and not against the owner's latest edit. Drive modification times after the AI's last write were the evidence and were not checked.",
-     "guard": "docs/architecture/OWNER-DECISIONS.md", "status": "partial", "next": "Before calling a folder wrong, compare its modified time with the last AI write; treat owner edits made after it as the intended layout and record them as a decision."}
+     "guard": "docs/architecture/OWNER-DECISIONS.md", "status": "partial", "next": "Before calling a folder wrong, compare its modified time with the last AI write; treat owner edits made after it as the intended layout and record them as a decision."},
+    {"id": "L-012", "origin": "internal", "source": "2026-12-14 Tranc3 PRs 1541-1543", "class": "skipped_check",
+     "what": "Three test-only PRs were pushed after the tests passed but before the target repository's own lint and format commands were run. All three failed Ruff in that repository (two unused imports, and formatting in each file). Reviewer bots also found weak assertions (status in (401, 403)) and a log-sanitisation test that never read the log.",
+     "guard": "docs/architecture/LOCATION-DELIVERY-PLAN-001.md", "status": "partial", "next": "Before pushing to any Location repository: run that repository's own ruff check and ruff format --check on the changed files, assert exact status codes, and make a test read the thing it claims to verify. Fixed in the same PRs; the pre-push command list is to be added to the delivery plan."}
   ]
 }

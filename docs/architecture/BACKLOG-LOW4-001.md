@@ -25,9 +25,9 @@ Zero-cost rules apply: no GitHub Actions or workflows, no Cloudflare Workers, fr
 ## EP-ICB-001 The Ice Box (PID-ICB) - own its security code and deploy
 | Story | Description | Done when | Version |
 |---|---|---|---|
-| ST-ICB-001 | Keep the 38 passing tests as the baseline; add them to the scan ledger. | Ledger shows 38 passes with date and commit. | 0.1 |
-| ST-ICB-002 | Define the public scan interface between Ice Box and Warp Tunnel and test it. | Interface tests pass; no other cross-imports. | 0.1 |
-| ST-ICB-003 | Tests for quarantine release and stats edge cases. | Tests pass. | 0.1 |
+| ST-ICB-001 | Keep the 38 passing tests as the baseline; add them to the scan ledger. | Ledger shows 38 passes with date and commit. | 0.2 (baseline of 38 recorded in the log; the scan ledger does not fit test runs) |
+| ST-ICB-002 | Define the public scan interface between Ice Box and Warp Tunnel and test it. | Interface tests pass; no other cross-imports. | 0.2 built for the worker routes (Tranc3 PR 1544); the Warp Tunnel interface test is still open |
+| ST-ICB-003 | Tests for quarantine release and stats edge cases. | Tests pass. | 0.2 built (Tranc3 PR 1544, 14 route tests; 52 pass with the original 38) |
 | ST-ICB-004 | Add to the production compose file. | Service defined. | 0.1 |
 
 ## EP-WTP-001 The Warp Tunnel (PID-WTP) - one entry point, tested, deployed
@@ -44,6 +44,8 @@ Zero-cost rules apply: no GitHub Actions or workflows, no Cloudflare Workers, fr
 |---|---|---|---|
 | ISS-TWH-001 | The Town Hall / node registry | `NodeType.SPARK_TOOL` is in the enum but missing from the node registry; `test_compatibility.py` fails. | EP-TWH-001 (to be written) |
 | ISS-SEC-001 | Security logging | A failed workflow leaves `ExecutionState.error` as `None`; `test_penetration.py` fails. | EP-SEC-001 (to be written) |
+| ISS-ART-001 | Artifactory | `_validate_gitea_path` uses `startswith`, so a path such as `/api/v1/packages-extra` passes an allow-list entry for `/api/v1/packages`. Found by a reviewer bot; I have not yet confirmed it against the allow-list entries. Fix belongs in the worker, with a segment-boundary check and a test. | Worker change, owner to approve |
+| ISS-CI-001 | Tranc3 CI (outside our control) | On PRs 1541-1543: Ruff Lint failed because of my test files (fixed and pushed). "Production merge gate" fails at pip install: `requirements-security.txt` conflicts with `filelock==4.2.1`, which is not touched by these PRs. "Service Topology" also failed; its log tail showed only checkout cleanup, so the cause is not yet known. | Open, not caused by the test files as far as I can tell |
 | ISS-ENV-001 | Test environment | Submodules not checked out in the shallow clone; `test_ci_register.py` cannot run. | Runner setup |
 
 ## Approval route (step 8)
