@@ -31,6 +31,9 @@
      "guard": "tools/scan_ledger.py", "status": "guarded", "next": "Score each run against a hand-verified ground-truth file (exists / absent), kept separate from the scan."},
     {"id": "L-010", "origin": "external", "source": "https://www.helpnetsecurity.com/?p=330872", "class": "stale_inventory",
      "what": "Weekly or monthly scans leave windows where the inventory is already out of date.",
-     "guard": "tools/scan_ledger.py", "status": "partial", "next": "The ledger records the age of each run; scheduling cadence per asset class is still to be set by the owner."}
+     "guard": "tools/scan_ledger.py", "status": "partial", "next": "The ledger records the age of each run; scheduling cadence per asset class is still to be set by the owner."},
+    {"id": "L-011", "origin": "internal", "source": "2026-12-14 TheStudio review", "class": "category_error",
+     "what": "The AI read the owner's own hand-made change as damage, because it compared against its own earlier layout and not against the owner's latest edit. Drive modification times after the AI's last write were the evidence and were not checked.",
+     "guard": "docs/architecture/OWNER-DECISIONS.md", "status": "partial", "next": "Before calling a folder wrong, compare its modified time with the last AI write; treat owner edits made after it as the intended layout and record them as a decision."}
   ]
 }
