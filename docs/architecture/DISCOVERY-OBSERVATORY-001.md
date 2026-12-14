@@ -132,3 +132,20 @@ Owner direction of 2026-12-14: The Observatory hosts discovery with the collecto
 Remote transfers are plain git remotes pushed from The Workshop. No hosted pipeline or workflow service is used.
 
 **Still open:** who approves newly found items (the Prime of the Pillar, or the owner), and whether Sub-Location also covers network Nodes.
+
+## 11. Learning from scan errors (DEC-020)
+
+Owner direction: where scans are unreliable, study them, gather more context and logs, learn from internal and external sources, raise accuracy and become predictive.
+
+**What went wrong before (internal, from our own log).** Six failures are recorded in `config/scan-lessons.json`: a name match that counted a Location against the wrong folder (26 reported, 25 true), a partial read quoted as a whole, docs and config counted as code, one unreadable file aborting a scan, a checker that missed a network call, and two names that cleaned to the same folder and overwrote each other. Five have a guard (tests or built-in reporting); the name-matching guard is only partial.
+
+**What others report (external; vendor documentation, so hints to test, not facts).** Firewalls, intrusion prevention and rate limits hide hosts and ports; some firewalls answer probes so that things that do not exist look alive; an inventory built from the scanner's own results looks nearly complete by construction, so coverage has to be judged against a separately made list; and infrequent scans leave stale inventory. Two of these are not yet fully guarded: the **false-alive** case (a bare TCP connect cannot tell a real service from a firewall that accepts connections, registered as open lesson L-008) and the single-vantage limit (partial).
+
+**The ledger (`tools/scan_ledger.py`).**
+- `record` appends one line per run to `logs/scan-ledger.jsonl` (append-only; recording the same run twice is a no-op). With a ground-truth file written by a person, it scores the run: recall against what is known to exist, what was missed, anything seen that is known not to exist, and extras that cannot be judged.
+- `report` gives, per target over the last N runs: how often it was seen, how often its state flipped, and a smoothed chance of being missed next time. A target with fewer than 3 observations is not rated. A damaged ledger line is counted and reported, never dropped quietly.
+- `check-lessons` fails if any lesson claims a guard that does not exist.
+
+**What "predictive" means here, honestly.** These are frequency counts over recorded runs. They can flag a target that keeps flapping before it silently drops out of a map, and show a falling recall trend. They are not a forecasting model and say nothing until several runs exist. Staying ahead on threats comes from the existing dependency tracker (OSV and CISA KEV feeds); wiring those into the lessons register is a later step.
+
+**Next, in order of value:** (1) the owner writes a first ground-truth list of things known to exist and known not to exist; (2) run the collector from a second vantage point and compare; (3) close L-008 with an optional protocol check for connects that should be a known service.
