@@ -64,3 +64,14 @@ Moving the repositories into the Infinity-Trancendos organisation was attempted 
 | tranclaw | `Trancendos/tranclaw` | `Infinity-Trancendos/tranclaw` |
 
 `Trancendos/Tranc3` is the source monorepo and is listed in the split map as the place the Location code is split out of; its move is a separate decision.
+
+## 5. Calls made by the AI on 2026-12-14 (proposals, reversible by the owner)
+
+The owner asked not to be questioned on points like these, so each is decided here and can be overturned.
+
+| Question | Call | Why |
+|---|---|---|
+| Which Warp Tunnel entry point stays | `worker.py` (8 routes, SQLite store, hash scan, metrics, service auth). `main.py` (4 routes, no store) is archived for review, not deleted. | It is a superset of `main.py` and the one that uses the shared auth and the store. |
+| Who owns the shared scan code | Each keeps its own: Ice Box owns `src/security/ice_box`, Warp Tunnel owns `src/security/warp_tunnel`. Ice Box calls Warp Tunnel only through its public scan function. | Matches the current import direction and keeps the two Locations separate, with no cross-functioning. |
+| Run the test method across the other Locations | Done: `LOCATION-TEST-RESULTS-20261214.md`. 88 of 98 referenced test files pass in the sandbox. | Existing tests, run with a time limit, free packages only. |
+| Drive duplicates | Left in place. Trashing my duplicate `Fabulousa` or `Sashas Photo Studio` would also trash the real folders now inside them. Cleanup waits until those are moved out. | Safe default; no deletion. |
