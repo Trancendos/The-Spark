@@ -161,3 +161,5 @@
 - step 9 started for The Artifactory (DEC-025): Tranc3 branch ccr/artifactory-own-tests, PR 1541 adds tests/test_artifactory_service.py (13 tests, pass locally, no worker code changed). Stories ST-ART-001..003 marked built in BACKLOG-LOW4-001.md; ST-ART-004 and 005 open. Sign-off rows for Tristuran and Cornelius still blank.
 
 - step 9 for Fabulousa (DEC-025): Tranc3 branch ccr/fabulousa-own-tests, PR 1542 adds tests/test_fabulousa_service.py (11 tests, pass locally, no worker code changed). Correction to the earlier gap analysis: Penpot is the primary backend and Figma only an optional fallback, so the FIGMA_TOKEN dependency was overstated; reads already degrade gracefully. Gap analysis and backlog corrected.
+
+- step 9 for The Warp Tunnel (DEC-025): Tranc3 branch ccr/warp-tunnel-own-tests, PR 1543 adds tests/test_warp_tunnel_service.py (18 tests, pass locally, temp SQLite and quarantine folder, no worker code changed). Observation raised as ST-WTP-005: quarantine release deletes the file rather than moving it back; owner decision. ST-WTP-002 and 003 marked built.
