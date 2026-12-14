@@ -146,3 +146,5 @@
 - decision DEC-022 (owner, 2026-12-14): applications live under Sub-Locations; TheStudio's hand-edited layout is the model. Earlier review that called `Application`-inside-`Sub-Locations` a fault was wrong and is withdrawn; lesson L-011 added. No Drive changes made in this review.
 
 - decision DEC-023 (owner, 2026-12-14): nine-step per-Location delivery process recorded; baseline progress built from measured evidence with tools/location_progress.py (evidence-based, unverified, ceiling 67%); plan in LOCATION-DELIVERY-PLAN-001.md. No Drive or GitHub changes.
+
+- step 2 and 4 of DEC-023: transfer of one repo into Infinity-Trancendos was refused by the proxy (not retried another way); move list written. Step 4 gap analysis for The Artifactory, Fabulousa, The Ice Box and The Warp Tunnel written from a read-only Tranc3 clone; Ice Box tests ran: 38 passed. See LOCATION-GAP-ANALYSIS-LOW4-001.md.
