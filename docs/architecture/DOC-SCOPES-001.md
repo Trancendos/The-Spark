@@ -96,7 +96,7 @@ Consequence for next work: filing is the work. The connector can only create new
 `tools/location_tree.py` built the per-Location trees locally from the staged code, extracted packs and generated profiles, then packed upload-sized parts. 45 part archives (about 42.6 MB, all verified by size after upload) were uploaded as new files into each matching Location's `Processing/Incoming` (owner: "proceed", under DEC-011). Incoming is the right home by DEC-017: files known to belong to the Location but not yet organised. Nothing was moved, renamed or deleted, and no secret-pattern hit was in any uploaded part (the only two hits were in the unassigned group, which was not uploaded to a Location).
 
 Held back, with the reason:
-- 8 parts belong to Master-list Locations that have no Drive folder yet: Fabulousa, Sashas Photo Studio, TateKing, The Basement, The Digital Grid, The Warp Tunnel, TranceFlow and Warp Radio. Their pillar is needed before a folder is created.
+- 8 parts belonged to Master-list Locations that had no Drive folder: Fabulousa, Sashas Photo Studio, TateKing, The Basement, The Digital Grid, The Warp Tunnel, TranceFlow and Warp Radio. Resolved 2026-12-14: the Master list gives each Location's pillar, so the folders were created under those pillars with the standard layout and the 8 parts were uploaded into their Incoming folders (sizes verified). The earlier request for the owner to supply the pillar was unnecessary and was withdrawn.
 - 2 parts of unassigned material (no Location mapped yet), already held in the private review folder.
 - ArcStream has a Drive folder but no code or packs of its own yet.
 
