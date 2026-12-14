@@ -16,9 +16,9 @@ Zero-cost rules apply: no GitHub Actions or workflows, no Cloudflare Workers, fr
 ## EP-FAB-001 Fabulousa (PID-FAB) - works with and without the Figma token
 | Story | Description | Done when | Version |
 |---|---|---|---|
-| ST-FAB-001 | Own tests for health, status, projects, assets and export. | Tests pass locally. | 0.1 |
-| ST-FAB-002 | Offline mode: every route returns a clear result when `FIGMA_TOKEN` is unset, instead of raising. | A test proves no exception without the token. | 0.1 |
-| ST-FAB-003 | Record Figma's licence, free-tier limits and a backup alternative in the dependency tracker. | Tracker entry validated; cost risk stated. | 0.1 |
+| ST-FAB-001 (built: Tranc3 PR 1542, 11 tests pass) | Own tests for health, status, projects, assets and export. | Tests pass locally. | 0.1 |
+| ST-FAB-002 (already true for reads; pinned by Tranc3 PR 1542) | Offline mode: reads return a degraded result with neither Penpot nor Figma; writes return 503. | Tests prove no exception and the 503 on writes. | 0.1 |
+| ST-FAB-003 (lower priority: Figma is optional) | Record Figma's licence, free-tier limits and a backup alternative in the dependency tracker. | Tracker entry validated; cost risk stated. | 0.1 |
 | ST-FAB-004 | Persist or document the in-memory cache behaviour. | Behaviour tested and written down. | 0.1 |
 | ST-FAB-005 | Add to the production compose file. | Service defined. | 0.1 |
 

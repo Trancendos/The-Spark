@@ -159,3 +159,5 @@
 - licence files read 2026-12-14: Radix MIT, MADR MIT OR CC0-1.0, React Aria Apache-2.0, C4 site CC BY 4.0; Ariakit LICENSE URL returned 404 so it stays unverified. Added as section 4 of TEMPLATE-SOURCES-001.md.
 
 - step 9 started for The Artifactory (DEC-025): Tranc3 branch ccr/artifactory-own-tests, PR 1541 adds tests/test_artifactory_service.py (13 tests, pass locally, no worker code changed). Stories ST-ART-001..003 marked built in BACKLOG-LOW4-001.md; ST-ART-004 and 005 open. Sign-off rows for Tristuran and Cornelius still blank.
+
+- step 9 for Fabulousa (DEC-025): Tranc3 branch ccr/fabulousa-own-tests, PR 1542 adds tests/test_fabulousa_service.py (11 tests, pass locally, no worker code changed). Correction to the earlier gap analysis: Penpot is the primary backend and Figma only an optional fallback, so the FIGMA_TOKEN dependency was overstated; reads already degrade gracefully. Gap analysis and backlog corrected.
