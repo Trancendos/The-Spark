@@ -167,3 +167,5 @@
 - 2026-12-14: Fixed Ruff lint and format failures on Tranc3 PRs 1541-1543 (pushed, tests pass: 13, 11, 18); opened PR 1544 (Ice Box route tests, 14 new, 52 pass with the original 38); recorded lesson L-012, issues ISS-ART-001 and ISS-CI-001, and FEDERATED-LEARNING-001 (proposal).
 
 - 2026-12-14: Confirmed Service Topology and Production merge gate also fail on Tranc3 main (base 996c8a2); Ruff Lint passes there. Not caused by PRs 1541-1544. ISS-CI-001 updated.
+
+- 2026-12-14: Recorded the Warp Tunnel duplicate-scan release fault (reviewer finding, unconfirmed) under ST-WTP-005.

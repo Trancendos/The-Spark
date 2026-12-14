@@ -36,7 +36,7 @@ Zero-cost rules apply: no GitHub Actions or workflows, no Cloudflare Workers, fr
 | ST-WTP-001 | Make `worker.py` the single entry point; copy `main.py` to the Archive for review. | Archive copy exists; service starts from `worker.py`. | 0.1 |
 | ST-WTP-002 (built: Tranc3 PR 1543, 18 tests pass) | Tests for scan, hash scan, scan history and quarantine delete. | Tests pass with a temporary SQLite file. | 0.1 |
 | ST-WTP-003 (built: Tranc3 PR 1543) | Tests for metrics and stats. | Tests pass. | 0.1 |
-| ST-WTP-005 (new, from PR 1543) | Decide whether quarantine "release" should move the file back instead of deleting it: `DELETE /quarantine/{id}` currently deletes the quarantined file, so a released file cannot be recovered. Owner design decision. | Decision recorded; behaviour and test updated to match. | 0.1 |
+| ST-WTP-005 (new, from PR 1543) | Decide whether quarantine "release" should move the file back instead of deleting it: `DELETE /quarantine/{id}` currently deletes the quarantined file, so a released file cannot be recovered. Owner design decision. Also found by a reviewer bot on PR 1543 and not yet confirmed against the code: the quarantine file path comes from the content hash and filename, so scanning the same threat twice gives two rows pointing at one file; releasing one row deletes the file and leaves the other row marked quarantined with no file. Fix options: one file per scan, or keep the file until no quarantined row references it. | Decision recorded; behaviour and test updated to match, including a test for the double-scan case. | 0.1 |
 | ST-WTP-004 | Move to the production compose file once tested. | Service defined in production. | 0.1 |
 
 ## Issues raised from the first test run
