@@ -131,7 +131,7 @@ Owner direction of 2026-12-14: The Observatory hosts discovery with the collecto
 
 Remote transfers are plain git remotes pushed from The Workshop. No hosted pipeline or workflow service is used.
 
-**Still open:** who approves newly found items (the Prime of the Pillar, or the owner), and whether Sub-Location also covers network Nodes.
+**Approval and coverage (DEC-021, answered 2026-12-14).** The Observatory detects an item (Norman Hawkins) and relays it to Cornelius MacIntyre and the Prime in charge of that area. A governance review board then meets, and each specialist checks the item from their own subject: that it is compliant and works well enough for the platform. Everything must be detected, with no exclusions, so Sub-Location also covers Nodes. Until the board has reviewed an item it stays a proposal; the resolver and pack tools never register anything by themselves. The Master list spreadsheet is the source of truth for each Location's pillar and details.
 
 ## 11. Learning from scan errors (DEC-020)
 
