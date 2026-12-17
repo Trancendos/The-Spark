@@ -62,7 +62,7 @@ class WorkspaceManager:
 
         Clone URLs are deliberately HTTPS/SSH only: plain ``http://`` would send any embedded credential in clear text.
         """
-        if not branch or branch.startswith("-") or "\\" in branch or ".." in branch or any(c.isspace() for c in branch):
+        if not branch or branch.startswith("-") or "\\" in branch or ".." in branch or ":" in branch or any(c.isspace() for c in branch):
             raise ValueError(f"unsafe branch name {branch!r}")
         if clone_url is not None and not clone_url.startswith(("https://", "ssh://", "git@")):
             raise ValueError("unsafe clone URL: only https://, ssh:// and git@ are accepted")
@@ -97,7 +97,17 @@ class WorkspaceManager:
         if _exists(path) and _exists(path / ".git"):
             self._sync_remote(path, clone_url)
             _git("fetch", "-C", str(path), "fetch", "--all", "--prune")
-            _git("checkout", "-C", str(path), "checkout", branch)
+            # A shallow clone's fetch refspec covers only the branch it was cloned with, so if the
+            # provider's default branch has changed since, the new branch has no remote-tracking ref
+            # and checkout fails on every refresh. Fetch the requested branch into its
+            # remote-tracking ref explicitly (keeping the clone shallow when it already is).
+            depth = ["--depth", "1"] if _exists(path / ".git" / "shallow") else []
+            _git("fetch", "-C", str(path), "fetch", *depth, "origin",
+                 f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
+            # -B, not plain checkout: DWIM guessing will not create a local branch from a
+            # remote-tracking ref outside the clone's fetch refspec. The workspace is a managed
+            # mirror (reset --hard below), so resetting the local branch to origin is intended.
+            _git("checkout", "-C", str(path), "checkout", "-B", branch, f"origin/{branch}")
             _git("reset", "-C", str(path), "reset", "--hard", f"origin/{branch}")
         else:
             if _exists(path):
