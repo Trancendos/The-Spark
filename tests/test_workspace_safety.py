@@ -5,7 +5,7 @@ from spark.services.validation import run_command
 from spark.services.workspace import WorkspaceManager
 
 
-@pytest.mark.parametrize("branch", ["--upload-pack=x", "-b", "a\\..\\..", "a..b", ""])
+@pytest.mark.parametrize("branch", ["--upload-pack=x", "-b", "a\\..\\..", "a..b", "a:b", ""])
 def test_unsafe_branch_names_are_rejected(branch):
     with pytest.raises(ValueError):
         WorkspaceManager._check_ref_and_url(branch)
@@ -199,6 +199,28 @@ def test_refresh_of_a_missing_branch_is_a_workspace_error(tmp_path, monkeypatch)
     mgr.clone_or_refresh("o/r", str(src))
     with pytest.raises(WorkspaceError):
         mgr.clone_or_refresh("o/r", str(src), branch="nope")
+
+
+def test_refresh_after_default_branch_change(tmp_path, monkeypatch):
+    """A shallow clone fetches only its original branch; when the provider's default branch
+    changes, refresh must fetch the new branch instead of failing checkout forever."""
+    import subprocess
+
+    monkeypatch.setattr(WorkspaceManager, "_check_ref_and_url", staticmethod(lambda *a, **k: None))  # file:// is rejected in production
+    src = _local_remote(tmp_path)
+    run = lambda *a: subprocess.run(["git", *a], cwd=src, check=True, capture_output=True, text=True)  # noqa: E731
+    run("checkout", "-q", "-b", "trunk")
+    (src / "f.txt").write_text("2")
+    run("commit", "-q", "-am", "two")
+    run("checkout", "-q", "main")
+    url = f"file://{src}"  # file:// forces transport, so --depth 1 / single-branch really apply
+    mgr = WorkspaceManager(tmp_path / "ws")
+    ws = mgr.clone_or_refresh("o/r", url, branch="main")
+    assert (ws.path / "f.txt").read_text() == "1"
+    ws2 = mgr.clone_or_refresh("o/r", url, branch="trunk")  # default branch changed upstream
+    assert ws2.path == ws.path and (ws2.path / "f.txt").read_text() == "2"
+    ws3 = mgr.clone_or_refresh("o/r", url, branch="main")  # and back again
+    assert (ws3.path / "f.txt").read_text() == "1"
 
 
 def test_stale_non_git_directory_is_replaced_by_a_fresh_clone(tmp_path, monkeypatch):
