@@ -21,8 +21,10 @@ python -m pytest -q                      # 123 tests
 python -m spark.governance.boundaries    # import boundaries
 python -m spark.governance.splitmap [--tranc3 <checkout>]
 python -m spark.fleet.ledger --markdown  # zero-cost / licence ledger
-uvicorn spark.main:app
+SPARK_API_TOKEN=<generated-token> uvicorn spark.main:app --host 127.0.0.1
 ```
+
+API auth is default-deny and fail-closed: without `SPARK_API_TOKEN` the API answers 503. See `docs/security/API-AUTH.md`.
 
 No GitHub Actions, workflows or Cloudflare Workers are used; checks run locally or in Forgejo.
 

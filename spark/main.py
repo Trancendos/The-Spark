@@ -3,6 +3,7 @@ from spark.core.db import Base, engine
 from spark.core.migrations import run_migrations
 from spark.api.routes import router
 from spark.api.fleet import router as fleet_router
+from spark.core.auth import ApiAuthMiddleware
 from spark.web.dashboard import dashboard_html
 
 Base.metadata.create_all(bind=engine)
@@ -15,6 +16,9 @@ app = FastAPI(
 )
 app.include_router(router, prefix="/api")
 app.include_router(fleet_router, prefix="/api")
+# Default-deny bearer auth over every /api route (docs/security/API-AUTH.md).
+# Fail-closed: with no SPARK_API_TOKEN configured the API answers 503.
+app.add_middleware(ApiAuthMiddleware)
 
 
 @app.get("/", response_class=None)
